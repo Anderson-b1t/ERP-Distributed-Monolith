@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { RegistroBienService } from './Services/service/registroBIen.service';
+import { RegistroBienService } from '../app/features/inventarios-bienes/services/registroBIen.service';
 
 
 @Component({
