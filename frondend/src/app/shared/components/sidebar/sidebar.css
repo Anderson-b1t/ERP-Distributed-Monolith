@@ -1,10 +1,42 @@
-.sidebar .nav-link {
-  color: #333;
-  padding: 0.55rem 0.9rem;
-  border-radius: 0.35rem;
-  transition: background .2s, color .2s;
+/* Sidebar general */
+.sidebar {
+  width: 240px;
+  transition: all 0.3s ease;
+  background: #212529;
+  color: #fff;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow-x: hidden;
+  z-index: 1030;
 }
-.sidebar .nav-link:hover { background:#f0f0f0; color:#0d6efd; }
-.sidebar .nav-link.active { background:#0d6efd; color:#fff; }
-.sidebar .collapse .nav-link { padding-left: 1.6rem; }
-.nav-link[aria-expanded="true"] .bi-chevron-down { transform: rotate(180deg); transition: transform .2s; }
+
+/* Colapsado */
+.sidebar.collapsed {
+  width: 70px;
+}
+.sidebar.collapsed .link-text,
+.sidebar.collapsed h6 {
+  display: none;
+}
+
+/* Hover (cuando está colapsado y pasas mouse) */
+.sidebar.collapsed:hover {
+  width: 240px;
+}
+.sidebar.collapsed:hover .link-text,
+.sidebar.collapsed:hover h6 {
+  display: inline;
+}
+
+/* Estilo de links */
+.sidebar .nav-link {
+  color: #adb5bd;
+  padding: 10px;
+  border-radius: 4px;
+}
+.sidebar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}

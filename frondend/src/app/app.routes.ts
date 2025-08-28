@@ -8,21 +8,25 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'dashboard', // 👈 Página inicial
-        pathMatch: 'full'
+        redirectTo: 'dashboard', //   Página inicial tambien MS PERO SOLO PARA REPORTES Y DATOS PRECISOS 
+        pathMatch: 'full',
       },
       {
-        path: 'inventarios-bienes',
-        loadChildren: () =>
-          import('./features/inventarios-bienes/pages/AreaBienes/areaBienes').then(
-            (m) => m.AreaBines
-          )
+        path: 'inventarios-bienes', // referencia al MS
+        children: [
+          {
+            path: 'areaBienes',
+            loadComponent: () =>
+              import('./features/inventarios-bienes/pages/AreaBienes/areaBienes').then(
+                (m) => m.AreaBines,
+              ),
+          },
+        ],
       },
-      
-    ]
+    ],
   },
   {
     path: '**',
-    redirectTo: '' // si no existe ruta, redirige al home
-  }
+    redirectTo: '', // si no existe ruta, redirige al home
+  },
 ];

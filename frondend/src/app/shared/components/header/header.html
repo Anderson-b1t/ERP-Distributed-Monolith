@@ -1,10 +1,9 @@
 <header>
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow">
     <div class="container-fluid">
-
       <!-- Botón para abrir sidebar en móvil -->
       <button
-        class="btn btn-outline-light d-md-none me-2"
+        class="btn btn-outline-light d-lg-none me-2"
         type="button"
         data-bs-toggle="offcanvas"
         data-bs-target="#sidebarOffcanvas"
@@ -13,35 +12,143 @@
         ☰
       </button>
 
+      <button type="button" id="sidebarToggle" class="btn btn-dark me-2 d-none d-lg-inline">
+        <i class="bi bi-list"></i>
+      </button>
+
       <!-- Logo -->
-      <a class="navbar-brand d-flex align-items-center" routerLink="#">
-        <span class="fw-bold">ERP - Richar &amp; Dominick</span>
+      <a class="navbar-brand d-flex align-items-center" href="/">
+        <img
+          src="/Content/static/images/isotipo-white.svg"
+          height="28"
+          class="d-lg-none"
+          alt="Logo Mini"
+        />
+        <img
+          src="/Content/static/images/logo-horizontal-white.svg"
+          height="30"
+          class="d-none d-lg-block"
+          alt="Logo Grande"
+        />
+        <span class="ms-2 fw-bold d-none d-lg-inline">ERP - Richar & Dominick</span>
       </a>
 
-      <!-- Perfil de usuario -->
-      <div class="dropdown ms-auto">
-        <a
-          class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
-          href="#"
-          id="dropdownUser"
-          data-bs-toggle="dropdown"
-          aria-expanded="false"
-        >
-          <img
-            src="assets/img/user.png"
-            alt="perfil"
-            width="32"
-            height="32"
-            class="rounded-circle me-2"
-          />
-          <span>Juan Pérez</span>
-        </a>
-        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownUser">
-          <li><a class="dropdown-item" href="#">Mi perfil</a></li>
-          <li><a class="dropdown-item" href="#">Configuración</a></li>
-          <li><hr class="dropdown-divider" /></li>
-          <li><a class="dropdown-item" href="#">Cerrar sesión</a></li>
-        </ul>
+      <!-- Menú derecho -->
+      <div class="ms-auto d-flex align-items-center">
+        <!-- 🔎 Search -->
+        <form class="d-flex align-items-center me-3 header-search" (ngSubmit)="onSearch()">
+          <div class="input-group">
+            <span class="input-group-text rounded-start-pill bg-light">
+              <i class="fa fa-search text-muted"></i>
+            </span>
+            <input
+              type="text"
+              class="form-control rounded-end-pill"
+              placeholder="Buscar..."
+              [(ngModel)]="searchQuery"
+              name="search"
+            />
+          </div>
+        </form>
+
+        <!-- 🔔 Notificaciones -->
+        <div class="me-3">
+          <a href="#" class="btn btn-light position-relative">
+            <i class="fa fa-bullhorn"></i>
+            <span
+              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+            >
+              2
+            </span>
+          </a>
+        </div>
+
+        <!-- Servicios -->
+        <div class="dropdown me-3">
+          <a
+            class="text-white text-decoration-none dropdown-toggle"
+            href="#"
+            id="dropdownServicios"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <i class="fa fa-ellipsis-v"></i>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownServicios">
+            <li class="dropdown-header">Otros Servicios</li>
+            <li>
+              <a
+                class="dropdown-item"
+                href="https://estudiantes.ucontinental.edu.pe/"
+                target="_blank"
+              >
+                <i class="fa fa-university text-primary me-2"></i> Contactar Soporte
+              </a>
+            </li>
+            <li>
+              <a
+                class="dropdown-item"
+                href="https://estudiantesavp.ucontinental.edu.pe"
+                target="_blank"
+              >
+                <i class="fa fa-laptop text-success me-2"></i> Inducción de Manejo
+              </a>
+            </li>
+            <li>
+              <a
+                class="dropdown-item"
+                href="https://aulavirtual.continental.edu.pe/"
+                target="_blank"
+              >
+                <i class="fa fa-laptop text-success me-2"></i> Ayuda!
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Perfil de usuario -->
+        <div class="dropdown">
+          <a
+            class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+            href="#"
+            id="dropdownUser"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <img
+              src="/api/personal/photo/930874"
+              alt="perfil"
+              width="32"
+              height="32"
+              class="rounded-circle me-2"
+            />
+            <span>Richar</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownUser">
+            <li class="dropdown-header text-center">
+              <img
+                src="/api/personal/photo/930874"
+                class="rounded-circle mb-2"
+                width="64"
+                height="64"
+                alt="User Image"
+              />
+              <p class="mb-0">Richard</p>
+              <small>Gerencia</small>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+              <a class="dropdown-item" (click)="cambiarPerfil()"
+                ><i class="fa fa-repeat me-2"></i> Cambiar Perfil</a
+              >
+            </li>
+            <li>
+              <a class="dropdown-item text-danger" (click)="logout()"
+                ><i class="fa fa-sign-out me-2"></i> Salir</a
+              >
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
   </nav>
