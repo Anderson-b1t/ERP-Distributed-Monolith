@@ -1,0 +1,78 @@
+<div class="modal-header">
+  <h4 class="modal-title">Registrar bien</h4>
+  <button type="button" class="btn-close" (click)="activeModal.dismiss('cerrar')"></button>
+</div>
+
+<div class="modal-body">
+  <form [formGroup]="formularioRegistro" (ngSubmit)="registrarBien()">
+    <div class="mb-2">
+      <label>Nombre:</label>
+      <input type="text" formControlName="nombre" list="listaNombres" class="form-control" />
+      <datalist id="listaNombres">
+        <option *ngFor="let n of nombresUnicos" [value]="n"></option>
+      </datalist>
+    </div>
+
+    <div class="mb-2">
+      <label>Marca:</label>
+      <input type="text" formControlName="marca" list="listaMarca" class="form-control" />
+      <datalist id="listaMarca">
+        <option *ngFor="let m of marcasUnicas" [value]="m"></option>
+      </datalist>
+    </div>
+
+    <div class="mb-2">
+      <label>Código:</label>
+      <input type="text" formControlName="codigo" list="listaCodigo" class="form-control" />
+      <datalist id="listaCodigo">
+        <option *ngFor="let c of codigosUnicos" [value]="c"></option>
+      </datalist>
+    </div>
+
+    <div class="mb-2">
+      <label>Cantidad:</label>
+      <input type="number" formControlName="CantidadTotal" class="form-control" />
+    </div>
+
+    <div class="mb-2">
+      <label>Unidad:</label>
+      <input type="text" formControlName="unidad" class="form-control" />
+    </div>
+
+    <div class="mb-2">
+      <label>Fecha:</label>
+      <input type="date" formControlName="fecha" class="form-control" />
+    </div>
+
+    <div class="mb-2">
+      <label>Imagen:</label>
+      <input #fileInput type="file" class="form-control" (change)="onFileSelected($event)" />
+    </div>
+
+    <div class="mb-2">
+      <label>Categoría:</label>
+      <select formControlName="idCategoria" class="form-select">
+        <option [ngValue]="null" disabled>Seleccione una categoría</option>
+        <option *ngFor="let cat of listaCategorias" [ngValue]="cat.idCategoria">
+          {{ cat.nombre }}
+        </option>
+      </select>
+      <button type="button" class="btn btn-secondary mt-2" (click)="openCategoriaModal()">
+        + Agregar nueva categoría
+      </button>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="btn btn-primary" [disabled]="formularioRegistro.invalid">
+        Registrar
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss('cancelar')">
+        Cancelar
+      </button>
+    </div>
+  </form>
+</div>
+
+
+
+

@@ -1,0 +1,6 @@
+@Microservicio_Transporte_Logística_HostAddress = http://localhost:5144
+
+GET {{Microservicio_Transporte_Logística_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

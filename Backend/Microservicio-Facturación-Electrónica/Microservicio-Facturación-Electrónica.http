@@ -1,0 +1,6 @@
+@Microservicio_Facturación_Electrónica_HostAddress = http://localhost:5097
+
+GET {{Microservicio_Facturación_Electrónica_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

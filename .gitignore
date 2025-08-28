@@ -1,0 +1,51 @@
+# === Visual Studio / .NET ===
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.dbmdl
+*.bak
+*.log
+*.vsidx
+
+# === Node / Angular ===
+node_modules/
+dist/
+tmp/
+.angular/
+package-lock.json
+
+
+
+# === Sistema operativo ===
+Thumbs.db
+ehthumbs.db
+*.DS_Store
+
+# Ignorar binarios compilados
+bin/
+obj/
+*.dll
+*.pdb
+*.exe
+*.cache
+*.log
+
+# Configuración local de VSCode
+.vscode/
+backend/Erp-richardominick/Erp-richardominick/bin/Debug/net8.0/Erp-richardominick.pdb
+backend/Erp-richardominick/Erp-richardominick/obj/Debug/net8.0/Erp-richardominick.dll
+backend/Erp-richardominick/Erp-richardominick/obj/Debug/net8.0/Erp-richardominick.dll
+backend/Erp-richardominick/Erp-richardominick/obj/Debug/net8.0/Erp-richardominick.pdb
+backend/Erp-richardominick/Erp-richardominick/obj/Debug/net8.0/ref/Erp-richardominick.dll
+backend/Erp-richardominick/Erp-richardominick/obj/Debug/net8.0/Erp-richardominick.dll
+backend/Erp-richardominick/Erp-richardominick/obj/Debug/net8.0/Erp-richardominick.pdb
+backend/Erp-richardominick/Erp-richardominick/obj/Debug/net8.0/refint/Erp-richardominick.dll
+backend/Erp-richardominick/Erp-richardominick/obj/Debug/net8.0/rjsmrazor.dswa.cache.json
+backend/Erp-richardominick/Erp-richardominick/bin/Debug/net8.0/Erp-richardominick.pdb
+backend/Erp-richardominick/Erp-richardominick/obj/Debug/net8.0/ref/Erp-richardominick.dll
+backend/Erp-richardominick/Erp-richardominick/obj/Debug/net8.0/rjsmcshtml.dswa.cache.json
+backend/Erp-richardominick/Erp-richardominick/obj/Debug/net8.0/rjsmrazor.dswa.cache.json
+backend/Erp-richardominick/Erp-richardominick/obj/Debug/net8.0/rjsmrazor.dswa.cache.json

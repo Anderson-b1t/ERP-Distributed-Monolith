@@ -1,0 +1,33 @@
+<div class="modal-header">
+  <h4 class="modal-title">Subir Registros</h4>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="activeModal.dismiss('cerrar')"
+  ></button>
+</div>
+
+<div class="modal-body">
+  <form [formGroup]="formularioRegistro" (ngSubmit)="SubirRegistro()">
+    <div class="mb-2">
+      <label>Seleccione Archivo:</label>
+      <input
+        #fileInput
+        type="file"
+        class="form-control"
+        (change)="onFileSelected($event)"
+        accept=".xlsx,.xls,.pdf"
+      />
+      <!-- mensaje de error -->
+      <div *ngIf="formularioRegistro.get('archivo')?.invalid && formularioRegistro.get('archivo')?.touched"
+           class="text-danger mt-1">
+        Solo se permiten archivos Excel o PDF
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-success w-100" [disabled]="formularioRegistro.invalid">
+      Subir Registro
+    </button>
+  </form>
+</div>

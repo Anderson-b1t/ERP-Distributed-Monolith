@@ -1,0 +1,10 @@
+.sidebar .nav-link {
+  color: #333;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.35rem;
+  transition: background .2s, color .2s;
+}
+.sidebar .nav-link:hover { background:#f0f0f0; color:#0d6efd; }
+.sidebar .nav-link.active { background:#0d6efd; color:#fff; }
+.sidebar .collapse .nav-link { padding-left: 1.6rem; }
+.nav-link[aria-expanded="true"] .bi-chevron-down { transform: rotate(180deg); transition: transform .2s; }

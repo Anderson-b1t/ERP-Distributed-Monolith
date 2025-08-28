@@ -1,0 +1,48 @@
+<header>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow">
+    <div class="container-fluid">
+
+      <!-- Botón para abrir sidebar en móvil -->
+      <button
+        class="btn btn-outline-light d-md-none me-2"
+        type="button"
+        data-bs-toggle="offcanvas"
+        data-bs-target="#sidebarOffcanvas"
+        aria-controls="sidebarOffcanvas"
+      >
+        ☰
+      </button>
+
+      <!-- Logo -->
+      <a class="navbar-brand d-flex align-items-center" routerLink="#">
+        <span class="fw-bold">ERP - Richar &amp; Dominick</span>
+      </a>
+
+      <!-- Perfil de usuario -->
+      <div class="dropdown ms-auto">
+        <a
+          class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+          href="#"
+          id="dropdownUser"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          <img
+            src="assets/img/user.png"
+            alt="perfil"
+            width="32"
+            height="32"
+            class="rounded-circle me-2"
+          />
+          <span>Juan Pérez</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownUser">
+          <li><a class="dropdown-item" href="#">Mi perfil</a></li>
+          <li><a class="dropdown-item" href="#">Configuración</a></li>
+          <li><hr class="dropdown-divider" /></li>
+          <li><a class="dropdown-item" href="#">Cerrar sesión</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>

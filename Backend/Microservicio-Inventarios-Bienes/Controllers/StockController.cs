@@ -1,0 +1,44 @@
+﻿using Microservicio_Inventarios_Bienes.Dtos;
+using Microservicio_Inventarios_Bienes.DTOs;
+using Microservicio_Inventarios_Bienes.Service.IService;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Microservicio_Inventarios_Bienes.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class StockController : ControllerBase
+    {
+        private readonly IStockService _service;
+
+        public StockController(IStockService service)
+        {
+            _service = service;
+        }
+
+        // GET: api/Stock
+        [HttpGet]
+        public async Task<IEnumerable<StockDto>> GetAll()
+            => await _service.GetAllAsync();
+
+        // GET: api/Stock/5
+        [HttpGet("{id}")]
+        public async Task<StockDto?> GetById(int id)
+            => await _service.GetByIdAsync(id);
+
+        // POST: api/Stock
+        [HttpPost]
+        public async Task<int> Create([FromBody] CreateStockDto dto)
+            => await _service.CreateAsync(dto);
+
+        // PUT: api/Stock/5
+        [HttpPut("{id}")]
+        public async Task Update(int id, [FromBody] UpdateStockDto dto)
+            => await _service.UpdateAsync(id, dto);
+
+        // DELETE: api/Stock/5
+        [HttpDelete("{id}")]
+        public async Task Delete(int id)
+            => await _service.DeleteAsync(id);
+    }
+}

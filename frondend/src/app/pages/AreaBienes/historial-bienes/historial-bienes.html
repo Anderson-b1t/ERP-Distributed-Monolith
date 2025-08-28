@@ -1,0 +1,123 @@
+<form>
+  <!-- 🔍 Buscador y filtros -->
+  <div class="row mb-3">
+    <!-- Buscador general -->
+    <div class="col-md-4">
+      <label for="table-complete-search" class="form-label">Buscar:</label>
+      <input
+        id="table-complete-search"
+        type="text"
+        class="form-control"
+        name="searchTerm"
+        [(ngModel)]="serviceHistorial.searchTerm"
+        (ngModelChange)="onSearchChange()"
+        placeholder="Buscar por operación, usuario o campo"
+      />
+    </div>
+
+    <!-- Filtro por tipo de operación -->
+    <div class="col-md-3">
+      <label for="filtroOperacion" class="form-label">Operación:</label>
+      <select
+        id="filtroOperacion"
+        class="form-select"
+        name="filtroOperacion"
+        [(ngModel)]="filtroOperacion"
+        (ngModelChange)="onFilterChange()"
+      >
+        <option value="">Todas</option>
+        <option value="INSERT">Inserto</option>
+        <option value="UPDATE">Modifico</option>
+        <option value="DELETE">Elimino</option>
+      </select>
+    </div>
+
+    <!-- Filtro por fechas -->
+    <div class="col-md-5">
+      <label class="form-label">Rango de fechas:</label>
+      <div class="input-group">
+        <input
+          type="date"
+          class="form-control"
+          name="fechaInicio"
+          [(ngModel)]="fechaInicio"
+          (ngModelChange)="onFilterChange()"
+        />
+        <span class="input-group-text">-</span>
+        <input
+          type="date"
+          class="form-control"
+          name="fechaFin"
+          [(ngModel)]="fechaFin"
+          (ngModelChange)="onFilterChange()"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- 📋 Tabla -->
+  <div class="table-responsive">
+    <table class="table table-striped table-hover">
+      <thead class="table-info">
+        <tr>
+          <th scope="col">IdHistorial</th>
+          <th scope="col">IdBien</th>
+          <th scope="col">Operación</th>
+          <th scope="col">Campo</th>
+          <th scope="col">Valor Anterior</th>
+          <th scope="col">Valor Nuevo</th>
+          <th scope="col">Fecha</th>
+          <th scope="col">Usuario</th>
+          <th scope="col">Diferencia</th>
+          <th scope="col">Stock Actual</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let historial of historial$ | async; trackBy: trackByHistorial"
+          (click)="seleccionarHistorial(historial)"
+          [class.fila-seleccionada]="historialSeleccionado?.idHistorial === historial.idHistorial"
+          style="cursor: pointer"
+        >
+          <td>{{ historial.idHistorial }}</td>
+          <td>{{ historial.idBien }}</td>
+          <td>{{ historial.operacion | operacionTraducida }}</td>
+          <td>{{ historial.campo }}</td>
+          <td>{{ historial.valorAnterior }}</td>
+          <td>{{ historial.valorNuevo }}</td>
+          <td>{{ historial.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+          <td>{{ historial.usuario }}</td>
+          <td>{{ historial.diferencia }}</td>
+          <td>{{ historial.stockActual }}</td>
+        </tr>
+
+        <tr *ngIf="(historial$ | async)?.length === 0">
+          <td colspan="10" class="text-center">No se encontraron registros</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 📌 Paginación -->
+  <div class="d-flex justify-content-between p-2">
+    <ngb-pagination
+      [collectionSize]="(serviceHistorial.total$ | async) || 0"
+      [(page)]="serviceHistorial.page"
+      [pageSize]="serviceHistorial.pageSize"
+      (pageChange)="onPageChange($event)"
+    >
+    </ngb-pagination>
+
+    <select
+      class="form-select"
+      style="width: auto"
+      name="pageSize"
+      [(ngModel)]="serviceHistorial.pageSize"
+      (ngModelChange)="onPageSizeChange($event)"
+    >
+      <option [ngValue]="5">5 por página</option>
+      <option [ngValue]="10">10 por página</option>
+      <option [ngValue]="20">20 por página</option>
+    </select>
+  </div>
+</form>

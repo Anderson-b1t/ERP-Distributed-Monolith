@@ -1,0 +1,6 @@
+@Microservicio_Producción_HostAddress = http://localhost:5148
+
+GET {{Microservicio_Producción_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

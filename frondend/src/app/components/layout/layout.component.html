@@ -1,0 +1,74 @@
+<!-- Shell del layout -->
+ <div class="shell">
+  <app-header class="area-header"></app-header>
+
+  <aside class="area-sidebar d-none d-md-block">
+    <app-sidebar></app-sidebar>
+  </aside>
+
+  <main class="area-main">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Footer -->
+ <app-footer class="area-footer"></app-footer>
+</div>
+
+
+<!-- Offcanvas para móvil -->
+<div
+  class="offcanvas offcanvas-start"
+  tabindex="-1"
+  id="sidebarOffcanvas"
+  aria-labelledby="sidebarOffcanvasLabel"
+>
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="sidebarOffcanvasLabel">Menú</h5>
+    <button
+      type="button"
+      class="btn-close"
+      data-bs-dismiss="offcanvas"
+      aria-label="Cerrar"
+    ></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <!-- Copia de navegación para móvil (IDs diferentes a desktop) -->
+    <nav class="p-3">
+      <h6 class="text-muted small px-2">Menú</h6>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/"> <i class="bi bi-speedometer2 me-2"> </i> Dashboard</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/areaBienes">
+            <i class="bi bi-speedometer2 me-2"></i>iArea de Bienes
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/areaAdministracion"
+            ><i class="bi bi-people me-2"></i> Área de Administración</a
+          >
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/areaForestal"
+            ><i class="bi bi-tree me-2"></i> Área Forestal</a
+          >
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/area-maquinaria">
+            <i class="bi bi-truck me-2"></i> Área de Maquinarias</a
+          >
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/reportes"
+            ><i class="bi bi-file-earmark-bar-graph me-2"></i> Reportes</a
+          >
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>

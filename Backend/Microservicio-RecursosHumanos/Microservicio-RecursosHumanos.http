@@ -1,0 +1,6 @@
+@Microservicio_RecursosHumanos_HostAddress = http://localhost:5093
+
+GET {{Microservicio_RecursosHumanos_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

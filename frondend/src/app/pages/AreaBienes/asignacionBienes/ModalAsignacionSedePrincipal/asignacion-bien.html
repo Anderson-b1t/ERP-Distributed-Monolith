@@ -1,0 +1,99 @@
+<div class="modal-header d-flex align-items-center justify-content-between">
+  <!-- Título + dropdown -->
+  <div class="d-flex align-items-center gap-2">
+    <h4 class="modal-title mb-0">Asignar Bien</h4>
+
+    <!-- Dropdown sede -->
+    <div ngbDropdown class="d-inline-block">
+      <button type="button" class="btn btn-outline-primary btn-sm" ngbDropdownToggle>
+        {{ sedeSeleccionada || 'Seleccione sede' }}
+      </button>
+      <div ngbDropdownMenu>
+        <button class="dropdown-item" ngbDropdownItem (click)="seleccionarSede('Principal')">
+          Principal
+        </button>
+        <button class="dropdown-item" ngbDropdownItem (click)="seleccionarSede('Campamentos')">
+          Campamentos
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botón cerrar -->
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="activeModal.dismiss('cerrar')"
+  ></button>
+</div>
+
+<div *ngIf="bienEncontrado" class="mt-3">
+  <form [formGroup]="formularioAsignarBien" (ngSubmit)="onAsignarBien()">
+    <!-- Sede -->
+    <div class="mb-2">
+      <label>Sede:</label>
+
+      <!-- Input bloqueado si es Principal -->
+      <input
+        *ngIf="sedeSeleccionada === 'Principal'"
+        type="text"
+        class="form-control"
+        [value]="'Sede Principal'"
+        disabled
+      />
+
+      <select
+        *ngIf="sedeSeleccionada === 'Campamentos'"
+        formControlName="campamentoId"
+        class="form-select"
+        aria-label="Seleccione campamento"
+      >
+        <!-- Opción placeholder -->
+        <option value="" disabled selected>Seleccione campamento</option>
+
+        <!-- Opciones reales -->
+        <option *ngFor="let camp of campamentosDisponibles" [value]="camp.id">
+          {{ camp.nombre }}
+        </option>
+      </select>
+    </div>
+    <!-- Stock disponible -->
+    <div class="mb-2">
+      <label>Stock disponible:</label>
+      <input type="number" class="form-control" [value]="bienEncontrado.cantidadTotal" disabled />
+    </div>
+
+    <!-- Cantidad a asignar -->
+    <div class="mb-2">
+      <label>Cantidad a asignar:</label>
+      <input
+        type="number"
+        formControlName="cantidadEntregada"
+        class="form-control"
+        [attr.max]="bienEncontrado.cantidadTotal"
+        placeholder="Ingrese cantidad a asignar"
+      />
+      <div
+        *ngIf="formularioAsignarBien.get('cantidadEntregada')?.value > bienEncontrado.cantidadTotal"
+        class="text-danger mt-1"
+      >
+        ⚠️ La cantidad asignada no puede ser mayor al stock disponible
+      </div>
+    </div>
+  
+
+
+    <!-- Fecha asignación -->
+    <div class="mb-2">
+      <label>Fecha de Asignación:</label>
+      <input type="date" formControlName="fechaAsignacion" class="form-control" />
+    </div>
+
+  
+    <!-- Botón -->
+    <button type="submit" class="btn btn-success w-100" [disabled]="formularioAsignarBien.invalid">
+      ✅ Asignar Bien
+    </button>
+  </form>
+</div>

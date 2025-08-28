@@ -1,0 +1,17 @@
+﻿namespace Microservicio_Inventarios_Bienes.Service.IService
+{
+    using Microservicio_Inventarios_Bienes.Dtos;
+    using Microservicio_Inventarios_Bienes.DTOs;
+    using System.Collections.Generic;
+    using System.Threading.Tasks;
+
+    public interface IStockService
+    {
+        Task<IEnumerable<StockDto>> GetAllAsync();
+        Task<StockDto?> GetByIdAsync(int id);
+        Task<int> CreateAsync(CreateStockDto dto);
+        Task<bool> UpdateAsync(int id, UpdateStockDto dto);
+        Task<bool> DeleteAsync(int id);
+    }
+
+}

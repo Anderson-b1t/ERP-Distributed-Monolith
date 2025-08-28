@@ -1,0 +1,6 @@
+@Microservicio_Inventarios_Bienes_HostAddress = http://localhost:5213
+
+GET {{Microservicio_Inventarios_Bienes_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

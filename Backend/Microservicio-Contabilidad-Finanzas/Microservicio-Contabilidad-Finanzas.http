@@ -1,0 +1,6 @@
+@Microservicio_Contabilidad_Finanzas_HostAddress = http://localhost:5178
+
+GET {{Microservicio_Contabilidad_Finanzas_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

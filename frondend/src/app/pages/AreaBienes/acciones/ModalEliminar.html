@@ -1,0 +1,16 @@
+<div class="modal-header">
+  <h5 class="modal-title">Eliminar Bien</h5>
+  <button type="button" class="btn-close" aria-label="Close" (click)="cancelar()"></button>
+</div>
+
+<div class="modal-body">
+  <p>¿Está seguro que desea eliminar el bien <strong>{{ bien.nombre }}</strong>?</p>
+  <p class="text-muted">Marca: {{ bien.marca }} | Código: {{ bien.codigo }}</p>
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="cancelar()" [disabled]="cargando">Cancelar</button>
+  <button type="button" class="btn btn-danger" (click)="eliminar()" [disabled]="cargando">
+    {{ cargando ? 'Eliminando...' : 'Eliminar' }}
+  </button>
+</div>

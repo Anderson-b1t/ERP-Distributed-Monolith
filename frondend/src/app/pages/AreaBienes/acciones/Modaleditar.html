@@ -1,0 +1,55 @@
+<div class="modal-header">
+  <h5 class="modal-title">Editar Bien</h5>
+  <button type="button" class="btn-close" aria-label="Close" (click)="cerrar()"></button>
+</div>
+
+<div class="modal-body">
+  <form [formGroup]="formularioEditar">
+    <div class="mb-3">
+      <label for="nombre" class="form-label">Nombre</label>
+      <input type="text" id="nombre" class="form-control" formControlName="nombre">
+    </div>
+
+    <div class="mb-3">
+      <label for="marca" class="form-label">Marca</label>
+      <input type="text" id="marca" class="form-control" formControlName="marca">
+    </div>
+
+    <div class="mb-3">
+      <label for="codigo" class="form-label">Código</label>
+      <input type="text" id="codigo" class="form-control" formControlName="codigo">
+    </div>
+
+    <div class="mb-3">
+      <label for="cantidadTotal" class="form-label">Cantidad</label>
+      <input type="number" id="cantidadTotal" class="form-control" formControlName="cantidadTotal">
+    </div>
+
+    <div class="mb-3">
+      <label for="unidad" class="form-label">Unidad</label>
+      <input type="text" id="unidad" class="form-control" formControlName="unidad">
+    </div>
+
+    <div class="mb-3">
+      <label for="fecha" class="form-label">Fecha</label>
+      <input type="date" id="fecha" class="form-control" formControlName="fecha">
+    </div>
+
+    <div class="mb-3">
+      <label for="nombreCategoria" class="form-label">Categoría</label>
+      <input type="text" id="nombreCategoria" class="form-control" formControlName="nombreCategoria">
+    </div>
+
+    <div class="mb-3">
+      <label for="imagen" class="form-label">Imagen</label>
+      <input type="file" id="imagen" class="form-control" (change)="onFileChange($event)">
+    </div>
+  </form>
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="cerrar()">Cancelar</button>
+  <button type="button" class="btn btn-primary" (click)="guardar()" [disabled]="formularioEditar.invalid">
+    Guardar Cambios
+  </button>
+</div>
