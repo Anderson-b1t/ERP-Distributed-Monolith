@@ -1,19 +1,21 @@
-<!-- Shell del layout -->
- <div class="shell">
-  <app-header class="area-header"></app-header>
+<body>
+  <!-- Shell del layout -->
+  <div class="shell">
+    <!-- Header -->
+    <app-header class="area-header"></app-header>
 
-  <aside class="area-sidebar d-none d-md-block">
-    <app-sidebar></app-sidebar>
-  </aside>
+    <!-- Sidebar (ahora sí es parte del grid) -->
+    <app-sidebar class="area-sidebar"></app-sidebar>
 
-  <main class="area-main">
-    <router-outlet></router-outlet>
-  </main>
+    <!-- Main -->
+    <main class="area-main">
+      <router-outlet></router-outlet>
+    </main>
 
-  <!-- Footer -->
- <app-footer class="area-footer"></app-footer>
-</div>
-
+    <!-- Footer -->
+    <app-footer class="area-footer"></app-footer>
+  </div>
+</body>
 
 <!-- Offcanvas para móvil -->
 <div

@@ -15,7 +15,7 @@ export const routes: Routes = [
         path: 'inventarios-bienes', // referencia al MS
         children: [
           {
-            path: 'areaBienes',
+            path: 'areaB ienes',
             loadComponent: () =>
               import('./features/inventarios-bienes/pages/AreaBienes/areaBienes').then(
                 (m) => m.AreaBines,

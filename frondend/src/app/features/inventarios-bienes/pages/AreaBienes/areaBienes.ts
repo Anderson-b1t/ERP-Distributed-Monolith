@@ -26,7 +26,7 @@ import { ModalSubirBien } from './almacen/modal-subir-bien/modal-subir-bien';
     ReactiveFormsModule,
     CommonModule,
     NgbModule,
-    Offcanvas,
+    
     RouterLink,
     RouterOutlet
 ],

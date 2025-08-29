@@ -1,16 +1,17 @@
 /* Sidebar general */
 .sidebar {
-  width: 240px;
+  width: var(--sidebar-w);
   transition: all 0.3s ease;
   background: #212529;
   color: #fff;
   height: 100vh;
-  position: fixed;
+  position: sticky;  /* en lugar de fixed */
   top: 0;
   left: 0;
   overflow-x: hidden;
   z-index: 1030;
 }
+
 
 /* Colapsado */
 .sidebar.collapsed {
@@ -40,3 +41,7 @@
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
 }
+
+
+
+

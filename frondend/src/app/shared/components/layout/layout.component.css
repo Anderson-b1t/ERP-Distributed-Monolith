@@ -1,50 +1,42 @@
 :host { 
   --header-h: 56px;     /* altura navbar */
-  --sidebar-w: 260px;   /* ancho sidebar desktop */
+  --sidebar-w: 240px;   /* ancho sidebar desktop */
+  --sidebar-collapsed-w: 70px;
 }
 
 .shell {
   min-height: 100vh;
   display: grid;
   grid-template-rows: var(--header-h) 1fr auto;
-  grid-template-columns: 1fr; /* móvil primero */
+  grid-template-columns: var(--sidebar-w) 1fr;
   grid-template-areas:
-    "header"
-    "main"
-    "footer";
+    "header header"
+    "sidebar main"
+    "footer footer";
 }
 
 /* Áreas */
+.area-sidebar { grid-area: sidebar; }
 .area-header { grid-area: header; z-index: 1020; }
-.area-main   { grid-area: main; min-width: 0; padding: 1rem; background:#f8f9fa; }
-.area-footer {
+.area-main    { grid-area: main; padding: 1rem; transition: all 0.3s ease; }
+.area-footer  { 
   grid-area: footer;
-  background: #fff;
-  border-top: 1px solid #dee2e6;
-  z-index: 1030;         /* mayor que el sidebar */
+  background: #343a40;
+  border-top: 1px solid #343a40;
+  color: #fff;
+  text-align: center;
+  padding: 0rem;
+  transition: margin-left 0.3s ease;
 }
 
-/* Desktop: agrega columna del sidebar */
-@media (min-width: 768px) {
-  .shell{
-    grid-template-columns: var(--sidebar-w) 1fr;
-    grid-template-areas:
-      "header header"
-      "sidebar main"
-      "footer footer";
-  }
-
-  .area-sidebar {
-    grid-area: sidebar;
-    position: sticky;
-    top: var(--header-h);
-    height: auto;             /* deja que el grid lo controle */
-    max-height: calc(100vh - var(--header-h));
-    overflow-y: auto;
-  }
-
-  .area-main { padding: 1rem 1.25rem; }
+/* Sidebar colapsado */
+.sidebar.collapsed {
+  width: var(--sidebar-collapsed-w);
 }
+
+
+
+
 
 /* ==================== */
 /* Estilos para búsqueda */
@@ -80,3 +72,10 @@
 .header-search button:hover {
   background-color: #495057;
 }
+
+
+
+
+
+
+
