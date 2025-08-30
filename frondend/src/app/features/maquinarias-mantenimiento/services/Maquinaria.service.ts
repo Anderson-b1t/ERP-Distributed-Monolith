@@ -11,9 +11,11 @@ import { MensajeService } from './eventos.service';
 export class ServicioMaquinaria {
   ///Variables 
   public BusquedaPor: string = '';
-  public NumPagina: number = 1;
+  public  NumPagina: number = 1;
   public TamPaginado: number = 10;
- public filtrarStockBajo: boolean = false;
+  // public sortColumn: SortColumn = '';
+  // public sortDirection: SortDirection = '';
+  public filtrarStockBajo: boolean = false;
 
   //endpoints
   private endpoint: string = environment.apiURL;
@@ -57,5 +59,8 @@ export class ServicioMaquinaria {
           return throwError(() => err);
         })
       );
-  }  
+  }
+
+
+
 }
