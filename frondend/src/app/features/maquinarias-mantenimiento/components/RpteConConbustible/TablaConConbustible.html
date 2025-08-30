@@ -44,62 +44,21 @@
       </tr>
     </thead>
     <tbody>
-      @for (bien of (maquinarias$ | async) 
-              | slice: (_servicioMaquinaria.NumPagina - 1) * _servicioMaquinaria.TamPaginado
-                     : (_servicioMaquinaria.NumPagina - 1) * _servicioMaquinaria.TamPaginado + _servicioMaquinaria.TamPaginado;
-         track bien.idBienes 
-        ) { 
-      <tr>
-        <th scope="row">{{ bien.idBienes }}</th>
-        <td>{{ bien.marca }}</td>
-        <td>{{ bien.marca }}</td>
-        <td>{{ bien.marca }}</td>
-        <td>{{ bien.cantidadTotal }}</td>
-        <td>{{ bien.unidad }}</td>
-        <td>{{ bien.fecha}}</td>
-        <td>{{ bien.idCategoria }}</td>
-        <td>
-        @if(bien.imagen){
-          <img [src]="bien.imagen" alt="imagen" width="40" height="40" />    
-        }
-        </td>
-        <td>
-          <div ngbDropdown (click)="$event.stopPropagation()">
-            <button type="button" class="btn btn-outline-primary btn-sm" ngbDropdownToggle>
-              Acciones
-            </button>
-            <div ngbDropdownMenu>
-              <button ngbDropdownItem (click)="AsignarEmpleado()">
-                <i class="bi bi-pencil-square me-2"></i> A_Combustible
-              </button>
-              <div class="dropdown-divider"></div>
-              <button ngbDropdownItem (click)="AsiganrRepuesto()">
-                <i class="bi bi-pencil-square me-2"></i> A_repuesto
-              </button>
-            </div>
-          </div>
-        </td>
-      </tr>}
-
-      <!-- @if (_maquina.length === 0) {
-        <tr>
-          <td colspan="10" class="text-center">No se encontraron registros</td>
-        </tr>
-      } -->
+   
 
     </tbody>
   </table>
 
   <div class="d-flex justify-content-between p-2">
-    <ngb-pagination
+    <!-- <ngb-pagination
       [collectionSize]="(_servicioMaquinaria.total$ | async) || 0"
       [(page)]="_servicioMaquinaria.NumPagina"
       [pageSize]="_servicioMaquinaria.TamPaginado"
       (pageChange)="cargarDatos()"
     >
-    </ngb-pagination>
+    </ngb-pagination> -->
 
-    <select
+    <!-- <select
       class="form-select"
       style="width: auto"
       name="pageSize"
@@ -109,6 +68,6 @@
       <option [ngValue]="5">5 por página</option>
       <option [ngValue]="10">10 por página</option>
       <option [ngValue]="20">20 por página</option>
-    </select>
+    </select> -->
   </div>
 </form>
