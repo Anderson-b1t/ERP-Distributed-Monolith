@@ -8,6 +8,7 @@ import { debounceTime, Subject } from 'rxjs';
 import { ServicioMaquinaria } from '../../services/Maquinaria.service';
 import { MensajeService } from '../../services/eventos.service';
 import { NgbdSortableHeader, SortEvent } from './sortable.directive';
+import { ModalAsignacionCombustible } from '../acciones/acciones';
 
 
 @Component({
@@ -46,15 +47,6 @@ private _mensajeService = inject(MensajeService);
     
       this.cargarDatos();
     }
-
-  // // se defien el tamaño dela pagina y se actualiza
-  // cambiarTamañoPagina(tamPag: number) {
-  //   this._servicioMaquinaria.TamPaginado = tamPag;
-  //   this._servicioMaquinaria.NumPagina = 1;
-  //   this.cargarDatos();
-  // }
-
-
 
   // -------- Métodos cargar datos -------- //
   cargarDatos() {
@@ -97,15 +89,14 @@ private _mensajeService = inject(MensajeService);
   }
 
   AsignarCombustible(){
-        // const modalRef = this.modalService.open(ModalEditar, {
-        //   size: 'md',
-        //   backdrop: 'static',
-        // });
+        // const modalRef = this.modalService.open(ModalAsignacionCombustible, {
+        // size: 'md',
+        // backdrop: 'static', });
     
         // modalRef.componentInstance.bien = { ...bien }; // pasar copia
     
         // modalRef.result.then(
-        //   (bienActualizado) => {
+        // (bienActualizado) => {
         //     if (bienActualizado) {
         //       this.bienes$ = this.bienes$.pipe(
         //         map((lista) =>
@@ -117,7 +108,7 @@ private _mensajeService = inject(MensajeService);
         //   },
         //   () => {
         //     // Cancelado
-        //   },
+        //   },);
 
   }
 

@@ -1,10 +1,7 @@
 import { environment } from '@/src/environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-
-import { BehaviorSubject, catchError, Observable, tap, throwError } from 'rxjs';
-
-// import { SortColumn, SortDirection } from '../../pages/AreaBienes/Tabla/sortable.directive';
+import { BehaviorSubject, catchError, tap, throwError } from 'rxjs';
 import { MaquinaDto } from '../Dto/MaquinaDto';
 import { MensajeService } from './eventos.service';
 
@@ -14,11 +11,9 @@ import { MensajeService } from './eventos.service';
 export class ServicioMaquinaria {
   ///Variables 
   public BusquedaPor: string = '';
-  public  NumPagina: number = 1;
+  public NumPagina: number = 1;
   public TamPaginado: number = 10;
-  // public sortColumn: SortColumn = '';
-  // public sortDirection: SortDirection = '';
-  public filtrarStockBajo: boolean = false;
+ public filtrarStockBajo: boolean = false;
 
   //endpoints
   private endpoint: string = environment.apiURL;
