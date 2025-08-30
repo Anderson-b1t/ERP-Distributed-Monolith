@@ -7,7 +7,7 @@ namespace Microservicio_Inventarios_Bienes.Repositories
     {
         Task<IEnumerable<BienesDto>> GetAllAsync();
         Task<BienesDto?> GetByIdAsync(int id);
-        Task<int> CreateAsync(CreateBienesDto dto);
+        Task<int> CreateAsync(CreateBienesDto dto, int idAlmacen);
         Task<bool> UpdateAsync(int id, UpdateBienesDto dto);
         Task<bool> DeleteAsync(int id);
     }

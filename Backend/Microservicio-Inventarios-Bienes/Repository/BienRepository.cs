@@ -54,26 +54,65 @@ namespace Microservicio_Inventarios_Bienes.Repositories
             return bien;
         }
 
-        public async Task<int> CreateAsync(CreateBienesDto dto)
+        public async Task<int> CreateAsync(CreateBienesDto dto, int idAlmacen)
         {
-            var query = @"INSERT INTO bienes (Nombre, Marca, Codigo, Unidad, Id_Categoria, Descripcion, Imagen, Id_TipoBien)
-                          VALUES (@Nombre, @Marca, @Codigo, @Unidad, @Id_Categoria, @Descripcion, @Imagen, @Id_TipoBien);
-                          SELECT CAST(SCOPE_IDENTITY() as int);";
-
-            var parametros = new
-            {
-                dto.Nombre,
-                dto.Marca,
-                dto.Codigo,
-                dto.Unidad,
-                dto.Id_Categoria,
-                dto.Descripcion,
-                Imagen = dto.Imagen,   // ya es byte[]
-                dto.Id_TipoBien
-            };
-
             using var connection = _context.CreateConnection();
-            return await connection.ExecuteScalarAsync<int>(query, parametros);
+            using var transaction = connection.BeginTransaction();
+
+            try
+            {
+                // 1. Insertar en bienes
+                var insertBienQuery = @"
+            INSERT INTO bienes (nombre, marca, codigo, unidad, id_categoria, descripcion, imagen, id_tipo_bien)
+            VALUES (@Nombre, @Marca, @Codigo, @Unidad, @Id_Categoria, @Descripcion, @Imagen, @Id_TipoBien);
+            SELECT CAST(SCOPE_IDENTITY() as int);";
+
+                var bienParams = new
+                {
+                    dto.Nombre,
+                    dto.Marca,
+                    dto.Codigo,
+                    dto.Unidad,
+                    Id_Categoria = dto.Id_Categoria,
+                    dto.Descripcion,
+                    dto.Imagen,
+                    Id_TipoBien = dto.Id_TipoBien
+                };
+
+                int idBien = await connection.ExecuteScalarAsync<int>(insertBienQuery, bienParams, transaction);
+
+                // 2. Insertar en stock
+                var insertStockQuery = @"
+            INSERT INTO stock (id_bienes, id_almacen, cantidad)
+            VALUES (@IdBien, @IdAlmacen, @Cantidad);";
+
+                await connection.ExecuteAsync(insertStockQuery, new
+                {
+                    IdBien = idBien,
+                    IdAlmacen = idAlmacen,
+                    Cantidad = dto.CantidadTotal
+                }, transaction);
+
+                // 3. Registrar en movimientos_stock
+                var insertMovimientoQuery = @"
+            INSERT INTO movimientos_stock (id_bienes, id_almacen, cantidad, tipo_movimiento, fecha, observaciones)
+            VALUES (@IdBien, @IdAlmacen, @Cantidad, 'Ingreso', GETDATE(), 'Ingreso inicial del bien');";
+
+                await connection.ExecuteAsync(insertMovimientoQuery, new
+                {
+                    IdBien = idBien,
+                    IdAlmacen = idAlmacen,
+                    Cantidad = dto.CantidadTotal
+                }, transaction);
+
+                transaction.Commit();
+                return idBien;
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
         }
 
         public async Task<bool> UpdateAsync(int id, UpdateBienesDto dto)

@@ -27,6 +27,7 @@
         public string Nombre { get; set; } = string.Empty;
         public string Marca { get; set; } = string.Empty;
         public string Codigo { get; set; } = string.Empty;
+        public int CantidadTotal { get; set; }
         public string Unidad { get; set; } = string.Empty;
         public int Id_Categoria { get; set; }             // Necesario al crear
         public int? Id_TipoBien { get; set; }            // Tipo de bien al crear

@@ -28,9 +28,9 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> Create(CreateBienesDto dto)
+        public async Task<ActionResult> Create(CreateBienesDto dto, int idAlmacen)
         {
-            var id = await _service.CreateAsync(dto);
+            var id = await _service.CreateAsync(dto, idAlmacen);
             return CreatedAtAction(nameof(GetById), new { id }, id);
         }
 
