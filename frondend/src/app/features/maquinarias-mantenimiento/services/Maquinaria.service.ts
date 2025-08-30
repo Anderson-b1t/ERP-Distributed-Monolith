@@ -1,10 +1,9 @@
 import { environment } from '@/src/environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { BehaviorSubject, catchError, tap, throwError } from 'rxjs';
+import { MaquinaDto } from '../Dto/MaquinaDto';
 import { MensajeService } from './eventos.service';
-import { BehaviorSubject, catchError, Observable, tap, throwError } from 'rxjs';
-import { MaquinaDto } from 'src/app/features/maquinarias-mantenimiento/Dto/MaquinaDto';
-import { SortColumn, SortDirection } from '../../maquinarias-mantenimiento/components/Tabla/sortable.directive';
 
 @Injectable({
   providedIn: 'root'
@@ -12,11 +11,9 @@ import { SortColumn, SortDirection } from '../../maquinarias-mantenimiento/compo
 export class ServicioMaquinaria {
   ///Variables 
   public BusquedaPor: string = '';
-  public  NumPagina: number = 1;
+  public NumPagina: number = 1;
   public TamPaginado: number = 10;
-  public sortColumn: SortColumn = '';
-  public sortDirection: SortDirection = '';
-  public filtrarStockBajo: boolean = false;
+ public filtrarStockBajo: boolean = false;
 
   //endpoints
   private endpoint: string = environment.apiURL;
@@ -26,10 +23,10 @@ export class ServicioMaquinaria {
   constructor(private http: HttpClient, private mensaje: MensajeService) {}
 
   // Estados reactivos
-  private _loading = new BehaviorSubject<boolean>(false);
-  loading$ = this._loading.asObservable();
+  private _loading = new BehaviorSubject<boolean>(false);//privado
+  loading$ = this._loading.asObservable();//publico
 
-  private ListPagMaquina = new BehaviorSubject<MaquinaDto[]>([]);
+  private ListPagMaquina = new BehaviorSubject<MaquinaDto[]>([]);//envia el ultimo valro
   regMaquina$ = this.ListPagMaquina.asObservable();
 
   private _total = new BehaviorSubject<number>(0);
@@ -50,19 +47,15 @@ export class ServicioMaquinaria {
       )
       .pipe(
         tap((res) => {
-          this.ListPagMaquina.next(res.registros);
-          this._total.next(res.total);
+          this.ListPagMaquina.next(res.registros);//se carga los elementos
+          this._total.next(res.total);//el numero total de elementos
           this._loading.next(false);
         }),
         catchError((err) => {
           this._loading.next(false);
-          this.mensaje.error('Error al cargar registros');
+          this.mensaje.error('Error al cargar tabla maquinaria');
           return throwError(() => err);
         })
       );
-  }
-
-
-
-  
+  }  
 }

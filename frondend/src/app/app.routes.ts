@@ -53,6 +53,37 @@ export const routes: Routes = [
     ],
   },
   {
+
+    path: 'area-maquinaria',
+    loadComponent: () =>
+      import('./features/maquinarias-mantenimiento/pages/area-maquinaria/area-maquinaria').then(m => m.AreaMaquinaria),
+     
+        children: [
+      {
+        path: '',
+        redirectTo: 'tablaMaquinaria',  // 👈 ruta por defecto
+        pathMatch: 'full'
+      },
+      {
+        path: 'tablaMaquinaria',
+        loadComponent: () =>
+          import('./features/maquinarias-mantenimiento/components/TablaMaquinaria/TablaMaquinaria').then(
+            m => m.TablaMaquinaria
+          ),
+      },
+      {
+        path: 'ConsumoCombustible',
+        loadComponent: () =>
+          import('./features/maquinarias-mantenimiento/components/RpteConConbustible/TablaConConbustible').then(
+            m => m.TablaConConbustible
+          ),
+      }
+    ]
+
+
+
+  },
+  {
     path: '**',
     redirectTo: '', // fallback al home
   },
