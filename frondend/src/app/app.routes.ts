@@ -1,3 +1,4 @@
+// app.routes.ts
 import { Routes } from '@angular/router';
 import { LayoutComponent } from '../app/shared/components/layout/layout.component';
 
@@ -8,11 +9,16 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'dashboard', //   Página inicial tambien MS PERO SOLO PARA REPORTES Y DATOS PRECISOS 
+        redirectTo: 'dashboard',
         pathMatch: 'full',
       },
       {
-        path: 'inventarios-bienes', // referencia al MS
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/dashboard/pages/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'inventarios-bienes',
         children: [
           {
             path: 'areaBienes',
@@ -20,6 +26,27 @@ export const routes: Routes = [
               import('./features/inventarios-bienes/pages/AreaBienes/areaBienes').then(
                 (m) => m.AreaBines,
               ),
+            children: [
+              {
+                path: '',
+                redirectTo: 'tablaRegistrobien', //  ruta por defecto
+                pathMatch: 'full',
+              },
+              {
+                path: 'tablaRegistrobien', // aquí va la tabla que ahora está fija
+                loadComponent: () =>
+                  import('./features/inventarios-bienes/components/Tabla/tablaRegistrobien').then(
+                    (m) => m.TablaRegistrobienComponent,
+                  ),
+              },
+              {
+                path: 'historial-bienes',
+                loadComponent: () =>
+                  import('./features/inventarios-bienes/pages/AreaBienes/historial-bienes/historial-bienes').then(
+                    (m) => m.HistorialBienes,
+                  ),
+              },
+            ],
           },
         ],
       },
@@ -58,6 +85,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: '', // si no existe ruta, redirige al home
+    redirectTo: '', // fallback al home
   },
 ];

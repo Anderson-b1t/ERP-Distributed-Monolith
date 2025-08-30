@@ -1,17 +1,15 @@
 /* Sidebar general */
 .sidebar {
-  width: var(--sidebar-w);
+  width: 240px;
   transition: all 0.3s ease;
   background: #212529;
   color: #fff;
   height: 100vh;
-  position: sticky;  /* en lugar de fixed */
   top: 0;
   left: 0;
-  overflow-x: hidden;
   z-index: 1030;
+ 
 }
-
 
 /* Colapsado */
 .sidebar.collapsed {
@@ -44,4 +42,22 @@
 
 
 
+@media (max-width: 991.98px) {
+  .sidebar {
+    width: 70px;
+  }
 
+  .sidebar .link-text,
+  .sidebar h6 {
+    display: none;
+  }
+
+  .sidebar:hover {
+    width: 240px;
+  }
+
+  .sidebar:hover .link-text,
+  .sidebar:hover h6 {
+    display: inline;
+  }
+}

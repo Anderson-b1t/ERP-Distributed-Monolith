@@ -1,1 +1,114 @@
-holaaaaaaaa
+<!-- Sub-navbar -->
+<nav class="navbar navbar-expand-lg navbar-light shadow sub-navbar">
+  
+  <div class="container-fluid">
+   
+    <!-- Logo -->
+    <a class="navbar-brand d-flex align-items-center" routerLink="/">
+      <b><span class="fw-bold">Dashbooard</span></b>
+    </a>
+
+    <!-- Botón responsive -->
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarContent"
+      aria-controls="navbarContent"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Contenido colapsable -->
+    <div class="collapse navbar-collapse" id="navbarContent">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <!-- Dropdown Almacén -->
+        <li class="nav-item dropdown">
+          <a
+            class="nav-link dropdown-toggle nav-hover"
+            href="#"
+            id="almacenDropdown"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-warehouse me-2"></i> Almacén
+          </a>
+          <ul class="dropdown-menu shadow" aria-labelledby="almacenDropdown">
+            <li>
+              <a class="dropdown-item" href="#" >
+                <i class="fa-solid fa-box-open me-2"></i> Registrar nuevo
+              </a>
+            </li>
+            <li>
+              <a
+                class="dropdown-item"
+              
+              >
+                <i class="fa-solid fa-arrows-rotate me-2"></i> Subir Registro(Excel,Pdf)
+              </a>
+            </li>
+           
+          </ul>
+        </li>
+
+   
+
+        <!-- Dropdown Mecánica -->
+        <li class="nav-item dropdown">
+          <a
+            class="nav-link dropdown-toggle nav-hover"
+            href="#"
+            id="mecanicaDropdown"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-tools me-2"></i> Mecánica
+          </a>
+          <ul class="dropdown-menu shadow" aria-labelledby="mecanicaDropdown">
+            <li>
+              <a class="dropdown-item" routerLink="/mecanica/maquinarias">
+                <i class="fa-solid fa-cogs me-2"></i> Maquinarias
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" routerLink="/mecanica/reparaciones">
+                <i class="fa-solid fa-wrench me-2"></i> Reparaciones
+              </a>
+            </li>
+            
+          </ul>
+        </li>
+
+        <!-- Dropdown Reportes -->
+        <li class="nav-item dropdown">
+          <a
+            class="nav-link dropdown-toggle nav-hover"
+            href="#"
+            id="reportesDropdown"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-file-alt me-2"></i> Reportes generales
+          </a>
+          <ul class="dropdown-menu shadow" aria-labelledby="reportesDropdown">
+            <li>
+              <a class="dropdown-item" routerLink="/areaBienes/historial-bienes">
+                <i class="fa-solid fa-boxes-stacked me-2"></i> Historial de bienes 
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" routerLink="/reportes/mecanica">
+                <i class="fa-solid fa-industry me-2"></i> Historial de mecanica 
+              </a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
