@@ -1,12 +1,13 @@
 ﻿using MicroservicioAuth.Dto;
 using MicroservicioAuth.Service.IService;
-
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MicroservicioAuth.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class LoginLogsController : ControllerBase
     {
         private readonly ILoginLogsService _service;

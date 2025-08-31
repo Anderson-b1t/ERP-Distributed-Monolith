@@ -1,5 +1,4 @@
 ﻿
-
 using MicroservicioAuth.Dto;
 
 namespace MicroservicioAuth.Repository.IRepository

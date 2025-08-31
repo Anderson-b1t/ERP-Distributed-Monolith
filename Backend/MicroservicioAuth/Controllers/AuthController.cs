@@ -16,20 +16,15 @@ namespace MicroservicioAuth.Controllers
         {
             _authService = authService;
         }
-
         [HttpPost("login")]
-        public IActionResult Login([FromBody] LoguinRequestDto request)
+        public async Task<IActionResult> Login([FromBody] LoguinRequestDto dto)
         {
-            var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "0.0.0.0";
-            var token = _authService.Login(request.NombreUsuario, request.Contrasena, ip);
-
-            if (token == null)
+            var response = await _authService.AuthenticateAsync(dto);
+            if (response == null)
                 return Unauthorized(new { message = "Usuario o contraseña incorrectos" });
 
-            return Ok(new { token });
+            return Ok(response);
         }
-
-
 
 
     }

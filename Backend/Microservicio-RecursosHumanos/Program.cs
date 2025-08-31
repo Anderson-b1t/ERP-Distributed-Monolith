@@ -1,5 +1,4 @@
 ﻿
-using Microservicio_Inventarios_Bienes.Services;
 using Microservicio_RecursosHumanos.Data;
 using Microservicio_RecursosHumanos.Middleware;
 using Microservicio_RecursosHumanos.Repository;
@@ -12,64 +11,46 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
-// 🔹 Registrar DapperContext
+// Configuración de autenticación JWT para validar el token recibido del API Gateway
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        var key = builder.Configuration["Jwt:Key"];
+        if (string.IsNullOrEmpty(key))
+        {
+            throw new ArgumentNullException("La clave JWT no puede ser nula o vacía");
+        }
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true, // Validar el emisor
+            ValidateAudience = true, // Validar la audiencia
+            ValidateLifetime = true, // Validar la expiración del token
+            ValidateIssuerSigningKey = true, // Validar la clave de firma
+            ValidIssuer = builder.Configuration["Jwt:Issuer"], // Emisor esperado
+            ValidAudience = builder.Configuration["Jwt:Audience"], // Audiencia esperada
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)) // Clave de firma
+        };
+
+        // En caso de que se use HTTPS, puedes forzar que solo se usen tokens por HTTPS
+        options.RequireHttpsMetadata = true;
+    });
+
+// Registrar los servicios (repositorios, servicios, etc.)
 builder.Services.AddSingleton<DapperContext>();
 
-// 🔹 Repositorios RRHH
+// Repositorios y servicios para el microservicio de recursos humanos
 builder.Services.AddScoped<IEmpleadoAreaRepository, EmpleadoAreaRepository>();
-builder.Services.AddScoped<IEmpleadoSedeRepository, EmpleadoSedeRepository>();
-builder.Services.AddScoped<IEmpleadosRepository, EmpleadosRepository>();
-builder.Services.AddScoped<IEmpresaRepository, EmpresaRepository>();
-builder.Services.AddScoped<IPlanillaRepository, PlanillaRepository>();
-builder.Services.AddScoped<ISeguroRepository, SeguroRepository>();
-builder.Services.AddScoped<ITipoSeguroRepository, TipoSeguroRepository>();
-builder.Services.AddScoped<IAsistenciasRepository, AsistenciasRepository>();
-builder.Services.AddScoped<IUsuariosRepository, UsuariosRepository>();
-builder.Services.AddScoped<IHorariosRepository, HorarioRepository>();
-builder.Services.AddScoped<IPermisosRepository, PermisosRepository>();
-builder.Services.AddScoped<IContratoRepository, ContratoRepository>();
-builder.Services.AddScoped<IPasswordResetsRepository, PasswordResetsRepository>();
+// (otros repositorios aquí)
 
-// 🔹 Servicios RRHH
+// Servicios para el microservicio de recursos humanos
 builder.Services.AddScoped<IEmpleadoAreaService, EmpleadoAreaService>();
-builder.Services.AddScoped<IEmpleadoSedeService, EmpleadoSedeService>();
-builder.Services.AddScoped<IEmpleadosService, EmpleadosService>();
-builder.Services.AddScoped<IEmpresaService, EmpresaService>();
-builder.Services.AddScoped<IPlanillaService, PlanillaService>();
-builder.Services.AddScoped<ISeguroService, SeguroService>();
-builder.Services.AddScoped<ITipoSeguroService, TipoSeguroService>();
-builder.Services.AddScoped<IAsistenciasService, AsistenciasService>();
-builder.Services.AddScoped<IUsuariosService, UsuariosService>();
-builder.Services.AddScoped<IHorariosService, HorariosService>();
-builder.Services.AddScoped<IPermisosService, PermisosService>();
-builder.Services.AddScoped<IContratoService, ContratoService>();
-builder.Services.AddScoped<IPasswordResetsService, PasswordResetsService>();
+// (otros servicios aquí)
 
-// 🔹 JWT Authentication
-var secretKey = Encoding.ASCII.GetBytes("EstaEsUnaClaveSuperSecretaConMasDe32Chars!"); 
-
-builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-})
-.AddJwtBearer(options =>
-{
-    options.RequireHttpsMetadata = false; // solo desarrollo
-    options.SaveToken = true;
-    options.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(secretKey),
-        ValidateIssuer = false,
-        ValidateAudience = false,
-        ClockSkew = TimeSpan.Zero
-    };
-});
-
-// 🔹 Controllers y Swagger
+// Configuración de controllers y Swagger
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
@@ -102,10 +83,11 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// 🔹 Middlewares
+// Middlewares: Manejo de errores y formato de respuestas
 app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseMiddleware<ResponseFormattingMiddleware>();
 
+// Swagger en desarrollo
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -114,11 +96,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// 🔹 Autenticación y autorización
-app.UseAuthentication(); // 🔹 debe ir antes de UseAuthorization
-app.UseAuthorization();
+// Autenticación y autorización
+app.UseAuthentication(); // Asegúrate de que esté antes de UseAuthorization
+app.UseAuthorization();  // Permitir el acceso a rutas protegidas
 
-// 🔹 Mapear controllers
+// Mapeo de los controladores
 app.MapControllers();
 
 app.Run();

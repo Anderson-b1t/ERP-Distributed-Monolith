@@ -1,5 +1,4 @@
-﻿
-using MicroservicioAuth.Data;
+﻿using MicroservicioAuth.Data;
 using MicroservicioAuth.Middleware;
 using MicroservicioAuth.Repository;
 using MicroservicioAuth.Repository.IRepository;
@@ -17,14 +16,22 @@ builder.Services.AddSingleton<DapperContext>();
 // 🔹 Repositorios
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped<ILoginLogsRepository, LoginLogsRepository>();
-
+builder.Services.AddScoped<IPasswordResetsRepository, PasswordResetsRepository>();
 
 // 🔹 Servicios
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ILoginLogsService, LoginLogsService>();
+builder.Services.AddScoped<IPasswordResetsService, PasswordResetsService>();
 
 // 🔹 JWT Authentication
-var secretKey = Encoding.ASCII.GetBytes("EstaEsUnaClaveSuperSecretaConMasDe32Chars!");
+var secretKey = builder.Configuration["Jwt:Key"]; // Obtener la clave desde la configuración
+var issuer = builder.Configuration["Jwt:Issuer"]; // Obtener el Issuer desde la configuración
+var audience = builder.Configuration["Jwt:Audience"]; // Obtener el Audience desde la configuración
+
+if (string.IsNullOrEmpty(secretKey) || string.IsNullOrEmpty(issuer) || string.IsNullOrEmpty(audience))
+{
+    throw new ArgumentNullException("La configuración JWT no puede estar vacía");
+}
 
 builder.Services.AddAuthentication(options =>
 {
@@ -38,10 +45,12 @@ builder.Services.AddAuthentication(options =>
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(secretKey),
-        ValidateIssuer = false,
-        ValidateAudience = false,
-        ClockSkew = TimeSpan.Zero
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey)), // Clave secreta
+        ValidateIssuer = true, // Verificar que el emisor sea el correcto
+        ValidIssuer = issuer, // El emisor configurado
+        ValidateAudience = true, // Verificar que la audiencia sea la correcta
+        ValidAudience = audience, // La audiencia configurada
+        ClockSkew = TimeSpan.Zero // Sin margen de expiración adicional
     };
 });
 

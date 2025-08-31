@@ -11,11 +11,12 @@
         public int? Id_Categoria { get; set; }
         public string? CategoriaNombre { get; set; }
         public string? Descripcion { get; set; }
-        public string? Imagen { get; set; }   // Para frontend más fácil de usar
+        public byte[]? Imagen { get; set; }   // Para frontend más fácil de usar
 
         // Información del tipo de bien
         public int? Id_TipoBien { get; set; }
         public string? TipoBienNombre { get; set; }
+        public string? ImagenBase64 { get; set; }
 
         // Opcional: cantidad total desde Stock
         public int? CantidadTotal { get; set; }
@@ -39,7 +40,7 @@
 
     public class UpdateBienesDto : CreateBienesDto
     {
-        public int Id_Bienes { get; set; }
+   
     }
 
 }

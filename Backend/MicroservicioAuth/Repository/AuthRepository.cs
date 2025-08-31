@@ -16,23 +16,6 @@ namespace MicroservicioAuth.Repository
         {
             _context = context;
         }
-        public UsuariosDto? GetUsuarioByNombre(string nombreUsuario)
-        { 
-            using var conn = _context.CreateConnection(); 
-            return conn.QueryFirstOrDefault<UsuariosDto>(
-                "SELECT * FROM usuarios WHERE nombre_usuario = @NombreUsuario",
-                new { NombreUsuario = nombreUsuario }
-            );
-        }
-
-        public void LogLogin(int idUsuario, bool exito, string ip)
-        {
-            using var conn = _context.CreateConnection(); 
-            conn.Execute(
-                "INSERT INTO login_logs (id_usuario, fecha_login, exito, ip) VALUES (@IdUsuario, GETDATE(), @Exito, @Ip)",
-                new { IdUsuario = idUsuario, Exito = exito, Ip = ip }
-            );
-        }
 
         public async Task<LoguinResponseDto?> AuthenticateAsync(LoguinRequestDto dto)
         {
@@ -62,5 +45,9 @@ namespace MicroservicioAuth.Repository
                 Token = token
             };
         }
+    
+    
+    
+    
     }
 }

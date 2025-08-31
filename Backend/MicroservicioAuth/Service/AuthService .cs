@@ -19,46 +19,38 @@ namespace MicroservicioAuth.Service
             _config = config;
         }
 
-        public string? Login(string nombreUsuario, string contrasena, string ip)
-        {
-            var usuario = _repository.GetUsuarioByNombre(nombreUsuario); // ✅ usar _repository
-            if (usuario == null || !BCrypt.Net.BCrypt.Verify(contrasena, usuario.Contrasena))
-            {
-                if (usuario != null)
-                    _repository.LogLogin(usuario.Id_Usuario, false, ip);
-                return null;
-            }
-
-            // Generar JWT
-            var key = Encoding.ASCII.GetBytes(_config["Jwt:Key"]!);
-            var claims = new[]
-            {
-        new Claim("idUsuario", usuario.Id_Usuario.ToString()),
-        new Claim(ClaimTypes.Name, usuario.Nombre_Usuario),
-        new Claim(ClaimTypes.Role, usuario.Rol)
-    };
-
-            var tokenDescriptor = new SecurityTokenDescriptor
-            {
-                Subject = new ClaimsIdentity(claims),
-                Expires = DateTime.UtcNow.AddMinutes(Convert.ToDouble(_config["Jwt:ExpireMinutes"])),
-                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature),
-                Issuer = _config["Jwt:Issuer"],
-                Audience = _config["Jwt:Audience"]
-            };
-
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var token = tokenHandler.CreateToken(tokenDescriptor);
-
-            // Registrar login exitoso
-            _repository.LogLogin(usuario.Id_Usuario, true, ip);
-
-            return tokenHandler.WriteToken(token);
-        }
-
         public Task<LoguinResponseDto?> AuthenticateAsync(LoguinRequestDto dto)
         {
             return _repository.AuthenticateAsync(dto);
+        }
+
+
+        // 🔑 Clave secreta segura (>= 32 caracteres)
+        private static string SecretKey = "EstaEsUnaClaveSuperSecretaConMasDe32Chars!";
+        private static int ExpirationMinutes = 60;
+
+        public string GenerateToken(int idUsuario, string nombreUsuario, string rol)
+        {
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var key = Encoding.ASCII.GetBytes(SecretKey);
+
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, idUsuario.ToString()),
+                    new Claim(ClaimTypes.Name, nombreUsuario),
+                    new Claim(ClaimTypes.Role, rol)
+                }),
+                Expires = DateTime.UtcNow.AddMinutes(ExpirationMinutes),
+                SigningCredentials = new SigningCredentials(
+                    new SymmetricSecurityKey(key),
+                    SecurityAlgorithms.HmacSha256Signature
+                )
+            };
+
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+            return tokenHandler.WriteToken(token);
         }
     }
 }

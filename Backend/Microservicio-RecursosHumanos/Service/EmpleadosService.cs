@@ -5,7 +5,7 @@ using Microservicio_RecursosHumanos.Service.IService;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Microservicio_Inventarios_Bienes.Services
+namespace Microservicio_RecursosHumanos.Service
 {
     public class EmpleadosService : IEmpleadosService
     {

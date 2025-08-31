@@ -7,8 +7,9 @@ namespace MicroservicioAuth.Service
 {
     public static class TokenService
     {
-        // 🔑 Clave secreta segura (>= 32 caracteres)
-        private static string SecretKey = "EstaEsUnaClaveSuperSecretaConMasDe32Chars!";
+        private static string SecretKey = "EstaEsUnaClaveSuperSecretaConMasDe32Chars!"; // O usa la configuración de tu archivo json
+        private static string Issuer = "MicroservicioAuth";
+        private static string Audience = "ERP-IndustriaMadRichar&Dominick";
         private static int ExpirationMinutes = 60;
 
         public static string GenerateToken(int idUsuario, string nombreUsuario, string rol)
@@ -25,6 +26,8 @@ namespace MicroservicioAuth.Service
                     new Claim(ClaimTypes.Role, rol)
                 }),
                 Expires = DateTime.UtcNow.AddMinutes(ExpirationMinutes),
+                Issuer = Issuer,   // Se configura aquí
+                Audience = Audience,   // Se configura aquí
                 SigningCredentials = new SigningCredentials(
                     new SymmetricSecurityKey(key),
                     SecurityAlgorithms.HmacSha256Signature

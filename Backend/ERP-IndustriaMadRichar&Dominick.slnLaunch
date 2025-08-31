@@ -1,0 +1,23 @@
+[
+  {
+    "Name": "Nuevo perfil",
+    "Projects": [
+      {
+        "Path": "API-Gateway\\API-Gateway.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "MicroservicioAuth\\MicroservicioAuth.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Microservicio-RecursosHumanos\\Microservicio-RecursosHumanos.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Microservicio-Inventarios-Bienes\\Microservicio-Inventarios-Bienes.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

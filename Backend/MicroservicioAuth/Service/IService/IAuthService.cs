@@ -4,8 +4,8 @@ namespace MicroservicioAuth.Service.IService
 {
     public interface IAuthService
     {
-        string? Login(string nombreUsuario, string contrasena, string ip);
 
+       string GenerateToken(int idUsuario, string nombreUsuario, string rol);
         Task<LoguinResponseDto?> AuthenticateAsync(LoguinRequestDto dto);
     }
 }
