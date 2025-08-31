@@ -1,4 +1,4 @@
-﻿namespace Microservicio_Inventarios_Bienes.Dtos
+﻿namespace Microservicio_RecursosHumanos.Dtos
 {
     public class AsistenciasDto
     {
@@ -16,7 +16,7 @@
     }
     public class UpdateAsistenciaDto : CreateAsistenciaDto
     {
-        public int Id_Asistencia { get; set; }
+
     }
 
 

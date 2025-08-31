@@ -1,12 +1,12 @@
 ﻿using Dapper;
-using Microservicio_Inventarios_Bienes.Dtos;
-using Microservicio_Inventarios_Bienes.IRepository;
-using Microservicio_Inventarios_Bienes.Data;
+using Microservicio_RecursosHumanos.Data;
+using Microservicio_RecursosHumanos.Dtos;
+using Microservicio_RecursosHumanos.Repository.IRepository;
 using System.Collections.Generic;
 using System.Data;
 using System.Threading.Tasks;
 
-namespace Microservicio_Inventarios_Bienes.Repository
+namespace Microservicio_RecursosHumanos.Repository
 {
     public class SeguroRepository : ISeguroRepository
     {

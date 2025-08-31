@@ -1,9 +1,8 @@
 ﻿
-using Microsoft.AspNetCore.Http;
 using System.Text.Json;
-using System.Threading.Tasks;
 
-namespace Microservicio_Inventarios_Bienes.Middleware
+
+namespace Microservicio_RecursosHumanos.Middleware
 {
     public class ResponseFormattingMiddleware
     {

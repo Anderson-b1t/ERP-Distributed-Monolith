@@ -1,7 +1,7 @@
 ﻿using System.Data;
 using Microsoft.Data.SqlClient;
 
-namespace Microservicio_Inventarios_Bienes.Data
+namespace Microservicio_RecursosHumanos.Data
 {
     public class DapperContext
     {

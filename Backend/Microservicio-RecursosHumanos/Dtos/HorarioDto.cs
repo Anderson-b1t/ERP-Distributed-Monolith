@@ -16,6 +16,6 @@
     }
     public class UpdateHorarioDto : CreateHorarioDto
     {
-        public int IdHorario { get; set; }
+      
     }   
 }

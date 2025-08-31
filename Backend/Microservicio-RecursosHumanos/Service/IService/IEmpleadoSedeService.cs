@@ -1,6 +1,7 @@
-﻿using Microservicio_Inventarios_Bienes.Dtos;
+﻿
+using Microservicio_RecursosHumanos.Dtos;
 
-namespace Microservicio_Inventarios_Bienes.IServices
+namespace Microservicio_RecursosHumanos.Service.IService
 {
     public interface IEmpleadoSedeService
     {

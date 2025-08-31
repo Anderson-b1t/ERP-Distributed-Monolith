@@ -1,6 +1,7 @@
-﻿using Microservicio_Inventarios_Bienes.Dtos;
-using Microservicio_Inventarios_Bienes.IRepository;
-using Microservicio_Inventarios_Bienes.IServices;
+﻿
+using Microservicio_RecursosHumanos.Dtos;
+using Microservicio_RecursosHumanos.Repository.IRepository;
+using Microservicio_RecursosHumanos.Service.IService;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -8,7 +9,7 @@ namespace Microservicio_Inventarios_Bienes.Services
 {
     public class EmpleadosService : IEmpleadosService
     {
-        private readonly IEmpleadosRepository _repository;
+        private readonly IEmpleadosRepository  _repository;
 
         public EmpleadosService(IEmpleadosRepository repository)
         {

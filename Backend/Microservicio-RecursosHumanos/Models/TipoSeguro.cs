@@ -1,4 +1,4 @@
-﻿namespace Microservicio_Inventarios_Bienes.Models
+﻿namespace Microservicio_RecursosHumanos.Models
 {
     public class TipoSeguro
     {

@@ -1,9 +1,7 @@
-﻿using Microservicio_Inventarios_Bienes.Data;
-using Microservicio_Inventarios_Bienes.IRepository;
-using Microservicio_Inventarios_Bienes.IServices;
-using Microservicio_Inventarios_Bienes.Middleware;
-using Microservicio_Inventarios_Bienes.Repository;
+﻿
 using Microservicio_Inventarios_Bienes.Services;
+using Microservicio_RecursosHumanos.Data;
+using Microservicio_RecursosHumanos.Middleware;
 using Microservicio_RecursosHumanos.Repository;
 using Microservicio_RecursosHumanos.Repository.IRepository;
 using Microservicio_RecursosHumanos.Repository.Repository;

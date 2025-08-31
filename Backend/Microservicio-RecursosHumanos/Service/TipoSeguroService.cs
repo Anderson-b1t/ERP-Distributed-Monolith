@@ -1,10 +1,11 @@
-﻿using Microservicio_Inventarios_Bienes.Dtos;
-using Microservicio_Inventarios_Bienes.IRepository;
-using Microservicio_Inventarios_Bienes.IServices;
+﻿
+using Microservicio_RecursosHumanos.Dtos;
+using Microservicio_RecursosHumanos.Repository.IRepository;
+using Microservicio_RecursosHumanos.Service.IService;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace Microservicio_Inventarios_Bienes.Services
+namespace Microservicio_RecursosHumanos.Service
 {
     public class TipoSeguroService : ITipoSeguroService
     {

@@ -1,4 +1,4 @@
-﻿namespace Microservicio_Inventarios_Bienes.Dtos
+﻿namespace Microservicio_RecursosHumanos.Dtos
 {
     public class UsuariosDto
     {
@@ -37,7 +37,7 @@
 
     public class UpdateUsuarioDto : CreateUsuarioDto
     {
-        public int Id_Usuario { get; set; }
+      
     }
 
 }

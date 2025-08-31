@@ -1,10 +1,9 @@
-﻿using Microservicio_Inventarios_Bienes.Dtos;
-using Microservicio_Inventarios_Bienes.IRepository;
-using Microservicio_Inventarios_Bienes.IServices;
-using Microservicio_RecursosHumanos.Dtos;
+﻿using Microservicio_RecursosHumanos.Dtos;
 using BCrypt.Net;
+using Microservicio_RecursosHumanos.Service.IService;
+using Microservicio_RecursosHumanos.Repository.IRepository;
 
-namespace Microservicio_Inventarios_Bienes.Services
+namespace Microservicio_RecursosHumanos.Service
 {
     public class UsuariosService : IUsuariosService
     {

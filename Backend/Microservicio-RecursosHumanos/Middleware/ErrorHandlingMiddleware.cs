@@ -1,9 +1,10 @@
 ﻿
-using Microservicio_Inventarios_Bienes.Logg_ResponseHandler; // tu ResponseHandler
+
+using Microservicio_RecursosHumanos.Logg_ResponseHandler;
 using Microsoft.AspNetCore.Mvc;
 
 
-namespace Microservicio_Inventarios_Bienes.Middleware
+namespace Microservicio_RecursosHumanos.Middleware
 {
     public class ErrorHandlingMiddleware
     {

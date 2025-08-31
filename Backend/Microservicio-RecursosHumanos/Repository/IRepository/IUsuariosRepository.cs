@@ -1,7 +1,7 @@
-﻿using Microservicio_Inventarios_Bienes.Dtos;
+﻿
 using Microservicio_RecursosHumanos.Dtos;
 
-namespace Microservicio_Inventarios_Bienes.IRepository
+namespace Microservicio_RecursosHumanos.Repository.IRepository
 {
     public interface IUsuariosRepository
     {

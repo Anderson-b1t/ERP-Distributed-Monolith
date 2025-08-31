@@ -1,14 +1,14 @@
 ﻿using Dapper;
-using Microservicio_Inventarios_Bienes.Data;
-using Microservicio_Inventarios_Bienes.Dtos;
-using Microservicio_Inventarios_Bienes.IRepository;
+
 using Microservicio_RecursosHumanos.Dtos;
 using Microservicio_RecursosHumanos.Services;
 using BCrypt.Net;
+using Microservicio_RecursosHumanos.Repository.IRepository;
+using Microservicio_RecursosHumanos.Data;
 
 
 
-namespace Microservicio_Inventarios_Bienes.Repository
+namespace Microservicio_RecursosHumanos.Repository
 {
     public class UsuariosRepository : IUsuariosRepository
     {
@@ -68,19 +68,38 @@ namespace Microservicio_Inventarios_Bienes.Repository
 
         public async Task<bool> UpdateAsync(int id, UpdateUsuarioDto dto)
         {
+            // Si la contraseña no viene vacía o nula, la hasheamos antes de guardar
+            string? hashedPassword = null;
+            if (!string.IsNullOrWhiteSpace(dto.Contrasena))
+            {
+                hashedPassword = BCrypt.Net.BCrypt.HashPassword(dto.Contrasena);
+            }
+
             var query = @"
-                UPDATE usuarios SET
-                    id_empleado = @Id_Empleado,
-                    nombre_usuario = @Nombre_Usuario,
-                    contrasena = @Contrasena,
-                    rol = @Rol,
-                    id_area = @Id_Area,
-                    fecha_creacion = @Fecha_Creacion,
-                    estado = @Estado
-                WHERE id_usuario = @Id";
+        UPDATE usuarios SET
+            id_empleado = @Id_Empleado,
+            nombre_usuario = @Nombre_Usuario,
+            contrasena = ISNULL(@Contrasena, contrasena), -- si no se manda contraseña, mantiene la actual
+            rol = @Rol,
+            id_area = @Id_Area,
+            fecha_creacion = @Fecha_Creacion,
+            estado = @Estado
+        WHERE id_usuario = @Id";
 
             using var connection = _context.CreateConnection();
-            var rowsAffected = await connection.ExecuteAsync(query, new { dto.Id_Empleado, dto.Nombre_Usuario, dto.Contrasena, dto.Rol, dto.Id_Area, dto.Fecha_Creacion, dto.Estado, Id = id });
+
+            var rowsAffected = await connection.ExecuteAsync(query, new
+            {
+                dto.Id_Empleado,
+                dto.Nombre_Usuario,
+                Contrasena = hashedPassword, // si dto.Contrasena es nulo, aquí va null
+                dto.Rol,
+                dto.Id_Area,
+                dto.Fecha_Creacion,
+                dto.Estado,
+                Id = id
+            });
+
             return rowsAffected > 0;
         }
 

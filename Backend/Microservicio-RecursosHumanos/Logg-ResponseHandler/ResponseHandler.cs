@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-namespace Microservicio_Inventarios_Bienes.Logg_ResponseHandler
+namespace Microservicio_RecursosHumanos.Logg_ResponseHandler
 {
     public static class ResponseHandler
     {

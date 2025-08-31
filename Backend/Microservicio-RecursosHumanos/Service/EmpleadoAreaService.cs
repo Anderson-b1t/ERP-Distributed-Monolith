@@ -1,10 +1,11 @@
 ﻿
 
-using Microservicio_Inventarios_Bienes.Dtos;
-using Microservicio_Inventarios_Bienes.IRepository;
-using Microservicio_Inventarios_Bienes.IServices;
 
-namespace Microservicio_Inventarios_Bienes.Services
+using Microservicio_RecursosHumanos.Dtos;
+using Microservicio_RecursosHumanos.Repository.IRepository;
+using Microservicio_RecursosHumanos.Service.IService;
+
+namespace Microservicio_RecursosHumanos.Service
 {
     public class EmpleadoAreaService : IEmpleadoAreaService
     {

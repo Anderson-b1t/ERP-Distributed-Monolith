@@ -31,6 +31,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Microservicio-Facturación-
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "API-Gateway", "API-Gateway\API-Gateway.csproj", "{55EE7F2C-C76F-41FC-99B0-D48CD5B45CDA}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MicroservicioAuth", "MicroservicioAuth\MicroservicioAuth.csproj", "{CA827238-04C1-4749-8E30-664988EA2DC8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -93,6 +95,10 @@ Global
 		{55EE7F2C-C76F-41FC-99B0-D48CD5B45CDA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{55EE7F2C-C76F-41FC-99B0-D48CD5B45CDA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{55EE7F2C-C76F-41FC-99B0-D48CD5B45CDA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CA827238-04C1-4749-8E30-664988EA2DC8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CA827238-04C1-4749-8E30-664988EA2DC8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CA827238-04C1-4749-8E30-664988EA2DC8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CA827238-04C1-4749-8E30-664988EA2DC8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

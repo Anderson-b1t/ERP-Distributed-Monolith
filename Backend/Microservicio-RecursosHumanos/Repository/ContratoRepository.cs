@@ -1,5 +1,5 @@
 ﻿using Dapper;
-using Microservicio_Inventarios_Bienes.Data;
+using Microservicio_RecursosHumanos.Data;
 using Microservicio_RecursosHumanos.Dtos;
 using Microservicio_RecursosHumanos.Repository.IRepository;
 

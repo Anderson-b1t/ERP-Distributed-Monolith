@@ -1,6 +1,6 @@
-﻿using Microservicio_Inventarios_Bienes.Dtos;
-using Microservicio_Inventarios_Bienes.IServices;
+﻿
 using Microservicio_RecursosHumanos.Dtos;
+using Microservicio_RecursosHumanos.Service.IService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,7 +20,7 @@ namespace Microservicio_RecursosHumanos.Controllers
 
         // GET: api/usuarios
         [HttpGet]
-        [Authorize]
+   
         public async Task<ActionResult<IEnumerable<UsuariosDto>>> GetAll()
         {
             var usuarios = await _service.GetAllAsync();
@@ -48,7 +48,7 @@ namespace Microservicio_RecursosHumanos.Controllers
 
         // PUT: api/usuarios/{id}
         [HttpPut("{id}")]
-        [Authorize]
+     
         public async Task<IActionResult> Update(int id, [FromBody] UpdateUsuarioDto dto)
         {
             await _service.UpdateAsync(id, dto);

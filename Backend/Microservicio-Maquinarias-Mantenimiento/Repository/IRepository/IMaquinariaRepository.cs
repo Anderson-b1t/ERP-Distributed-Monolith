@@ -2,6 +2,6 @@
 {
     public interface IMaquinariaRepository
     {
-        Task<IEnumerable<MaquinariaDto>> ListadoMAquinaria();
+        ////Task<IEnumerable<MaquinariaDto>> ListadoMAquinaria();
     }
 }

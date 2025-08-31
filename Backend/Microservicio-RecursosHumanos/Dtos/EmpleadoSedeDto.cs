@@ -1,4 +1,4 @@
-﻿namespace Microservicio_Inventarios_Bienes.Dtos
+﻿namespace Microservicio_RecursosHumanos.Dtos
 {
     public class EmpleadoSedeDto
     {
@@ -22,7 +22,7 @@
     }
     public class UpdateEmpleadoSedeDto : CreateEmpleadoSedeDto
     {
-        public int Id_EmpleadoSede { get; set; }
+      
     }
 
 

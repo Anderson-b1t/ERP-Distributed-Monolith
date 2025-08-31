@@ -1,5 +1,5 @@
-﻿using Microservicio_Inventarios_Bienes.Dtos;
-using Microservicio_Inventarios_Bienes.IServices;
+﻿using Microservicio_RecursosHumanos.Dtos;
+using Microservicio_RecursosHumanos.Service.IService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

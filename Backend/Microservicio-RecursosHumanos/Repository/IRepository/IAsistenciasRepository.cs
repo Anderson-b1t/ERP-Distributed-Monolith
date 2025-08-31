@@ -1,8 +1,8 @@
-﻿using Microservicio_Inventarios_Bienes.Dtos;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+﻿
+using Microservicio_RecursosHumanos.Dtos;
 
-namespace Microservicio_Inventarios_Bienes.IRepository
+
+namespace Microservicio_RecursosHumanos.Repository.IRepository
 {
     public interface IAsistenciasRepository
     {

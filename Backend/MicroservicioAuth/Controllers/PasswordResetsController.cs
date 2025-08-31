@@ -1,9 +1,10 @@
-﻿using Microservicio_RecursosHumanos.Dtos;
-using Microservicio_RecursosHumanos.Service.IService;
+﻿
+using MicroservicioAuth.Dto;
+using MicroservicioAuth.Service.IService;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Microservicio_RecursosHumanos.Controllers
+namespace MicroservicioAuth.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]

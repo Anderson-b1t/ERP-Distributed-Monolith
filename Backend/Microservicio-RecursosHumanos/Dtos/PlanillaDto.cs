@@ -1,4 +1,4 @@
-﻿namespace Microservicio_Inventarios_Bienes.Dtos
+﻿namespace Microservicio_RecursosHumanos.Dtos
 {
     public class PlanillaDto
     {
@@ -32,7 +32,7 @@
     }
     public class UpdatePlanillaDto : CreatePlanillaDto
     {
-        public int Id_Planilla { get; set; }
+   
     }
 
 

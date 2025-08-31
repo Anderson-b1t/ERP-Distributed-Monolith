@@ -1,7 +1,7 @@
 ﻿using Dapper;
 using Microservicio_RecursosHumanos.Dtos;
 using Microservicio_RecursosHumanos.Repository.IRepository;
-using Microservicio_Inventarios_Bienes.Data;
+using Microservicio_RecursosHumanos.Data;
 namespace Microservicio_RecursosHumanos.Repository
 {
     public class PasswordResetsRepository : IPasswordResetsRepository

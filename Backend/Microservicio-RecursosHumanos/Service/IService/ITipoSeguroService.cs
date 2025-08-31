@@ -1,6 +1,8 @@
-﻿using Microservicio_Inventarios_Bienes.Dtos;
+﻿
 
-namespace Microservicio_Inventarios_Bienes.IServices
+using Microservicio_RecursosHumanos.Dtos;
+
+namespace Microservicio_RecursosHumanos.Service.IService
 {
     public interface ITipoSeguroService
     {

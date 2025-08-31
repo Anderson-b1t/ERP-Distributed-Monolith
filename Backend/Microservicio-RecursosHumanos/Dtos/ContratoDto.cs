@@ -20,6 +20,6 @@
     }
     public class UpdateContratoDto : CreateContratoDto
     {
-        public int IdContrato { get; set; }
+      
     }
 }

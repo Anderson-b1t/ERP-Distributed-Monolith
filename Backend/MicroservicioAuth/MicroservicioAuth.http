@@ -1,0 +1,6 @@
+@MicroservicioAuth_HostAddress = http://localhost:5135
+
+GET {{MicroservicioAuth_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
