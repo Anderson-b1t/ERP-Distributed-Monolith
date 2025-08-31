@@ -37,13 +37,13 @@ private _mensajeService = inject(MensajeService);
 
   constructor(private modalService: NgbModal) { }
 
-  ngOnInit() {
-        // Escucha cambios de búsqueda con debounce
-        this.searchSubject.pipe(debounceTime(300)).subscribe((term) => {
-          this._servicioMaquinaria.BusquedaPor = term;
-          this._servicioMaquinaria.NumPagina = 1;
-          this.buscar();
-        });
+   ngOnInit() {
+  //       // Escucha cambios de búsqueda con debounce
+  //       this.searchSubject.pipe(debounceTime(300)).subscribe((term) => {
+  //         this._servicioMaquinaria.BusquedaPor = term;
+  //         this._servicioMaquinaria.NumPagina = 1;
+  //         this.buscar();
+  //       });
     
       this.cargarDatos();
     }
@@ -60,35 +60,35 @@ private _mensajeService = inject(MensajeService);
     }
    // -------- Métodos para realizar ordenamiento-------- //
 
-  onSort({ column, direction }: SortEvent) {
-    this.headers.forEach((header) => {
-      if (header.sortable !== column) header.direction = '';
-    });
+  // onSort({ column, direction }: SortEvent) {
+  //   this.headers.forEach((header) => {
+  //     if (header.sortable !== column) header.direction = '';
+  //   });
 
-    // this._servicioMaquinaria.sortColumn = column;
-    // this._servicioMaquinaria.sortDirection = direction;
-    this.buscar();
-    }
+  //   // this._servicioMaquinaria.sortColumn = column;
+  //   // this._servicioMaquinaria.sortDirection = direction;
+  //   this.buscar();
+  //   }
 
-  buscar() {
-    this._servicioMaquinaria.getRegistrosPaginadosMaquina(
-    this._servicioMaquinaria.NumPagina,
-    this._servicioMaquinaria.TamPaginado,
-    this._servicioMaquinaria.BusquedaPor,
-    this._servicioMaquinaria.filtrarStockBajo
-  ).subscribe();
+   buscar() {
+  //   this._servicioMaquinaria.getRegistrosPaginadosMaquina(
+  //   this._servicioMaquinaria.NumPagina,
+  //   this._servicioMaquinaria.TamPaginado,
+  //   this._servicioMaquinaria.BusquedaPor,
+  //   this._servicioMaquinaria.filtrarStockBajo
+   // ).subscribe();
   }
 
 
-  seleccionarBien(bien: any) {
-    if (this.bienSeleccionado?.idBienes === bien.idBienes) {
-      this.bienSeleccionado = null; //si son lo mismo deseleciona
-    } else {
-      this.bienSeleccionado = bien;
-    }
-  }
+  // seleccionarBien(bien: any) {
+  //   if (this.bienSeleccionado?.idBienes === bien.idBienes) {
+  //     this.bienSeleccionado = null; //si son lo mismo deseleciona
+  //   } else {
+  //     this.bienSeleccionado = bien;
+  //   }
+  // }
 
-  AsignarCombustible(){
+  AsignarCombustible(id_maquina?:number){
         // const modalRef = this.modalService.open(ModalAsignacionCombustible, {
         // size: 'md',
         // backdrop: 'static', });
@@ -112,7 +112,7 @@ private _mensajeService = inject(MensajeService);
 
   }
 
-  AsiganrRepuesto(){
+  AsiganrRepuesto(id_repuesto?:number){
     
   }
 
