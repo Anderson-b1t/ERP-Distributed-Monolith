@@ -89,9 +89,9 @@ private _mensajeService = inject(MensajeService);
   // }
 
   AsignarCombustible(id_maquina?:number){
-        // const modalRef = this.modalService.open(ModalAsignacionCombustible, {
-        // size: 'md',
-        // backdrop: 'static', });
+        const modalRef = this.modalService.open(ModalAsignacionCombustible, {
+        size: 'md',
+        backdrop: 'static', });
     
         // modalRef.componentInstance.bien = { ...bien }; // pasar copia
     

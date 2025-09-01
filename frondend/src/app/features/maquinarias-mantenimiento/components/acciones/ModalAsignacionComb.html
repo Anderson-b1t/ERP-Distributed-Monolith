@@ -6,18 +6,13 @@
 <div class="modal-body">
   <form [formGroup]="formularioEditar">
     <div class="mb-3">
-      <label for="nombre" class="form-label">Nombre</label>
+      <label for="nombre" class="form-label">Nombre Maquina</label>
       <input type="text" id="nombre" class="form-control" formControlName="nombre">
     </div>
 
     <div class="mb-3">
       <label for="marca" class="form-label">Marca</label>
       <input type="text" id="marca" class="form-control" formControlName="marca">
-    </div>
-
-    <div class="mb-3">
-      <label for="codigo" class="form-label">Código</label>
-      <input type="text" id="codigo" class="form-control" formControlName="codigo">
     </div>
 
     <div class="mb-3">
@@ -35,17 +30,12 @@
       <input type="date" id="fecha" class="form-control" formControlName="fecha">
     </div>
 
-    <div class="mb-3">
-      <label for="nombreCategoria" class="form-label">Categoría</label>
-      <input type="text" id="nombreCategoria" class="form-control" formControlName="nombreCategoria">
-    </div>
-
   </form>
 </div>
 
 <div class="modal-footer">
   <button type="button" class="btn btn-secondary" (click)="cerrar()">Cancelar</button>
   <button type="button" class="btn btn-primary" (click)="guardar()" [disabled]="formularioEditar.invalid">
-    Guardar Cambios
+    Guardar Asignacion
   </button>
 </div>
