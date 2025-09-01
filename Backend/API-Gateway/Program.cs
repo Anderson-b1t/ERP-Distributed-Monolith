@@ -6,11 +6,25 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// 🔹 Leer origen permitido desde appsettings.json
+var allowedOrigins = builder.Configuration["OrigenesPermitidos"] ?? "http://localhost:4201";
+
+// 🔹 Configuración de CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.WithOrigins(allowedOrigins)
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 // 🔹 Configuración del Reverse Proxy (YARP)
 builder.Services.AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
-// 🔹 Configuración de autenticación JWT (opcional si validas en gateway)
+// 🔹 Configuración de autenticación JWT
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -71,7 +85,9 @@ var app = builder.Build();
 // 🔹 Middlewares
 app.UseHttpsRedirection();
 
-// Si quieres que el Gateway valide también los tokens
+// 🚨 MUY IMPORTANTE: activar CORS ANTES de proxy y auth
+app.UseCors("AllowFrontend");
+
 app.UseAuthentication();
 app.UseAuthorization();
 

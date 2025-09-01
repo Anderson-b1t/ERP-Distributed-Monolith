@@ -1,5 +1,4 @@
 ﻿using Dapper;
-using Microservicio_RecursosHumanos.Dtos;
 using MicroservicioAuth.Data;
 using MicroservicioAuth.Dto;
 using MicroservicioAuth.Repository.IRepository;

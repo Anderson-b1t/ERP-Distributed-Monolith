@@ -1,11 +1,18 @@
-// app.routes.ts
+// src/app/app.routes.ts
 import { Routes } from '@angular/router';
 import { LayoutComponent } from '../app/shared/components/layout/layout.component';
+import { RoleGuard } from './core/guards/RoleGuard ';
 
 export const routes: Routes = [
   {
+    path: 'Aut',
+    loadComponent: () =>
+      import('./features/Aut/pages/login/login').then((m) => m.LoginComponent),
+  },
+  {
     path: '',
-    component: LayoutComponent, // Layout como contenedor
+    component: LayoutComponent, // Layout como contenedor principal
+    canActivate: [RoleGuard],   // protege todas las rutas hijas
     children: [
       {
         path: '',
@@ -16,9 +23,12 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () =>
           import('./features/dashboard/pages/dashboard').then((m) => m.Dashboard),
+        data: { roles: ['Trabajador', 'Supervisor', 'Administrador'] },
       },
       {
         path: 'inventarios-bienes',
+        canActivate: [RoleGuard],
+        data: { roles: ['Trabajador'] }, // Admin entra igual por el guard
         children: [
           {
             path: 'areaBienes',
@@ -29,11 +39,11 @@ export const routes: Routes = [
             children: [
               {
                 path: '',
-                redirectTo: 'tablaRegistrobien', //  ruta por defecto
+                redirectTo: 'tablaRegistrobien',
                 pathMatch: 'full',
               },
               {
-                path: 'tablaRegistrobien', // aquí va la tabla que ahora está fija
+                path: 'tablaRegistrobien',
                 loadComponent: () =>
                   import('./features/inventarios-bienes/components/Tabla/tablaRegistrobien').then(
                     (m) => m.TablaRegistrobienComponent,
@@ -53,38 +63,37 @@ export const routes: Routes = [
     ],
   },
   {
-
     path: 'area-maquinaria',
+    canActivate: [RoleGuard],
+    data: { roles: ['Supervisor'] }, // Admin entra igual
     loadComponent: () =>
-      import('./features/maquinarias-mantenimiento/pages/area-maquinaria/area-maquinaria').then(m => m.AreaMaquinaria),
-     
-        children: [
+      import('./features/maquinarias-mantenimiento/pages/area-maquinaria/area-maquinaria').then(
+        (m) => m.AreaMaquinaria,
+      ),
+    children: [
       {
         path: '',
-        redirectTo: 'tablaMaquinaria',  // 👈 ruta por defecto
-        pathMatch: 'full'
+        redirectTo: 'tablaMaquinaria',
+        pathMatch: 'full',
       },
       {
         path: 'tablaMaquinaria',
         loadComponent: () =>
           import('./features/maquinarias-mantenimiento/components/TablaMaquinaria/TablaMaquinaria').then(
-            m => m.TablaMaquinaria
+            (m) => m.TablaMaquinaria,
           ),
       },
       {
         path: 'ConsumoCombustible',
         loadComponent: () =>
           import('./features/maquinarias-mantenimiento/components/RpteConConbustible/TablaConConbustible').then(
-            m => m.TablaConConbustible
+            (m) => m.TablaConConbustible,
           ),
-      }
-    ]
-
-
-
+      },
+    ],
   },
   {
     path: '**',
-    redirectTo: '', // fallback al home
+    redirectTo: 'Aut', // 👈 corrige fallback al login real
   },
 ];

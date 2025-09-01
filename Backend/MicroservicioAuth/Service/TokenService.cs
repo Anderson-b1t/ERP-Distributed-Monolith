@@ -10,7 +10,7 @@ namespace MicroservicioAuth.Service
         private static string SecretKey = "EstaEsUnaClaveSuperSecretaConMasDe32Chars!"; // O usa la configuración de tu archivo json
         private static string Issuer = "MicroservicioAuth";
         private static string Audience = "ERP-IndustriaMadRichar&Dominick";
-        private static int ExpirationMinutes = 60;
+        private static int ExpirationMinutes = 5;
 
         public static string GenerateToken(int idUsuario, string nombreUsuario, string rol)
         {

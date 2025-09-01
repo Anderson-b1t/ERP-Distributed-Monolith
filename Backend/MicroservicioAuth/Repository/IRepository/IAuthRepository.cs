@@ -1,4 +1,4 @@
-﻿using Microservicio_RecursosHumanos.Dtos;
+﻿
 using MicroservicioAuth.Dto;
 
 namespace MicroservicioAuth.Repository.IRepository
