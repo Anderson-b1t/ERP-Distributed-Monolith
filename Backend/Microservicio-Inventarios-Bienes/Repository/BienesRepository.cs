@@ -1,8 +1,6 @@
 ﻿using Dapper;
 using Microservicio_Inventarios_Bienes.Data;
 using Microservicio_Inventarios_Bienes.DTOs;
-using Microservicio_Inventarios_Bienes.Models;
-using System.Data;
 
 namespace Microservicio_Inventarios_Bienes.Repositories
 {
