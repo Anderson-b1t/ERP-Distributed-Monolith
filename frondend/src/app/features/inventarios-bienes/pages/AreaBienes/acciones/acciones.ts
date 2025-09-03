@@ -4,16 +4,16 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { RegistrarBienDto } from 'src/app/features/inventarios-bienes/Dto/RegistroBienDto';
 import { RegistroBienService } from 'src/app/features/inventarios-bienes/services/registroBIen.service';
-
+import { RecepcionBinesDto } from '../../../Dto/RecepcionBinesDto';
 
 @Component({
   selector: 'app-Modaleditar',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './Modaleditar.html'
+  templateUrl: './Modaleditar.html',
 })
 export class ModalEditar {
- @Input() bien!: RegistrarBienDto; // recibe el bien a editar
+  @Input() bien!: RecepcionBinesDto; // recibe el bien a editar
 
   formularioEditar!: FormGroup;
   archivoSeleccionado: File | null = null;
@@ -24,13 +24,18 @@ export class ModalEditar {
 
   ngOnInit() {
     this.formularioEditar = this.fb.group({
-      nombre: [this.bien?.nombre || '', Validators.required],
-      marca: [this.bien?.marca || ''],
-      codigo: [this.bien?.codigo || '', Validators.required],
+      nombre: [this.bien?.nombre || '', [Validators.required, Validators.maxLength(100)]],
+      marca: [this.bien?.marca || null, Validators.maxLength(50)],
+      codigo: [this.bien?.codigo || '', [Validators.required, Validators.maxLength(50)]],
       cantidadTotal: [this.bien?.cantidadTotal || 0, [Validators.required, Validators.min(1)]],
       unidad: [this.bien?.unidad || '', Validators.required],
       fecha: [this.bien?.fecha || new Date().toISOString().split('T')[0], Validators.required],
-      nombreCategoria: [this.bien?.nombreCategoria || ''],
+      tipoMovimiento: [this.bien?.tipoMovimiento || 'Ingreso Stock', Validators.required],
+      categoriaNombre: [this.bien?.categoriaNombre || '', Validators.required],
+      idCategoria: [this.bien?.idCategoria ?? null, Validators.required],
+      imagen: [this.bien?.imagen || null],
+      descripcion: [this.bien?.descripcion || null],
+      idAlmacen: [this.bien?.idAlmacen ?? 1, Validators.required],
     });
   }
 
@@ -57,29 +62,27 @@ export class ModalEditar {
       imagen: this.archivoSeleccionado ? this.archivoSeleccionado.name : this.bien?.imagen || null,
     };
 
-    this.registroBienService.update(this.bien.idBienes!, actualizado).subscribe({
+    this.registroBienService.update(this.bien.id_Bienes!, actualizado).subscribe({
       next: () => this.activeModal.close('ok'),
       error: (err) => console.error('Error al actualizar:', err),
     });
   }
 }
 
-
 @Component({
   selector: 'app-ModalEliminar',
-standalone: true,
+  standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
-  templateUrl: './ModalEliminar.html'
+  templateUrl: './ModalEliminar.html',
 })
 export class ModalEliminar {
-
- @Input() bien!: RegistrarBienDto; // Recibimos el bien a eliminar
+  @Input() bien!: RegistrarBienDto; // Recibimos el bien a eliminar
 
   cargando: boolean = false;
 
   constructor(
     private bienesService: RegistroBienService,
-    public activeModal: NgbActiveModal
+    public activeModal: NgbActiveModal,
   ) {}
 
   eliminar() {
@@ -94,7 +97,7 @@ export class ModalEliminar {
       error: () => {
         this.cargando = false;
         // El servicio ya muestra el mensaje de error
-      }
+      },
     });
   }
 

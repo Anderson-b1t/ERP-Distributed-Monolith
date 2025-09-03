@@ -13,16 +13,23 @@ namespace MicroservicioAuth.Service
         {
             _repository = repository;
         }
-
-        public async Task<PasswordResetResponseDto?> RequestPasswordResetAsync(PasswordResetDto dto)
+        //  Generar un token de reseteo
+        public async Task<PasswordResetResponseDto?> GenerateResetTokenAsync(PasswordResetDto dto)
         {
-            var usuarioId = await _repository.GetUsuarioIdByNombreAsync(dto.NombreUsuario);
-            if (usuarioId == null) return null;
+            var userId = await _repository.GetUserIdByUsernameAsync(dto.NombreUsuario);
+            if (userId == null) return null;
 
-            var token = Guid.NewGuid().ToString(); // token único
-            var expiracion = DateTime.UtcNow.AddHours(1); // válido 1 hora
+            var token = Guid.NewGuid().ToString("N");
+            var expiracion = DateTime.UtcNow.AddHours(1);
 
-            await _repository.CreatePasswordResetTokenAsync(usuarioId.Value, token, expiracion);
+            var createDto = new PasswordResetCreateDto
+            {
+                IdUsuario = userId.Value,
+                Token = token,
+                Expiracion = expiracion
+            };
+
+            await _repository.CreateResetTokenAsync(createDto);
 
             return new PasswordResetResponseDto
             {
@@ -32,15 +39,48 @@ namespace MicroservicioAuth.Service
             };
         }
 
+        public async Task<PasswordResetResponseDto?> RequestPasswordResetAsync(PasswordResetDto dto)
+        {
+            var userId = await _repository.GetUserIdByUsernameAsync(dto.NombreUsuario);
+            if (userId == null) return null;
+
+            var token = Guid.NewGuid().ToString("N");
+            var expiracion = DateTime.UtcNow.AddHours(1);
+
+            var createDto = new PasswordResetCreateDto
+            {
+                IdUsuario = userId.Value,
+                Token = token,
+                Expiracion = expiracion
+            };
+
+            await _repository.CreateResetTokenAsync(createDto);
+
+            return new PasswordResetResponseDto
+            {
+                Token = token,
+                Expiracion = expiracion,
+                Usado = false
+            };
+        }
+
+
+        //  Resetear la contraseña con el token
         public async Task<bool> ResetPasswordAsync(string token, string nuevaContrasena)
         {
-            var tokenDto = await _repository.GetTokenAsync(token);
-            if (tokenDto == null || tokenDto.Expiracion < DateTime.UtcNow)
+            var tokenData = await _repository.GetResetTokenAsync(token);
+
+            if (tokenData == null || tokenData.Usado || tokenData.Expiracion < DateTime.UtcNow)
                 return false;
 
+            //  Encriptar la nueva contraseña con BCrypt
             var hashedPassword = BCrypt.Net.BCrypt.HashPassword(nuevaContrasena);
 
-            await _repository.UpdatePasswordAsync(tokenDto.IdUsuario, hashedPassword);
+            //  Actualizar contraseña
+            var updated = await _repository.UpdatePasswordAsync(token, hashedPassword);
+            if (!updated) return false;
+
+            //  Marcar token como usado
             await _repository.MarkTokenAsUsedAsync(token);
 
             return true;

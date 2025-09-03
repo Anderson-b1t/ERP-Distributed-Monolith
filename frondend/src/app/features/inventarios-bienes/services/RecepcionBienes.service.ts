@@ -1,0 +1,185 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { environment } from 'src/environments/environment';
+import { Observable, BehaviorSubject, throwError, of } from 'rxjs';
+import { tap, catchError } from 'rxjs/operators';
+import { MensajeService } from 'src/app/features/inventarios-bienes/services/eventos.service';
+import { RecepcionBinesDto , CreateRecepcionBinesDto , UpdateRecepcionBinesDto } from 'src/app/features/inventarios-bienes/Dto/RecepcionBinesDto';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class RecepcionBienesService {
+  private endpoint = environment.apiURL;
+  private Urlbase = `${this.endpoint}RecepcionBines`;
+
+  // BehaviorSubjects para manejo de tabla y estados
+  public _loading = new BehaviorSubject<boolean>(false);
+  loading$ = this._loading.asObservable();
+
+  public _registros = new BehaviorSubject<RecepcionBinesDto[]>([]);
+  registros$ = this._registros.asObservable();
+
+  public _total = new BehaviorSubject<number>(0);
+  total$ = this._total.asObservable();
+
+  public stockBajoSubject = new BehaviorSubject<RecepcionBinesDto[]>([]);
+  stockBajo$ = this.stockBajoSubject.asObservable();
+
+  // Variables de paginación y filtros
+  page: number = 1;
+  pageSize: number = 5;
+  searchTerm: string = '';
+  filtrarStockBajo: boolean = false;
+
+  sortColumn: string = '';
+  sortDirection: string = '';
+
+  constructor(private http: HttpClient, private mensaje: MensajeService) {}
+
+  // ---------------------- CRUD ---------------------- //
+  getAll(): Observable<RecepcionBinesDto[]> {
+    return this.http.get<RecepcionBinesDto[]>(this.Urlbase).pipe(
+      tap((data) => this._registros.next(data)),
+      catchError((err) => {
+        this.mensaje.error('Error al listar bienes');
+        return throwError(() => err);
+      })
+    );
+  }
+
+  getById(id: number): Observable<RecepcionBinesDto> {
+    return this.http.get<RecepcionBinesDto>(`${this.Urlbase}/${id}`).pipe(
+      catchError((err) => {
+        this.mensaje.error('Error al obtener bien');
+        return throwError(() => err);
+      })
+    );
+  }
+
+  create(dto: CreateRecepcionBinesDto) {
+    return this.http.post<RecepcionBinesDto>(this.Urlbase, dto).pipe(
+      tap((nuevo) => {
+        const lista = [nuevo, ...this._registros.getValue()];
+        this._registros.next(lista);
+        this.mensaje.exito('Bien creado correctamente');
+      }),
+      catchError((err) => {
+        this.mensaje.error('Error al crear bien');
+        return throwError(() => err);
+      })
+    );
+  }
+
+  update(id: number, dto: UpdateRecepcionBinesDto) {
+    return this.http.put<RecepcionBinesDto>(`${this.Urlbase}/${id}`, dto).pipe(
+      tap((actualizado) => {
+        const lista = this._registros.getValue().map((b) => (b.id_Bienes === id ? actualizado : b));
+        this._registros.next(lista);
+        this.mensaje.exito('Bien actualizado correctamente');
+      }),
+      catchError((err) => {
+        this.mensaje.error('Error al actualizar bien');
+        return throwError(() => err);
+      })
+    );
+  }
+
+
+  delete(id: number) {
+    return this.http.delete(`${this.Urlbase}/${id}`).pipe(
+      tap(() => {
+        const lista = this._registros.getValue().filter((b) => b.id_Bienes !== id);
+        this._registros.next(lista);
+        this.mensaje.exito('Bien eliminado correctamente');
+      }),
+      catchError((err) => {
+        this.mensaje.error('Error al eliminar bien');
+        return throwError(() => err);
+      })
+    );
+  }
+
+  // ---------------------- Registro masivo ---------------------- //
+  registrarMasivo(archivo: File) {
+    const formData = new FormData();
+    formData.append('file', archivo);
+
+    return this.http.post<RecepcionBinesDto[]>(`${this.Urlbase}/RegistrarMasivo`, formData).pipe(
+      tap((nuevos) => {
+        const lista = [...nuevos, ...this._registros.getValue()];
+        this._registros.next(lista);
+        this.mensaje.exito('Archivo subido correctamente');
+      }),
+      catchError((err) => {
+        this.mensaje.error('Error al subir el archivo');
+        return throwError(() => err);
+      })
+    );
+  }
+
+  // ---------------------- Búsqueda ---------------------- //
+  buscarBien(filtro: string) {
+    return this.http.get<RecepcionBinesDto[]>(`${this.Urlbase}/buscar?filtro=${encodeURIComponent(filtro)}`).pipe(
+      tap((data) => this._registros.next(data)),
+      catchError((err) => {
+        this.mensaje.error('Error al buscar bienes');
+        return throwError(() => err);
+      })
+    );
+  }
+
+  // ---------------------- Stock bajo ---------------------- //
+  getStockBajo(): void {
+    this.http
+      .get<RecepcionBinesDto[]>(`${this.Urlbase}/stock-bajo`)
+      .pipe(
+        catchError((err) => {
+          if (err.status === 404) return of([]);
+          this.mensaje.error('Error al obtener bienes con stock bajo');
+          return of([]);
+        })
+      )
+      .subscribe((data) => this.stockBajoSubject.next(data));
+  }
+
+  // ---------------------- Paginación ---------------------- //
+  getRegistrosPaginados() {
+    this._loading.next(true);
+
+    return this.http
+      .get<{ registros: RecepcionBinesDto[]; total: number }>(
+        `${this.Urlbase}/paginado?page=${this.page}&pageSize=${this.pageSize}&searchTerm=${encodeURIComponent(
+          this.searchTerm
+        )}&filtrarStockBajo=${this.filtrarStockBajo}`
+      )
+      .pipe(
+        tap((res) => {
+          this._registros.next(res.registros);
+          this._total.next(res.total);
+          this._loading.next(false);
+        }),
+        catchError((err) => {
+          this._loading.next(false);
+          this.mensaje.error('Error al cargar registros');
+          return throwError(() => err);
+        })
+      );
+  }
+
+  // ---------------------- Actualizar Stock ---------------------- //
+  updateStock(id: number, cantidad: number) {
+    return this.http.put<RecepcionBinesDto>(`${this.Urlbase}/ActualizarStock/${id}`, { cantidad }).pipe(
+      tap((actualizado) => {
+        const lista = this._registros.getValue().map((b) => (b.id_Bienes === id ? actualizado : b));
+        this._registros.next(lista);
+        this.mensaje.exito('Stock actualizado correctamente');
+      }),
+      catchError((err) => {
+        this.mensaje.error('Error al actualizar stock');
+        return throwError(() => err);
+      })
+    );
+  }
+
+}

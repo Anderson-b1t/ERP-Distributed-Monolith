@@ -67,3 +67,146 @@ button:disabled {
   color: #e74c3c;
   font-weight: 600;
 }
+
+
+
+/* Fondo completo para el carousel */
+body, html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: Arial, sans-serif;
+}
+
+/* Contenedor del carousel */
+.carousel-container {
+  position: relative;
+  width: 100%;
+  height: 100vh; /* Asegura que el carousel ocupe toda la altura de la pantalla */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden; /* Asegura que no se desborde nada */
+}
+
+ngb-carousel {
+  width: 100%;
+  height: 100%; /* Asegura que el carousel ocupe toda la pantalla */
+  max-height: 100vh;
+  object-fit: cover; /* Para asegurar que las imágenes se adapten bien */
+}
+
+/* Asegurar que las imágenes del carousel ocupen todo el contenedor sin distorsionar */
+.picsum-img-wrapper {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.picsum-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Asegura que la imagen cubra todo el área */
+  object-position: center; /* Asegura que la imagen esté centrada */
+}
+
+.carousel-caption {
+  background-color: rgba(0, 0, 0, 0.5); /* Fondo oscuro semi-translúcido */
+  color: white;
+  padding: 10px;
+  text-align: center;
+  border-radius: 5px;
+}
+
+.carousel-caption h3 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.carousel-caption p {
+  font-size: 14px;
+}
+
+/* Estilos para el formulario de login */
+.login-container {
+  max-width: 450px;
+  margin: 0 auto;
+  padding: 20px;
+  background-color: rgba(255, 255, 255, 0.85); /* Fondo blanco translúcido */
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%); /* Centrado del formulario */
+  z-index: 1; /* Aseguramos que el formulario esté por encima del fondo */
+}
+
+/* Título */
+h2 {
+  text-align: center;
+  color: #333;
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+/* Estilo para los campos del formulario */
+form {
+  padding: 20px;
+}
+
+input[type="text"],
+input[type="password"] {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+button {
+  width: 100%;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+button:disabled {
+  background-color: #ccc;
+}
+
+/* Estilo para el mensaje de error */
+.error {
+  color: red;
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* Estilos responsivos */
+@media (max-width: 768px) {
+  ngb-carousel {
+    height: 50vh; /* En pantallas pequeñas, el carousel ocupará el 50% de la pantalla */
+  }
+
+  .carousel-caption h3 {
+    font-size: 20px;
+  }
+
+  .carousel-caption p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .carousel-caption h3 {
+    font-size: 16px;
+  }
+
+  .carousel-caption p {
+    font-size: 10px;
+  }
+}

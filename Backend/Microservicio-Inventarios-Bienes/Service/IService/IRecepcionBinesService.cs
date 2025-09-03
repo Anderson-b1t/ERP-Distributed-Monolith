@@ -1,0 +1,25 @@
+﻿using Microservicio_Inventarios_Bienes.Dtos;
+
+namespace Microservicio_Inventarios_Bienes.Service.IService
+{
+    public interface IRecepcionBinesService
+    {
+        Task<IEnumerable<RecepcionBinesDto>> GetAllAsync();
+        Task<IEnumerable<RecepcionBinesDto>> GetByBienIdAsync(int id);
+        Task<RecepcionBinesDto?> GetSingleByBienIdAsync(int id);
+        Task<int> CreateAsync(CreateRecepcionBinesDto dto, int idCategoria, int idAlmacen);
+        Task<bool> DeleteAsync(int id);
+        Task<IEnumerable<RecepcionBinesDto>> BuscarBienAsync(string filtro);
+        Task<List<RecepcionBinesDto>> ObtenerStockBajoAsync();
+        Task<List<RecepcionBinesDto>> BuscarBienGlobalAsync(string searchTerm, bool filtrarStockBajo);
+        Task<List<RecepcionBinesDto>> RegistrarMasivoAsync(IFormFile file, int idTipoBienPorDefecto = 1);
+
+
+        Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
+         int page,
+         int pageSize,
+         string? searchTerm = "",
+         bool filtrarStockBajo = false
+     );
+    }
+}

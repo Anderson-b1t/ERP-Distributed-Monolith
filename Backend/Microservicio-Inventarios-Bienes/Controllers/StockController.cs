@@ -34,9 +34,16 @@ namespace Microservicio_Inventarios_Bienes.Controllers
             => await _service.CreateAsync(dto);
 
         // PUT: api/Stock/5
+
         [HttpPut("{id}")]
-        public async Task Update(int id, [FromBody] UpdateStockDto dto)
-            => await _service.UpdateAsync(id, dto);
+        public async Task<IActionResult> UpdateCantidad(int id, [FromBody] UpdateStockDto dto)
+        {
+            var result = await _service.UpdateAsync(id, dto);
+            if (!result)
+                return NotFound(new { message = "No se encontró el stock a actualizar" });
+
+            return Ok(new { message = "✅ Cantidad actualizada correctamente" });
+        }
 
         // DELETE: api/Stock/5
         [HttpDelete("{id}")]

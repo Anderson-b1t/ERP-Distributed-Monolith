@@ -13,7 +13,7 @@
     }
     public class UpdateTipoBienDto : CreateTipoBienDto
     {
-        public int Id_TipoBien { get; set; }
+     
     }
 
 }

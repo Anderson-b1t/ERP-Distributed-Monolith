@@ -1,12 +1,21 @@
 export interface RegistrarBienDto {
-  idBienes?: number;              // ← idem backend
+  idBienes?: number;             
   nombre: string;
   marca: string;
   codigo: string;
-  cantidadTotal: number;          // ← minuscula
+  cantidadTotal: number;          
   unidad: string;
   fecha: string;
- idCategoria?: number | null;   // aceptar null
-  nombreCategoria?: string;       // ← agrega esto si quieres mostrarla
+  tipoMovimiento: string; 
+  categoriaNombre: string; 
+  idCategoria: number | null;   
   imagen: string | null;
+  descripcion: string| null;
+  idAlmacen: number;
+
 }
+
+
+
+ 
+ 

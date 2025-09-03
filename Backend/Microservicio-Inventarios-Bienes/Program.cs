@@ -8,19 +8,22 @@ using Microservicio_Inventarios_Bienes.Service.IService;
 using Microservicio_Inventarios_Bienes.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using OfficeOpenXml;
+using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Configuración de la autenticación JWT
+// ---------------------
+// 1. Configuración de JWT
+// ---------------------
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         var key = builder.Configuration["Jwt:Key"];
         if (string.IsNullOrEmpty(key))
-        {
             throw new ArgumentNullException("La clave JWT no puede ser nula o vacía");
-        }
 
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -34,73 +37,154 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-// 2. Configuración de los servicios (repositorios, servicios, etc.)
+// ---------------------
+// 2. Servicios (Repositorios y Servicios)
+// ---------------------
 builder.Services.AddSingleton<DapperContext>();
 
 builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
-builder.Services.AddScoped<IHistorialBienesRepository, HistorialBienesRepository>();
 builder.Services.AddScoped<IBienesRepository, BienesRepository>();
 builder.Services.AddScoped<IStockRepository, StockRepository>();
 builder.Services.AddScoped<IMovimientosStockRepository, MovimientosStockRepository>();
 builder.Services.AddScoped<ITipoBienRepository, TipoBienRepository>();
 builder.Services.AddScoped<IAsignarBienRepository, AsignarBienRepository>();
+builder.Services.AddScoped<IHistorialBienesRepository, HistorialBienesRepository>();
+builder.Services.AddScoped<IRecepcionBinesRepository, RecepcionBinesRepository>();
 
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
 builder.Services.AddScoped<IBienesService, BienesService>();
-builder.Services.AddScoped<IAsignarBienService, AsignarBienService>();
 builder.Services.AddScoped<IStockService, StockService>();
-builder.Services.AddScoped<ITipoBienService, TipoBienService>();
 builder.Services.AddScoped<IMovimientosStockService, MovimientosStockService>();
+builder.Services.AddScoped<ITipoBienService, TipoBienService>();
+builder.Services.AddScoped<IAsignarBienService, AsignarBienService>();
 builder.Services.AddScoped<IHistorialBienesService, HistorialBienesService>();
+builder.Services.AddScoped<IRecepcionBinesService, RecepcionBinesService>();
 
-builder.Services.AddControllers();
+
+
+
+
+////para que funcionen caracteres especiales del dto tanto como back y frond
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+    });
+// ---------------------
+// 3. Configuración de Swagger con OpenAPI 3.x
+// ---------------------
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
-    c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+    c.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "API Microservicio Inventarios",
+        Version = "v1",
+        Description = "Documentación Swagger para Microservicio de Inventarios"
+    });
+
+    // JWT Authorization
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
-        Type = Microsoft.OpenApi.Models.SecuritySchemeType.ApiKey,
+        Type = SecuritySchemeType.ApiKey,
         Scheme = "Bearer",
         BearerFormat = "JWT",
-        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+        In = ParameterLocation.Header,
         Description = "Ingresa 'Bearer {token}' para autenticar"
     });
 
-    c.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
         {
-            new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+            new OpenApiSecurityScheme
             {
-                Reference = new Microsoft.OpenApi.Models.OpenApiReference
+                Reference = new OpenApiReference
                 {
-                    Type = Microsoft.OpenApi.Models.ReferenceType.SecurityScheme,
+                    Type = ReferenceType.SecurityScheme,
                     Id = "Bearer"
                 }
             },
             Array.Empty<string>()
         }
     });
+
+    // Soporte para IFormFile
+    c.OperationFilter<SwaggerFileOperationFilter>();
 });
 
+// ---------------------
+// 4. Configuración EPPlus 8 (uso NO COMERCIAL)
+// ---------------------
+ExcelPackage.License.SetNonCommercialPersonal("Proyecto ERP Richard Dominick");
+
+// ---------------------
+// 5. Middlewares
+// ---------------------
 var app = builder.Build();
+app.UseMiddleware<ErrorHandlingMiddleware>();
+app.UseMiddleware<ResponseFormattingMiddleware>();
 
-// 3. Configuración de los Middlewares
-app.UseMiddleware<ErrorHandlingMiddleware>();  // Si tienes un middleware personalizado para manejar errores
-app.UseMiddleware<ResponseFormattingMiddleware>();  // Si tienes un middleware para formatear respuestas
+app.UseAuthentication();
+app.UseAuthorization();
 
-// 4. Middleware de autenticación y autorización
-app.UseAuthentication(); // 🔹 Asegúrate que esté antes de UseAuthorization
-app.UseAuthorization();  // 🔹 Asegúrate que esté antes de MapControllers
+app.UseHttpsRedirection();
 
-// Configuración de Swagger en desarrollo
+// ---------------------
+// 6. Swagger UI
+// ---------------------
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "API Microservicio Inventarios v1");
+        c.RoutePrefix = "swagger"; // Acceso: /swagger/index.html
+    });
 }
 
-app.UseHttpsRedirection();
 app.MapControllers();
-
 app.Run();
+
+// ---------------------
+// 7. OperationFilter para IFormFile en Swagger
+// ---------------------
+public class SwaggerFileOperationFilter : IOperationFilter
+{
+    public void Apply(OpenApiOperation operation, OperationFilterContext context)
+    {
+        if (context.MethodInfo == null) return;
+
+        var fileParams = context.MethodInfo.GetParameters()
+            .Where(p => p.ParameterType == typeof(IFormFile) || p.ParameterType == typeof(IFormFile[]))
+            .Where(p => !string.IsNullOrEmpty(p.Name))
+            .ToList();
+
+        if (!fileParams.Any()) return;
+
+        operation.RequestBody = new OpenApiRequestBody
+        {
+            Content = new Dictionary<string, OpenApiMediaType>
+            {
+                ["multipart/form-data"] = new OpenApiMediaType
+                {
+                    Schema = new OpenApiSchema
+                    {
+                        Type = "object",
+                        Properties = new Dictionary<string, OpenApiSchema>()
+                    }
+                }
+            }
+        };
+
+        foreach (var param in fileParams)
+        {
+            operation.RequestBody.Content["multipart/form-data"].Schema.Properties[param.Name!] =
+                new OpenApiSchema
+                {
+                    Type = "string",
+                    Format = "binary"
+                };
+        }
+    }
+}

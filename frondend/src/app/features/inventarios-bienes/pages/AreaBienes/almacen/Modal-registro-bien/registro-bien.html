@@ -31,7 +31,7 @@
 
     <div class="mb-2">
       <label>Cantidad:</label>
-      <input type="number" formControlName="CantidadTotal" class="form-control" />
+      <input type="number" formControlName="cantidadTotal" class="form-control" />
     </div>
 
     <div class="mb-2">
@@ -46,20 +46,78 @@
 
     <div class="mb-2">
       <label>Imagen:</label>
-      <input #fileInput type="file" class="form-control" (change)="onFileSelected($event)" />
+      <input
+        #fileInput
+        type="file"
+        class="form-control"
+        accept="image/*"
+        (change)="onFileSelected($event)"
+      />
     </div>
 
     <div class="mb-2">
-      <label>Categoría:</label>
-      <select formControlName="idCategoria" class="form-select">
-        <option [ngValue]="null" disabled>Seleccione una categoría</option>
-        <option *ngFor="let cat of listaCategorias" [ngValue]="cat.idCategoria">
+      <label for="categoria">Categoría:</label>
+
+      <select
+        formControlName="idCategoria"
+        (change)="onCategoriaChange($event)"
+        class="form-control"
+      >
+        <option value="">-- Seleccione una categoría --</option>
+        <option *ngFor="let cat of listaCategorias" [value]="cat.idCategoria">
           {{ cat.nombre }}
         </option>
       </select>
-      <button type="button" class="btn btn-secondary mt-2" (click)="openCategoriaModal()">
-        + Agregar nueva categoría
-      </button>
+
+      <div *ngIf="listaCategorias.length === 0" class="text-muted">Cargando categorías...</div>
+    </div>
+
+    <input type="hidden" formControlName="tipoMovimiento" />
+
+    <!-- Checkbox para activar botón de nueva categoría -->
+    <div class="mb-2 form-check">
+      <input
+        type="checkbox"
+        class="form-check-input"
+        id="activarCategoriaBtn"
+        (change)="toggleCategoriaBtn($event)"
+      />
+      <label class="form-check-label" for="activarCategoriaBtn">
+        Activar botón de nueva categoría
+      </label>
+    </div>
+
+    <!-- Botón que depende del checkbox -->
+    <button
+      type="button"
+      class="btn btn-secondary mt-2"
+      [disabled]="formularioRegistro.get('agregarCategoriaBtn')?.disabled"
+      (click)="openCategoriaModal()"
+    >
+      + Agregar nueva categoría
+    </button>
+
+
+
+    <!-- Checkbox para activar descripción -->
+    <div class="mb-2 form-check">
+      <input
+        type="checkbox"
+        class="form-check-input"
+        id="activarDescripcion"
+        (change)="toggleDescripcion($event)"
+      />
+      <label class="form-check-label" for="activarDescripcion">Agregar descripción</label>
+    </div>
+
+    <!-- Textarea de descripción -->
+    <div class="mb-2">
+      <label>Descripción:</label>
+      <textarea
+        formControlName="descripcion"
+        class="form-control"
+        [disabled]="formularioRegistro.get('descripcion')?.disabled?? true"
+      ></textarea>
     </div>
 
     <div class="modal-footer">
@@ -72,7 +130,3 @@
     </div>
   </form>
 </div>
-
-
-
-

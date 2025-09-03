@@ -14,42 +14,58 @@ namespace MicroservicioAuth.Repository
             _context = context;
         }
 
-        public async Task<int?> GetUsuarioIdByNombreAsync(string nombreUsuario)
+        public async Task<int?> GetUserIdByUsernameAsync(string nombreUsuario)
         {
-            var sql = "SELECT id_usuario FROM usuarios WHERE nombre_usuario = @NombreUsuario";
-            using var connection = _context.CreateConnection();
-            return await connection.QueryFirstOrDefaultAsync<int?>(sql, new { NombreUsuario = nombreUsuario });
+            using var conn = _context.CreateConnection();
+            var sql = "SELECT id_usuario FROM usuarios WHERE nombre_usuario = @NombreUsuario AND estado = 'Activo';";
+            return await conn.QueryFirstOrDefaultAsync<int?>(sql, new { NombreUsuario = nombreUsuario });
         }
 
-        public async Task CreatePasswordResetTokenAsync(int idUsuario, string token, DateTime expiracion)
+        //  Crear token en PasswordResets
+        public async Task<int> CreateResetTokenAsync(PasswordResetCreateDto dto)
         {
-            var sql = @"INSERT INTO PasswordResets (id_usuario, token, expiracion, usado) 
-                        VALUES (@IdUsuario, @Token, @Expiracion, 0)";
-            using var connection = _context.CreateConnection();
-            await connection.ExecuteAsync(sql, new { IdUsuario = idUsuario, Token = token, Expiracion = expiracion });
+            using var conn = _context.CreateConnection();
+            var sql = @"
+                INSERT INTO PasswordResets (id_usuario, token, expiracion, usado)
+                VALUES (@IdUsuario, @Token, @Expiracion, 0);
+                SELECT CAST(SCOPE_IDENTITY() AS int);";
+
+            return await conn.QuerySingleAsync<int>(sql, dto);
         }
 
-        public async Task<PasswordResetCreateDto?> GetTokenAsync(string token)
+        //  Obtener token para validación
+        public async Task<PasswordResetResponseDto?> GetResetTokenAsync(string token)
         {
-            var sql = @"SELECT id_usuario AS IdUsuario, token AS Token, expiracion AS Expiracion
-                        FROM PasswordResets
-                        WHERE token = @Token AND usado = 0";
-            using var connection = _context.CreateConnection();
-            return await connection.QueryFirstOrDefaultAsync<PasswordResetCreateDto>(sql, new { Token = token });
+            using var conn = _context.CreateConnection();
+            var sql = @"
+                SELECT token, expiracion, usado
+                FROM PasswordResets
+                WHERE token = @Token;";
+
+            return await conn.QueryFirstOrDefaultAsync<PasswordResetResponseDto>(sql, new { Token = token });
         }
 
-        public async Task MarkTokenAsUsedAsync(string token)
+        //  Marcar como usado
+        public async Task<bool> MarkTokenAsUsedAsync(string token)
         {
-            var sql = "UPDATE PasswordResets SET usado = 1 WHERE token = @Token";
-            using var connection = _context.CreateConnection();
-            await connection.ExecuteAsync(sql, new { Token = token });
+            using var conn = _context.CreateConnection();
+            var sql = "UPDATE PasswordResets SET usado = 1 WHERE token = @Token;";
+            var rows = await conn.ExecuteAsync(sql, new { Token = token });
+            return rows > 0;
         }
 
-        public async Task UpdatePasswordAsync(int idUsuario, string hashedPassword)
+        public async Task<bool> UpdatePasswordAsync(string token, string nuevaContrasenaHash)
         {
-            var sql = "UPDATE usuarios SET contrasena = @HashedPassword WHERE id_usuario = @IdUsuario";
-            using var connection = _context.CreateConnection();
-            await connection.ExecuteAsync(sql, new { HashedPassword = hashedPassword, IdUsuario = idUsuario });
+            using var conn = _context.CreateConnection();
+
+            // obtenemos el id_usuario desde el token
+            var sqlUser = @"SELECT id_usuario FROM PasswordResets WHERE token = @Token;";
+            var idUsuario = await conn.QueryFirstOrDefaultAsync<int?>(sqlUser, new { Token = token });
+            if (idUsuario == null) return false;
+
+            var sql = @"UPDATE usuarios SET contrasena = @NuevaContrasena WHERE id_usuario = @IdUsuario;";
+            var rows = await conn.ExecuteAsync(sql, new { IdUsuario = idUsuario.Value, NuevaContrasena = nuevaContrasenaHash });
+            return rows > 0;
         }
     }
 }

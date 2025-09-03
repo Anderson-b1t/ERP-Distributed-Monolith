@@ -1,55 +1,51 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { RegistrarBienDto } from 'src/app/features/inventarios-bienes/Dto/RegistroBienDto';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
-import { RegistroBienService } from '../../services/registroBIen.service';
-import { CategoriaService } from '../../services/categoriaBien.service';
-import { ChangeDetectorRef } from '@angular/core';
-import { NgbModule, NgbPaginationModule, NgbTypeaheadModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModule, NgbPaginationModule, NgbTypeaheadModule, NgbModal, NgbModalConfig } from '@ng-bootstrap/ng-bootstrap';
 import { RecargaService } from '../../services/Reload.service';
-import { NgbModal, NgbModalConfig } from '@ng-bootstrap/ng-bootstrap';
 import { ModalService } from '../../services/modal.service';
 import { AsignacionBien } from './asignacionBienes/ModalAsignacionSedePrincipal/asignacion-bien';
 import { Modalactualizarbien } from './almacen/modalactualizarbien/modalactualizarbien';
 import { RegistroBien } from './almacen/Modal-registro-bien/registro-bien';
-import { Offcanvas } from '../../components/offcanvas/offcanvas';
 import { ModalSubirBien } from './almacen/modal-subir-bien/modal-subir-bien';
+import { RecepcionBienesService } from '../../services/RecepcionBienes.service';
+import { RecepcionBinesDto } from '../../Dto/RecepcionBinesDto';
 
 @Component({
   selector: 'app-areaBienes',
   standalone: true,
   imports: [
     FormsModule,
-    NgbTypeaheadModule,
-    NgbPaginationModule,
     ReactiveFormsModule,
     CommonModule,
     NgbModule,
-    
+    NgbTypeaheadModule,
+    NgbPaginationModule,
     RouterLink,
     RouterOutlet
-],
+  ],
   templateUrl: './areaBienes.html',
   styleUrls: ['./areaBienes.css'],
   providers: [NgbModalConfig, NgbModal],
 })
 export class AreaBines implements OnInit {
-  ///-------servicios de injectados----////
-  private _registroBienServicio = inject(RegistroBienService);
-  private _categoriaService = inject(CategoriaService);
+  // Servicio
+  private _RecepcionBienService = inject(RecepcionBienesService);
 
-  ///////////////variables
-  listaCategorias: { idCategoria: number; nombre: string }[] = [];
-  listaRegistros: RegistrarBienDto[] = [];
-  stockBajo: RegistrarBienDto[] = [];
+  // Variables
+  listaRegistros: RecepcionBinesDto[] = [];
+  stockBajo: RecepcionBinesDto[] = [];
   mostrarAlerta = true;
-  // -------- Variables de paginación -------- //
+
+  // Paginación
   pageAlmacen = 1;
   pageSizeAlmacen = 5;
   collectionSizeAlmacen = 0;
-  bienesAlmacen: RegistrarBienDto[] = [];
-  bienesPaginados: RegistrarBienDto[] = [];
+
+  // Búsqueda y filtro
+  searchTerm: string = '';
+  filtrarStockBajo: boolean = false;
 
   constructor(
     config: NgbModalConfig,
@@ -62,101 +58,119 @@ export class AreaBines implements OnInit {
   ) {}
 
   ngOnInit() {
+    // Suscripción a eventos de abrir modal
     this.customModalService.abrirAsignacionBien$.subscribe(() => {
       this.abrirModalAsignacion();
     });
 
-    this._registroBienServicio.stockBajo$.subscribe((data) => {
+    // Suscripción al stock bajo
+    this._RecepcionBienService.stockBajo$.subscribe((data) => {
       this.stockBajo = data;
       this.mostrarAlerta = data.length > 0;
     });
 
-    // cargar la alerta la primera vez
-    this._registroBienServicio.getStockBajo();
+    // Cargar stock bajo inicialmente
+    this._RecepcionBienService.getStockBajo();
+
+    // Cargar registros paginados
+    this.cargarRegistrosPaginados();
   }
 
-  ////////////Modal de asignacion de bienes
+  // ---------------- Modales ---------------- //
   abrirModalAsignacion() {
     const modalRef = this.modalService.open(AsignacionBien, {
-      size: 'lg', // ancho grande
-      backdrop: 'static', // para que no se cierre al hacer click afuera
+      size: 'lg',
+      backdrop: 'static',
     });
 
-    // Si quieres pasarle datos al modal
-    // modalRef.componentInstance.algunDato = '123';
-    // Recoger resultado cuando se cierre
     modalRef.result.then(
       (resultado) => {
-        if (resultado) {
-          console.log('✅ Bien asignado:', resultado);
-        }
+        if (resultado) console.log('✅ Bien asignado:', resultado);
       },
-      () => {
-        console.log('❌ Modal cerrado sin asignar');
-      },
+      () => console.log('❌ Modal cerrado sin asignar')
     );
   }
 
   AbrirRegistrarNuevo() {
     const modalRef = this.modalService.open(RegistroBien, {
-      size: 'lg', // ancho grande
-      backdrop: 'static', // que no se cierre al hacer click afuera
+      size: 'lg',
+      backdrop: 'static',
     });
-
-    // Si quieres pasar datos al modal
-    // modalRef.componentInstance.bienEncontrado = { id: 12, nombre: 'Martillo' };
 
     modalRef.result.then(
       (resultado) => {
-        if (resultado) {
-          console.log('✅ Bien asignado/actualizado:', resultado);
-        }
+        if (resultado) this.cargarRegistrosPaginados();
       },
-      () => {
-        console.log('❌ Modal cerrado sin asignar/actualizar');
-      },
+      () => {}
     );
   }
 
   AbrirActualizar() {
     const modalRef = this.modalService.open(Modalactualizarbien, {
-      size: 'lg', // ancho grande
-      backdrop: 'static', // que no se cierre al hacer click afuera
+      size: 'lg',
+      backdrop: 'static',
     });
-
-    // Si quieres pasar datos al modal
-    // modalRef.componentInstance.bienEncontrado = { id: 12, nombre: 'Martillo' };
 
     modalRef.result.then(
       (resultado) => {
-        if (resultado) {
-          console.log('✅ Bien asignado/actualizado:', resultado);
-        }
+        if (resultado) this.cargarRegistrosPaginados();
       },
-      () => {
-        console.log('❌ Modal cerrado sin asignar/actualizar');
-      },
+      () => {}
     );
   }
 
   SubirExcel() {
     const modalRef = this.modalService.open(ModalSubirBien, {
-      size: 'lg', // ancho grande
-      backdrop: 'static', // que no se cierre al hacer click afuera
+      size: 'lg',
+      backdrop: 'static',
     });
-
-    // Si quieres pasar datos al modal
-    // modalRef.componentInstance.bienEncontrado = { id: 12, nombre: 'Martillo' };
 
     modalRef.result.then(
       (resultado) => {
-        if (resultado) {
-          console.log('✅ Bien asignado/actualizado:', resultado);
-        }
+        if (resultado) this.cargarRegistrosPaginados();
       },
-      () => {
-        console.log('❌ Modal cerrado sin asignar/actualizar');
-      },
+      () => {}
     );
+  }
+
+  // ---------------- Paginación y filtrado ---------------- //
+  cargarRegistrosPaginados() {
+    // Actualizar propiedades internas del servicio
+    this._RecepcionBienService.page = this.pageAlmacen;
+    this._RecepcionBienService.pageSize = this.pageSizeAlmacen;
+    this._RecepcionBienService.searchTerm = this.searchTerm;
+    this._RecepcionBienService.filtrarStockBajo = this.filtrarStockBajo;
+
+    this._RecepcionBienService.getRegistrosPaginados().subscribe({
+      next: () => {
+        // ✅ Usar getValue() directamente sobre el BehaviorSubject
+        this.listaRegistros = this._RecepcionBienService._registros.getValue();
+        this.collectionSizeAlmacen = this._RecepcionBienService._total.getValue();
+      },
+      error: (err) => console.error('Error cargando registros paginados', err),
+    });
+  }
+
+  cambiarPagina(page: number) {
+    this.pageAlmacen = page;
+    this.cargarRegistrosPaginados();
+  }
+
+  cambiarPageSize(pageSize: number) {
+    this.pageSizeAlmacen = pageSize;
+    this.pageAlmacen = 1;
+    this.cargarRegistrosPaginados();
+  }
+
+  buscarBien(filtro: string) {
+    this.searchTerm = filtro;
+    this.pageAlmacen = 1;
+    this.cargarRegistrosPaginados();
+  }
+
+  toggleStockBajo(filtrar: boolean) {
+    this.filtrarStockBajo = filtrar;
+    this.pageAlmacen = 1;
+    this.cargarRegistrosPaginados();
   }
 }

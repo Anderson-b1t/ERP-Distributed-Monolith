@@ -2,14 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
 import { Observable, catchError, tap, throwError } from 'rxjs';
-import { CategoriaBienDto } from 'src/app/features/inventarios-bienes/Dto/CategoriaBienDto';
+import { CategoriaBienDto, CreateCategoriaDto } from 'src/app/features/inventarios-bienes/Dto/CategoriaBienDto';
 import { MensajeService } from 'src/app/features/inventarios-bienes/services/eventos.service';
 
 @Injectable({
   providedIn: 'root'   // 👈 esto hace que Angular lo inyecte automáticamente
 })
 export class CategoriaService {
-  private Urlbase = `${environment.apiURL}CategoriaBien`;
+  private Urlbase = `${environment.apiURL}Categoria`;
 
   constructor(
     private http: HttpClient,
@@ -37,15 +37,15 @@ export class CategoriaService {
   }
 
   // Crear nueva categoría
-  create(categoria: CategoriaBienDto): Observable<CategoriaBienDto> {
-    return this.http.post<CategoriaBienDto>(this.Urlbase, categoria).pipe(
-      tap(() => this.mensaje.exito('Categoría creada correctamente')),
-      catchError(err => {
-        this.mensaje.error('Error al crear la categoría');
-        return throwError(() => err);
-      })
-    );
-  }
+ create(categoria: CreateCategoriaDto): Observable<CategoriaBienDto> {
+  return this.http.post<CategoriaBienDto>(this.Urlbase, categoria).pipe(
+    tap(() => this.mensaje.exito('Categoría creada correctamente')),
+    catchError(err => {
+      this.mensaje.error('Error al crear la categoría');
+      return throwError(() => err);
+    })
+  );
+}
 
   // Actualizar categoría
   update(id: number, categoria: CategoriaBienDto): Observable<CategoriaBienDto> {

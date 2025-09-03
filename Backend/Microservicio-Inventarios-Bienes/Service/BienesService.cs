@@ -26,10 +26,10 @@ namespace Microservicio_Inventarios_Bienes.Services
             return bien;
         }
 
-        public async Task<int> CreateAsync(CreateBienesDto dto , int idAlmacen)
+        public async Task<int> CreateAsync(CreateBienesDto dto )
         {
             // Aquí podrías agregar validaciones adicionales
-            return await _repository.CreateAsync(dto, idAlmacen);
+            return await _repository.CreateAsync(dto);
         }
 
         public async Task<bool> UpdateAsync(int id, UpdateBienesDto dto)

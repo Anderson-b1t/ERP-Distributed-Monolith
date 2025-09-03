@@ -6,5 +6,7 @@
         public int IdBienes { get; set; }
         public int IdAlmacen { get; set; }
         public int Cantidad { get; set; }
+        public DateTime Fecha { get; set; }
+        public string TipoMovimiento { get; set; } = null!;
     }
 }

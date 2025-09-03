@@ -3,8 +3,8 @@
     using Dapper;
     using Microservicio_Inventarios_Bienes.Data;
     using Microservicio_Inventarios_Bienes.Dtos;
-    using Microservicio_Inventarios_Bienes.DTOs;
     using Microservicio_Inventarios_Bienes.Repository.IRepository;
+    using System.Data;
 
     public class StockRepository : IStockRepository
     {
@@ -27,20 +27,30 @@
 
         public async Task<int> CreateAsync(CreateStockDto dto)
         {
-            var query = @"INSERT INTO stock (id_bienes, id_almacen, cantidad)
-                      VALUES (@Id_Bienes, @Id_Almacen, @Cantidad);
-                      SELECT CAST(SCOPE_IDENTITY() AS int);";
+            var query = @"
+                INSERT INTO stock (id_bienes, id_almacen, cantidad, tipo_movimiento, fecha)
+                VALUES (@Id_Bienes, @Id_Almacen, @Cantidad, @Tipo_Movimiento, GETDATE());
+                SELECT CAST(SCOPE_IDENTITY() AS int);";
+
             using var connection = _context.CreateConnection();
             return await connection.ExecuteScalarAsync<int>(query, dto);
         }
 
         public async Task<bool> UpdateAsync(int id, UpdateStockDto dto)
         {
-            var query = @"UPDATE stock 
-                      SET id_bienes=@Id_Bienes, id_almacen=@Id_Almacen, cantidad=@Cantidad
-                      WHERE id_stock=@Id";
+            var query = @"
+                UPDATE stock 
+                SET id_bienes = @Id_Bienes, 
+                    id_almacen = @Id_Almacen, 
+                    cantidad = cantidad + @CantidadMovimiento,
+                    tipo_movimiento = @Tipo_Movimiento,
+                    fecha = GETDATE()
+                WHERE id_stock = @Id";
+
             using var connection = _context.CreateConnection();
-            var rows = await connection.ExecuteAsync(query, new { dto.Id_Bienes, dto.Id_Almacen, dto.Cantidad, Id = id });
+            var rows = await connection.ExecuteAsync(query,
+                new { dto.Id_Bienes, dto.Id_Almacen, dto.CantidadMovimiento, dto.Tipo_Movimiento, Id = id });
+
             return rows > 0;
         }
 
@@ -52,5 +62,4 @@
             return rows > 0;
         }
     }
-
 }
