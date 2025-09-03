@@ -1,0 +1,17 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace Microservicio_Maquinarias_Mantenimiento.Models;
+
+public partial class AsignacionMaquinarium
+{
+    public int IdAsignacion { get; set; }
+
+    public int IdBienes { get; set; }
+
+    public int IdSede { get; set; }
+
+    public DateOnly FechaAsignacion { get; set; }
+
+    public DateOnly? FechaRetorno { get; set; }
+}
