@@ -1,88 +1,50 @@
-import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { RegistrarBienDto } from 'src/app/features/inventarios-bienes/Dto/RegistroBienDto';
+import { Component, Input, inject, ChangeDetectorRef } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { NgbActiveModal, NgbModalConfig, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { StockService } from 'src/app/features/inventarios-bienes/services/stock.service';
+import { CategoriaService } from 'src/app/features/inventarios-bienes/services/categoriaBien.service';
 import { MensajeService } from 'src/app/features/inventarios-bienes/services/eventos.service';
 import { RecargaService } from 'src/app/features/inventarios-bienes/services/Reload.service';
-import { CategoriaService } from 'src/app/features/inventarios-bienes/services/categoriaBien.service';
 import { ModalService } from 'src/app/features/inventarios-bienes/services/modal.service';
-import { RegistroBienService } from 'src/app/features/inventarios-bienes/services/registroBIen.service';
-import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, inject, Input } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import { Router } from '@angular/router';
-import {
-  NgbModal,
-  NgbModalConfig,
-  NgbModule,
-  NgbPaginationModule,
-  NgbTypeaheadModule,
-} from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-modalactualizarbien',
-  imports: [
-    FormsModule,
-    NgbTypeaheadModule,
-    NgbPaginationModule,
-    ReactiveFormsModule,
-    CommonModule,
-    NgbModule,
-  ],
+  standalone: true,
+  imports: [FormsModule, ReactiveFormsModule, CommonModule],
   templateUrl: './modalactualizarbien.html',
-  styleUrl: './modalactualizarbien.css',
+  styleUrls: ['./modalactualizarbien.css'],
   providers: [NgbModalConfig, NgbModal],
 })
 export class Modalactualizarbien {
-  @Input() bien: any; // recibimos el bien seleccionado
+  @Input() bien!: any; // el bien seleccionado
 
-  ///-------servicios de injectados----////
-  private _registroBienServicio = inject(RegistroBienService);
-  private _categoriaService = inject(CategoriaService);
-  private _eventservice = inject(MensajeService);
-
-  ////filtro de busqueda Actualizar----/////
-  filtroBusqueda: string = '';
-  resultadosBusqueda: RegistrarBienDto[] = [];
-
-  ////------fromgrup de los formularios ------////
   formularioActualizar!: FormGroup;
+
+  private _StockServicio = inject(StockService);
+  
+
+  private cdr = inject(ChangeDetectorRef);
 
   constructor(
     public activeModal: NgbActiveModal,
     config: NgbModalConfig,
     private modalService: NgbModal,
     private customModalService: ModalService,
-    private router: Router,
     private fb: FormBuilder,
-    private recargaService: RecargaService,
-    private cdr: ChangeDetectorRef,
+    private recargaService: RecargaService
   ) {}
 
+  ngOnInit() {
+    this.formularioActualizar = this.fb.group({
+      cantidadTotal: [null, [Validators.required, Validators.min(1), Validators.max(500)]]
+    });
+  }
 
-ngOnInit() {
-  this.formularioActualizar = this.fb.group({
-    cantidadTotal: [
-      null, // <-- empieza vacío
-      [Validators.required, Validators.min(1), Validators.max(500)]
-    ]
-  });
-}
+  onActualizarStock() {
+    if (this.formularioActualizar.invalid) return;
 
-
-
-  ////////////metodo actualizar para el modal
-onActualizarStock() {
-  if (this.formularioActualizar.invalid) return;
-
-  const diferencia = this.formularioActualizar.value.cantidadTotal;
-  console.log('Diferencia enviada al padre:', diferencia);
-
-  this.activeModal.close({ cantidad: diferencia });
-}
-
+    const diferencia: number = this.formularioActualizar.value.cantidadTotal!;
+    this.activeModal.close({ cantidad: diferencia });
+  }
 }

@@ -1,5 +1,4 @@
 ﻿using Microservicio_Inventarios_Bienes.Dtos;
-using Microservicio_Inventarios_Bienes.DTOs;
 using Microservicio_Inventarios_Bienes.Service.IService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -25,23 +24,37 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 
         // GET: api/TipoBien/5
         [HttpGet("{id}")]
-        public async Task<TipoBienDto?> GetById(int id)
-            => await _service.GetByIdAsync(id);
-
+        public async Task<ActionResult<TipoBienDto>> GetById(int id)
+        {
+            var tipoBien = await _service.GetByIdAsync(id);
+            if (tipoBien == null) return NotFound();
+            return Ok(tipoBien);
+        }
 
         // POST: api/TipoBien
         [HttpPost]
-        public async Task<int> Create([FromBody] CreateTipoBienDto dto)
-            => await _service.CreateAsync(dto);
+        public async Task<ActionResult<TipoBienDto>> Create([FromBody] CreateTipoBienDto dto)
+        {
+            var created = await _service.CreateAsync(dto);
+            return CreatedAtAction(nameof(GetById), new { id = created.Id_TipoBien }, created);
+        }
 
         // PUT: api/TipoBien/5
         [HttpPut("{id}")]
-        public async Task Update(int id, [FromBody] UpdateTipoBienDto dto)
-            => await _service.UpdateAsync(id, dto);
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateTipoBienDto dto)
+        {
+            var updated = await _service.UpdateAsync(id, dto);
+            if (!updated) return NotFound();
+            return NoContent();
+        }
 
         // DELETE: api/TipoBien/5
         [HttpDelete("{id}")]
-        public async Task Delete(int id)
-            => await _service.DeleteAsync(id);
+        public async Task<IActionResult> Delete(int id)
+        {
+            var deleted = await _service.DeleteAsync(id);
+            if (!deleted) return NotFound();
+            return NoContent();
+        }
     }
 }

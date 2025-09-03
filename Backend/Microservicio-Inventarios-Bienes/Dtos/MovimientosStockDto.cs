@@ -21,6 +21,17 @@
     }
     public class UpdateMovimientosStockDto : CreateMovimientosStockDto
     {
-        public int Id_Movimiento { get; set; }
+
     }
+
+
+    public class MovimientoStockDto
+    {
+        public int IdBien { get; set; }
+        public int IdAlmacen { get; set; } = 1; // Por defecto
+        public int Cantidad { get; set; }
+        public string TipoMovimiento { get; set; } = "Ingreso Stock"; // "Ingreso Stock" o "Salida Stock"
+        public string? Observaciones { get; set; }
+    }
+
 }

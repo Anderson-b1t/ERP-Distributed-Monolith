@@ -1,4 +1,3 @@
-
 <div class="modal-header">
   <h4 class="modal-title">Agregar nueva categoría</h4>
   <button type="button" class="btn-close" (click)="activeModal.dismiss('cerrar')"></button>
@@ -10,11 +9,27 @@
       <label class="form-label">Nombre de la categoría:</label>
       <input type="text" formControlName="nombre" class="form-control" />
       <div
-        *ngIf="formularioCategoria.get('nombre')?.invalid && formularioCategoria.get('nombre')?.touched"
+        *ngIf="
+          formularioCategoria.get('nombre')?.invalid && formularioCategoria.get('nombre')?.touched
+        "
         class="text-danger small"
       >
         El nombre es obligatorio
       </div>
+    </div>
+    <div class="mb-2">
+      <label>Tipo Bien:</label>
+      <select *ngIf="ListaTipoBien.length > 0" formControlName="Id_tipoBien" class="form-select">
+        <!-- Opción placeholder -->
+        <option value="" disabled selected>Seleccione un tipo</option>
+
+        <!-- Opciones cargadas -->
+        <option *ngFor="let Tipo of ListaTipoBien" [value]="Tipo.id_tipo_bien">
+          {{ Tipo.Nombre }}
+        </option>
+      </select>
+
+      <div *ngIf="ListaTipoBien.length === 0" class="text-muted">Cargando tipos de bienes...</div>
     </div>
 
     <div class="mb-3">

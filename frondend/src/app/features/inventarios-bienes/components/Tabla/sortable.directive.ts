@@ -1,8 +1,7 @@
 import { Directive, EventEmitter, Input, Output } from '@angular/core';
-import { RegistrarBienDto } from 'src/app/features/inventarios-bienes/Dto/RegistroBienDto';
+import { RecepcionBinesDto } from '../../Dto/RecepcionBinesDto';
 
-
-export type SortColumn = keyof RegistrarBienDto | '';
+export type SortColumn = keyof RecepcionBinesDto | '';
 export type SortDirection = 'asc' | 'desc' | '';
 
 const rotate: { [key: string]: SortDirection } = { asc: 'desc', desc: '', '': 'asc' };

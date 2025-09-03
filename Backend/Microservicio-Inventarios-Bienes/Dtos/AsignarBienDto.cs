@@ -22,6 +22,6 @@
     }
     public class UpdateAsignarBienDto : CreateAsignarBienDto
     {
-        public int Id_AsignacionBien { get; set; }
+      
     }
 }

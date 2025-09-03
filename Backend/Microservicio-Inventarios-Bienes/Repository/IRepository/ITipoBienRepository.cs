@@ -8,7 +8,7 @@
     {
         Task<IEnumerable<TipoBienDto>> GetAllAsync();
         Task<TipoBienDto?> GetByIdAsync(int id);
-        Task<int> CreateAsync(CreateTipoBienDto dto);
+        Task<TipoBienDto> CreateAsync(CreateTipoBienDto dto);
         Task<bool> UpdateAsync(int id, UpdateTipoBienDto dto);
         Task<bool> DeleteAsync(int id);
     }

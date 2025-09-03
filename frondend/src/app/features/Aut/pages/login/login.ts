@@ -4,11 +4,12 @@ import { AuthService } from 'src/app/features/Aut/services/Auth.service';
 import { LoginRequestDto } from 'src/app/features/Aut/Dto/LoguinDto';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { NgbCarouselModule } from '@ng-bootstrap/ng-bootstrap';  // Importar el NgbCarouselModule
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule, NgbCarouselModule], // Incluir el módulo de Carousel
   templateUrl: './login.html',
   styleUrls: ['./login.css'],
 })
@@ -16,20 +17,21 @@ export class LoginComponent {
   loginForm: FormGroup;
   loading: boolean = false;
   errorMessage: string = '';
+  
+  // Definir las imágenes para el carousel
+  images = [944, 1011, 984].map((n) => `https://picsum.photos/id/${n}/900/500`); // Estas son las imágenes
 
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-     private router: Router   // ✅ inyectar Router
+    private router: Router
   ) {
-    // Definir formulario reactivo
     this.loginForm = this.fb.group({
       nombreUsuario: ['', Validators.required],
       contrasena: ['', Validators.required],
     });
   }
 
-  // Método para enviar login
   onSubmit(): void {
     if (this.loginForm.invalid) {
       return;
@@ -44,7 +46,6 @@ export class LoginComponent {
       next: (response) => {
         // Guardar token
         console.log('Login exitoso ✅', response);
-
         this.authService.setToken(response.token);
         localStorage.setItem('token', response.token);
 

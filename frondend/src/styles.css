@@ -1,0 +1,121 @@
+/* ========================== */
+/* Modals centrados y responsivos */
+/* ========================== */
+
+.modal-dialog {
+  max-width: 600px; /* ancho máximo del modal */
+  width: 90%;       /* ancho adaptable */
+  margin: 1.75rem auto; /* centrado horizontal y margen vertical */
+}
+
+.modal-content {
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.modal-body {
+  max-height: 70vh; /* altura máxima para scroll si hay mucho contenido */
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+
+/* Responsive: tablets y móviles */
+@media (max-width: 768px) {
+  .modal-dialog {
+    max-width: 90%;
+    margin: 1rem auto;
+  }
+
+  .modal-body {
+    max-height: 60vh;
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .modal-dialog {
+    width: 95%;
+    margin: 0.5rem auto;
+  }
+
+  .modal-body {
+    max-height: 50vh;
+    padding: 0.75rem;
+  }
+}
+
+/* Opcional: centrar verticalmente */
+.modal.show .modal-dialog {
+  display: flex;
+  align-items: center;
+  min-height: calc(100% - 1rem);
+}
+
+
+
+/*css modal letras e inputs*/
+
+/* Labels en negrita */
+.modal-body label,
+.form-check-label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Inputs y textarea */
+.modal-body input.form-control,
+.modal-body select.form-control,
+.modal-body textarea.form-control {
+  width: 100%;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  border: 1px solid #ced4da;
+  border-radius: 5px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+/* Textarea más alto */
+.modal-body textarea.form-control {
+  min-height: 80px;
+  resize: vertical;
+}
+
+/* Espaciado entre checkboxes y botones */
+.form-check {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+/* Botones del modal */
+.modal-footer .btn {
+  margin-right: 8px;
+}
+
+/* Para el botón "Agregar categoría" */
+button.btn-secondary.mt-2 {
+  display: block;
+  margin-top: 8px;
+  margin-bottom: 12px;
+}
+
+/* Responsive: ajustes para pantallas pequeñas */
+@media (max-width: 768px) {
+  .modal-body input.form-control,
+  .modal-body select.form-control,
+  .modal-body textarea.form-control {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+
+  .modal-footer .btn {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+}
+
+/* Margen inferior para cada grupo de inputs */
+.mb-2 {
+  margin-bottom: 16px;
+}

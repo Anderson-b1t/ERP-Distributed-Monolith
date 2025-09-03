@@ -11,13 +11,6 @@
         public string? Descripcion { get; set; }
         public byte[]? Imagen { get; set; }
 
-        // Nueva relación con TipoBien
-        public int? IdTipoBien { get; set; }
-        public TipoBien? TipoBien { get; set; }
-        public Categoria? Categoria { get; set; }
-
-        public List<AsignarBien>? AsignarBiens { get; set; } = new();
-        public List<HistorialBiene>? HistorialBienes { get; set; } = new();
-        public List<Stock>? Stocks { get; set; } = new();   
+     
     }
 }

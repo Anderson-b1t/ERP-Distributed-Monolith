@@ -13,26 +13,49 @@
 
         public async Task<IEnumerable<TipoBienDto>> GetAllAsync()
         {
-            var query = "SELECT * FROM TipoBien";
+            var query = @"
+        SELECT 
+            id_tipo_bien AS Id_TipoBien, 
+            nombre AS Nombre, 
+            descripcion AS Descripcion
+        FROM TipoBien";
+
             using var connection = _context.CreateConnection();
             return await connection.QueryAsync<TipoBienDto>(query);
         }
 
         public async Task<TipoBienDto?> GetByIdAsync(int id)
         {
-            var query = "SELECT * FROM TipoBien WHERE id_tipo_bien=@Id";
+            var query = @"
+        SELECT 
+            id_tipo_bien AS Id_TipoBien, 
+            nombre AS Nombre, 
+            descripcion AS Descripcion
+        FROM TipoBien
+        WHERE id_tipo_bien = @Id";
+
             using var connection = _context.CreateConnection();
             return await connection.QueryFirstOrDefaultAsync<TipoBienDto>(query, new { Id = id });
         }
 
-        public async Task<int> CreateAsync(CreateTipoBienDto dto)
+
+        public async Task<TipoBienDto> CreateAsync(CreateTipoBienDto dto)
         {
-            var query = @"INSERT INTO TipoBien (nombre, descripcion)
-                      VALUES (@Nombre, @Descripcion);
-                      SELECT CAST(SCOPE_IDENTITY() AS int);";
+            var query = @"
+        INSERT INTO TipoBien (nombre, descripcion)
+        VALUES (@Nombre, @Descripcion);
+
+        SELECT 
+            id_tipo_bien AS Id_TipoBien, 
+            nombre AS Nombre, 
+            descripcion AS Descripcion
+        FROM TipoBien
+        WHERE id_tipo_bien = CAST(SCOPE_IDENTITY() AS int);";
+
             using var connection = _context.CreateConnection();
-            return await connection.ExecuteScalarAsync<int>(query, dto);
+            return await connection.QuerySingleAsync<TipoBienDto>(query, dto);
         }
+
 
         public async Task<bool> UpdateAsync(int id, UpdateTipoBienDto dto)
         {
@@ -51,6 +74,10 @@
             var rows = await connection.ExecuteAsync(query, new { Id = id });
             return rows > 0;
         }
+
+
+
+
     }
 
 }

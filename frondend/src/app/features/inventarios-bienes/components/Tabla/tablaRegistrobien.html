@@ -1,88 +1,103 @@
 <form>
-  <div class="mb-3 row">
-    <label for="table-complete-search" class="col-xs-3 col-sm-auto col-form-label">Buscar:</label>
-    <div class="col-xs-3 col-sm-auto">
+  <!-- Filtros -->
+  <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <label class="fw-bold mb-0" for="table-complete-search">Buscar:</label>
       <input
         id="table-complete-search"
         type="text"
         class="form-control"
+        [(ngModel)]="serviceRecepcion.searchTerm"
+        (ngModelChange)="serviceRecepcion.page = 1; cargarDatos()"
+        placeholder="Nombre o Código"
         name="searchTerm"
-        [(ngModel)]="serviceRegistrobien.searchTerm"
-        (ngModelChange)="serviceRegistrobien.page = 1; buscar()"
-        placeholder="Buscar por Nombre o código"
       />
     </div>
-    <span *ngIf="serviceRegistrobien.loading$ | async" class="col col-form-label">Buscando...</span>
-  </div>
 
-  <!-- Checkbox de stock bajo -->
-  <div class="mb-3 row">
-    <label class="col-xs-3 col-sm-auto col-form-label">Filtrar bien con pocas Unidades:</label>
-    <div class="col-xs-3 col-sm-auto d-flex align-items-center">
+    <div class="calendar-container d-flex align-items-center gap-3 flex-wrap">
+      <label class="fw-bold mb-0">Filtrar por fecha:</label>
+      <input type="date" class="form-control custom-date-picker" />
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <label class="fw-bold mb-0">Stock bajo:</label>
       <input
         type="checkbox"
         class="form-check-input"
-        [(ngModel)]="serviceRegistrobien.filtrarStockBajo"
+        [(ngModel)]="serviceRecepcion.filtrarStockBajo"
         [ngModelOptions]="{ standalone: true }"
-        (change)="buscar()"
-        id="stockBajoCheck"
+        (change)="cargarDatos()"
       />
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+      <button
+        type="button"
+        class="btn btn-warning"
+        [disabled]="!bienSeleccionado"
+        (click)="agregarStock()"
+      >
+        + Agregar stock
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="!bienSeleccionado"
+        (click)="AsignarBien()"
+      >
+        - Asignar Bien
+      </button>
     </div>
   </div>
 
-  <!-- Tabla -->
+  <!-- Tabla de bienes -->
   <div class="table-responsive">
-    <table class="table table-striped table-hover">
-      <thead>
+    <table class="table table-bordered table-hover">
+      <thead class="table-dark text-white">
         <tr>
-          <th scope="col">#</th>
-          <th scope="col" sortable="nombre" (sort)="onSort($event)">Nombre</th>
-          <th scope="col" sortable="marca" (sort)="onSort($event)">Marca</th>
-          <th scope="col" sortable="codigo" (sort)="onSort($event)">Código</th>
-          <th scope="col" sortable="cantidadTotal" (sort)="onSort($event)">Cantidad</th>
-          <th scope="col" sortable="unidad" (sort)="onSort($event)">Unidad</th>
-          <th scope="col" sortable="fecha" (sort)="onSort($event)">Fecha</th>
-          <th scope="col" sortable="idCategoria" (sort)="onSort($event)">Categoría</th>
-          <th scope="col">Imagen</th>
           <th>
-            <div class="d-flex justify-content-end mt-3">
-              <button
-                type="button"
-                class="btn btn-warning"
-                [disabled]="!bienSeleccionado"
-                (click)="agregarStock()"
-              >
-                + Agregar stock
-              </button>
-            </div>
-            <div class="d-flex justify-content-end mt-3">
-              <button
-                type="button"
-                class="btn btn-secondary"
-                [disabled]="!bienSeleccionado"
-                (click)="AsignarBien()"
-              >
-                - Asignar Bien
-              </button>
-            </div>
+            <label>#</label>
           </th>
+
+          <th [sortable]="'nombre'" (sort)="onSort($event)">Nombre</th>
+          <th [sortable]="'marca'" (sort)="onSort($event)">Marca</th>
+          <th [sortable]="'codigo'" (sort)="onSort($event)">Código</th>
+          <th [sortable]="'cantidadTotal'" (sort)="onSort($event)">Cantidad</th>
+          <th [sortable]="'unidad'" (sort)="onSort($event)">Unidad</th>
+          <th [sortable]="'fecha'" (sort)="onSort($event)">Fecha</th>
+          <th [sortable]="'categoriaNombre'" (sort)="onSort($event)">Categoría</th>
+          <th>Imagen</th>
+          <th>Acciones</th>
         </tr>
       </thead>
       <tbody>
         <tr
-          *ngFor="let bien of bienes$ | async; trackBy: trackByBien"
+          *ngFor="let bien of bienes$ | async; let i = index; trackBy: trackByBien"
           (click)="seleccionarBien(bien)"
-          [class.fila-seleccionada]="bienSeleccionado?.idBienes === bien.idBienes"
+          [class.fila-seleccionada]="bienSeleccionado?.id_Bienes === bien.id_Bienes"
           style="cursor: pointer"
         >
-          <th scope="row">{{ bien.idBienes }}</th>
-          <td><ngb-highlight [result]="bien.nombre" [term]="serviceRegistrobien.searchTerm" /></td>
+          <th scope="row">
+            {{ i + 1 }}
+          </th>
+          <td>
+            <ngb-highlight
+              [result]="bien.nombre"
+              [term]="serviceRecepcion.searchTerm"
+            ></ngb-highlight>
+          </td>
           <td>{{ bien.marca }}</td>
-          <td><ngb-highlight [result]="bien.codigo" [term]="serviceRegistrobien.searchTerm" /></td>
-          <td>{{ bien.cantidadTotal }}</td>
+          <td>
+            <ngb-highlight
+              [result]="bien.codigo"
+              [term]="serviceRecepcion.searchTerm"
+            ></ngb-highlight>
+          </td>
+          <td>{{ bien.cantidadTotal || 0 }}</td>
           <td>{{ bien.unidad }}</td>
           <td>{{ bien.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
-          <td>{{ bien.nombreCategoria }}</td>
+          <td>{{ bien.categoriaNombre }}</td>
           <td>
             <img
               *ngIf="bien.imagen"
@@ -95,22 +110,20 @@
               (click)="abrirPreview(bien.imagen)"
             />
           </td>
-
           <td>
-            <div ngbDropdown (click)="$event.stopPropagation()">
-              <button type="button" class="btn btn-outline-primary btn-sm" ngbDropdownToggle>
-                Acciones
-              </button>
-              <div ngbDropdownMenu>
-                <button ngbDropdownItem (click)="AbrirEditar(bien)">
-                  <i class="bi bi-pencil-square me-2"></i> Editar
-                </button>
-                <div class="dropdown-divider"></div>
-                <button ngbDropdownItem (click)="AbrirEliminar(bien)">
-                  <i class="bi bi-trash me-2"></i> Eliminar
-                </button>
-              </div>
-            </div>
+            <i
+              class="bi bi-pencil-square text-primary me-3"
+              style="font-size: 1.5rem; cursor: pointer"
+              (click)="AbrirEditar(bien)"
+              title="Editar"
+            ></i>
+
+            <i
+              class="bi bi-trash text-danger"
+              style="font-size: 1.5rem; cursor: pointer"
+              (click)="AbrirEliminar(bien)"
+              title="Eliminar"
+            ></i>
           </td>
         </tr>
 
@@ -120,6 +133,7 @@
       </tbody>
     </table>
 
+    <!-- Preview de imagen -->
     <div class="custom-modal" *ngIf="imagenSeleccionada" (click)="cerrarPreview()">
       <div class="custom-modal-content" (click)="$event.stopPropagation()">
         <button type="button" class="btn-close float-end" (click)="cerrarPreview()"></button>
@@ -127,21 +141,34 @@
       </div>
     </div>
   </div>
+
+  <!-- Paginación -->
   <div class="d-flex justify-content-between p-2">
     <ngb-pagination
-      [collectionSize]="(serviceRegistrobien.total$ | async) || 0"
-      [(page)]="serviceRegistrobien.page"
-      [pageSize]="serviceRegistrobien.pageSize"
+      [collectionSize]="(total$ | async) ?? 0"
+      [(page)]="serviceRecepcion.page"
+      [pageSize]="serviceRecepcion.pageSize"
       (pageChange)="cargarDatos()"
-    >
-    </ngb-pagination>
+    ></ngb-pagination>
+    <tfoot>
+      <tr>
+        <td colspan="10" class="text-center">
+          <span
+            class="badge bg-light border text-dark py-1 px-2"
+            style="font-size: 0.875rem; min-width: 50px; display: inline-block"
+          >
+            Total bienes: {{ (total$ | async) ?? 0 }}
+          </span>
+        </td>
+      </tr>
+    </tfoot>
 
     <select
       class="form-select"
       style="width: auto"
       name="pageSize"
-      [(ngModel)]="serviceRegistrobien.pageSize"
-      (ngModelChange)="cargarDatos()"
+      [(ngModel)]="serviceRecepcion.pageSize"
+      (ngModelChange)="cambiarPageSize(serviceRecepcion.pageSize)"
     >
       <option [ngValue]="5">5 por página</option>
       <option [ngValue]="10">10 por página</option>
@@ -149,3 +176,4 @@
     </select>
   </div>
 </form>
+

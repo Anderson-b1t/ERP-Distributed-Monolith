@@ -2,7 +2,6 @@
 {
     public class PasswordResetDto
     {
-
         public string NombreUsuario { get; set; } = string.Empty;  // o email si lo tienes
     }
     // DTO para crear el token de reseteo

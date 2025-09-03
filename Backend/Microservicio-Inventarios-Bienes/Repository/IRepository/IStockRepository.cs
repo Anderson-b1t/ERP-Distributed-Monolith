@@ -11,6 +11,7 @@
         Task<int> CreateAsync(CreateStockDto dto);
         Task<bool> UpdateAsync(int id, UpdateStockDto dto);
         Task<bool> DeleteAsync(int id);
+       
     }
 
 }
