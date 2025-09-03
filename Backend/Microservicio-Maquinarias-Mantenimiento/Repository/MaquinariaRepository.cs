@@ -52,7 +52,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error al obtener maquinaria: {ex.Message}");
+                Console.WriteLine($"Error al obtener maquinarias: {ex.Message}");
                 return new List<MaquinariaDto>();
             }
         }

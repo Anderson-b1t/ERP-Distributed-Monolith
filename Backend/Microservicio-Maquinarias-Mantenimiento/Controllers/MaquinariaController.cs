@@ -17,51 +17,37 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
         }
 
 
-        //[HttpGet]
-        //[Route("ListMaquina")]
-        //public async Task<IEnumerable<MaquinariaDto>> GetListadoMaquinariass()
+        [HttpGet]
+        [Route("ListMaquina")]
+        public async Task<ActionResult<MaquinariaDto>> ListadoMaquinariasctr()
 
 
-        //{
-        //    var registros = _service.GetPaginadoMaquinarias();
-        //    if (registros == null || !registros.Any())
-        //        return NotFound();
-        //    return Ok(registros);
-        //}
+        {
+            var registros = await _service.GetOnlylistMaquinarias();
 
-        //[HttpGet]
-        //[Route("pagMaquina")]
+            if (registros == null || !registros.Any())
+                return NotFound();
+            return Ok(registros);
+        }
 
-        //public async Task<ActionResult<PaginacionRespuesta<MaquinaDto>>> GetListadoMaquinaria(
-        //    int page = 1,
-        //    int pageSize = 10,
-        //    string searchTerm = "",
-        //    bool filtrarStockBajo = false)
-        //{
-        //    var respuesta = await _service.PaginadoMaquinariaAsync(page, pageSize, searchTerm, filtrarStockBajo);
+        [HttpGet]
+        [Route("pagMaquinaria")]
 
-        //    if (respuesta.Registros == null || !respuesta.Registros.Any())
-        //        return NotFound("No se encontraron resultados con los filtros aplicados.");
+        public async Task<ActionResult<PaginacionRespuesta<MaquinariaDto>>> GetListadoMaquinaria(
+            int page = 1,
+            int pageSize = 10,
+            string searchTerm = "",
+            bool filtrarStockBajo = false)
+        {
+            var respuesta = await _service.PaginadoMaquinariasAsync(page, pageSize, searchTerm, filtrarStockBajo);
 
-        //    return Ok(respuesta);
-        //}
+            if (respuesta.Registros == null || !respuesta.Registros.Any())
+                return NotFound("No se encontraron resultados con los filtros aplicados.");
 
-        //[HttpGet]
-        //[Route("Maquinarias")]
+            return Ok(respuesta);
+        }
 
-        //public async Task<ActionResult<PaginacionRespuestaMaq<BienMaquinariaDto>>> GetListadoMaquinarias(
-        //        int page = 1,
-        //        int pageSize = 10,
-        //        string searchTerm = "",
-        //        bool filtrarStockBajo = false)
-        //{
-        //    var respuesta = await _service.PaginadoMaquinariassAsync(page, pageSize, searchTerm, filtrarStockBajo);
-
-        //    if (respuesta.Registros == null || !respuesta.Registros.Any())
-        //        return NotFound("No se encontraron resultados con los filtros aplicados.");
-
-        //    return Ok(respuesta);
-        //}
+       
     }
 
 
