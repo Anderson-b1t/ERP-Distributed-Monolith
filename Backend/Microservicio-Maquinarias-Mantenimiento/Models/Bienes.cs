@@ -1,14 +1,15 @@
 ﻿namespace Microservicio_Maquinarias_Mantenimiento.Models;
 public class Bienes
 {
-    public int IdBienes { get; set; }
-    public string Nombre { get; set; } = null!;
-    public string? Marca { get; set; }
-    public string? Codigo { get; set; }
-    public string? Unidad { get; set; }
-    public int? IdCategoria { get; set; }
-    public string? Descripcion { get; set; }
-    public byte[]? Imagen { get; set; }
+
+    public int id_bienes { get; set; }
+    public string nombre { get; set; } = null!;
+    public string? marca { get; set; }
+    public string? codigo { get; set; }
+    public string? unidad { get; set; }
+    public int? id_categoria { get; set; }
+    public string? descripcion { get; set; }
+    public byte[]? imagen { get; set; }
 
      
 }

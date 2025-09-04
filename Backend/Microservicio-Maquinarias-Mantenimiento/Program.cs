@@ -38,6 +38,11 @@ builder.Services.AddSingleton<DapperContext>();
 
 
 builder.Services.AddScoped<IMaquinariaRepository, MaquinariaRepository>();
+builder.Services.AddScoped<IConCombustibleRepository, ConCombustibleRepository>();
+builder.Services.AddScoped<IConRepuestoRepository, ConRepuestoRepository>();
+
+
+
 builder.Services.AddScoped<IListadoMaquinariaService, ListadoMaquinariaService>();
 
 builder.Services.AddControllers();

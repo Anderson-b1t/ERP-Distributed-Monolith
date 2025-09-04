@@ -32,12 +32,12 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
                 {
                     var maquina = new MaquinariaDto
                     {
-                        Id_Bienes = bien.IdBienes,
-                        Nombre = bien.Nombre,
-                        Marca = bien.Marca,
-                        Codigo = bien.Codigo,
-                        Descripcion = bien.Descripcion,
-                        Imagen = bien.Imagen
+                        Id_Bienes = bien.id_bienes,
+                        Nombre = bien.nombre,
+                        Marca = bien.marca,
+                        Codigo = bien.codigo,
+                        Descripcion = bien.descripcion,
+                        Imagen = bien.imagen
                     };
 
                     if (maquina.Imagen != null && maquina.Imagen.Length > 0)
