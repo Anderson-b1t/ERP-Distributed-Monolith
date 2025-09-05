@@ -334,19 +334,6 @@ namespace Microservicio_Inventarios_Bienes.Repository
         }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
         //stock bajo 
         public async Task<List<RecepcionBinesDto>> GetStockBajoAsync()
         {
@@ -486,7 +473,7 @@ namespace Microservicio_Inventarios_Bienes.Repository
 
 
 
-        //registro masivo stock
+        //registro masivo stock // filtrando primero por categoria y selecionando a todos categirias, luego buscar sus cantidades y sumarlas a la nueva que se ingresa
 
         public async Task<List<int>> CrearMovimientosStockMasivoAsync(IEnumerable<MovimientoStockDto> movimientos)
         {
