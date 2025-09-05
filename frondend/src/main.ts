@@ -4,16 +4,20 @@ import { appConfig } from './app/app.config';
 import { App } from './app/app';
 import { AuthInterceptor } from './app/core/interceptors/auth.interceptor';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { provideAnimations } from '@angular/platform-browser/animations';
+import { provideCharts } from 'ng2-charts';
+
 
 bootstrapApplication(App, {
   ...appConfig,
   providers: [
     ...(appConfig.providers || []),
-
-    // Habilitamos interceptores declarados en DI
     provideHttpClient(withInterceptorsFromDi()),
+    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
 
-    // Registramos tu interceptor de clase
-    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }
+    // 👇 habilitamos animaciones y gráficos
+    provideAnimations(),
+    provideCharts()
   ]
-}).catch((err) => console.error(err));
+}).catch(err => console.error(err));
+

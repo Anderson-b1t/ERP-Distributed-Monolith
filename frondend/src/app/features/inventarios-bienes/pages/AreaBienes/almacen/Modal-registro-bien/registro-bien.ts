@@ -6,6 +6,8 @@ import {
   TemplateRef,
   ViewChild,
   ChangeDetectorRef,
+  ElementRef,
+  ViewEncapsulation,
 } from '@angular/core';
 import {
   FormBuilder,
@@ -23,6 +25,7 @@ import {
   NgbTypeaheadModule,
   NgbPaginationModule,
   NgbActiveModal,
+  NgbDateStruct,
 } from '@ng-bootstrap/ng-bootstrap';
 import { ModalRegistroCategoria } from '../modal-registro-categoria/modal-registro-categoria';
 import { RecargaService } from 'src/app/features/inventarios-bienes/services/Reload.service';
@@ -34,6 +37,11 @@ import {
   CreateRecepcionBinesDto,
   RecepcionBinesDto,
 } from 'src/app/features/inventarios-bienes/Dto/RecepcionBinesDto';
+
+import flatpickr from 'flatpickr';
+import { Spanish } from 'flatpickr/dist/l10n/es.js';
+
+import { FormControl } from '@angular/forms';
 
 @Component({
   selector: 'app-registro-bien',
@@ -48,11 +56,15 @@ import {
   ],
   templateUrl: './registro-bien.html',
   styleUrls: ['./registro-bien.css'],
+  encapsulation: ViewEncapsulation.None,
 })
 export class RegistroBien implements OnInit {
   @Input() bienEncontrado: any;
   @ViewChild('modalCategoria') modalCategoria!: TemplateRef<any>;
   @ViewChild('fileInput') fileInput!: any;
+  @ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef;
+
+  fpInstance: any;
 
   private _recepcionBienService = inject(RecepcionBienesService);
   private _categoriaService = inject(CategoriaService);
@@ -82,10 +94,23 @@ export class RegistroBien implements OnInit {
       tipoMovimiento: ['Ingreso Stock'],
       descripcion: [{ value: null, disabled: true }],
       agregarCategoriaBtn: [{ value: null, disabled: true }],
-      imagen: [null],
+      imagenBase64: [null],
       idAlmacen: [1, Validators.required],
-      idCategoria: [null, Validators.required],
+      idCategoria: ['', Validators.required],
     });
+  }
+
+  ngAfterViewInit(): void {
+    this.fpInstance = flatpickr(this.fechaInput.nativeElement, {
+      allowInput: true,
+      static: true,
+      dateFormat: 'd/m/Y',
+      locale: Spanish,
+    });
+  }
+
+  abrirCalendario(): void {
+    this.fpInstance.open();
   }
 
   ngOnInit() {
@@ -120,7 +145,7 @@ export class RegistroBien implements OnInit {
       fecha: new Date(this.formularioRegistro.value.fecha).toISOString(),
       tipoMovimiento: this.formularioRegistro.value.tipoMovimiento || 'Ingreso Stock',
       descripcion: this.formularioRegistro.value.descripcion || null,
-      imagenBase64: this.formularioRegistro.value.imagen ?? null,
+      imagenBase64: this.formularioRegistro.value.imagenBase64 ?? null, // ✅ CORREGIDO
       idCategoria: selectedCat ? selectedCat.idCategoria : Number(idCategoria),
       categoriaNombre: selectedCat ? selectedCat.nombre : '',
       idAlmacen: this.formularioRegistro.value.idAlmacen ?? 1,
@@ -137,7 +162,9 @@ export class RegistroBien implements OnInit {
         });
         this.cargarCategorias();
         this.recargaService.dispararRecarga();
+
         if (this.fileInput) this.fileInput.nativeElement.value = '';
+        this._recepcionBienService.getStockBajo();
         this.activeModal.close('guardar');
       },
       error: (err) => console.error('Error al registrar bien:', err),
@@ -164,21 +191,36 @@ export class RegistroBien implements OnInit {
   }
 
   // --------------------- IMAGEN ---------------------
-  onFileSelected(event: any) {
-    const file: File = event.target.files[0];
-    if (!file) return;
+  onFileSelected(event: any): void {
+    const file = event.target.files[0];
 
-    if (!file.type.startsWith('image/')) {
-      alert('Solo se permiten archivos de imagen');
-      this.fileInput.nativeElement.value = '';
-      return;
+    if (file) {
+      // ✅ Validar que sea imagen
+      if (!file.type.startsWith('image/')) {
+        this._mensaje.error('Solo se permiten archivos de imagen');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.formularioRegistro.patchValue({
+          imagenBase64: reader.result as string,
+        });
+        this.formularioRegistro.get('imagenBase64')?.markAsDirty();
+        this.formularioRegistro.markAsDirty(); // <- activa botón guardar
+        this.cdr.detectChanges(); // <- fuerza actualización de la vista
+      };
+      reader.readAsDataURL(file);
     }
+  }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      this.formularioRegistro.patchValue({ imagen: reader.result as string });
-    };
-    reader.readAsDataURL(file);
+  // ✅ Método para limpiar imagen
+  limpiarImagen(): void {
+    this.formularioRegistro.patchValue({ imagenBase64: null });
+    if (this.fileInput) {
+      this.fileInput.nativeElement.value = ''; // limpiar input file
+    }
+    this.cdr.detectChanges();
   }
 
   // --------------------- CATEGORIAS ---------------------

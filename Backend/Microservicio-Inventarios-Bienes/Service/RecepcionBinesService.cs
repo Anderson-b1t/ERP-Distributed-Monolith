@@ -28,16 +28,16 @@ namespace Microservicio_Inventarios_Bienes.Service
             return await _repository.GetSingleByBienIdAsync(id);
         }
 
-        public async Task<int> CreateAsync(CreateRecepcionBinesDto dto, int idCategoria, int idAlmacen)
+        public async Task<int> CreateAsync(CreateRecepcionBinesDto dto, int idCategoria, int idAlmacen, string usuario)
         {
-            return await _repository.CreateAsync(dto, idCategoria, idAlmacen);
+            return await _repository.CreateAsync(dto, idCategoria, idAlmacen, usuario);
         }
 
 
 
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id, string usuario)
         {
-            return await _repository.DeleteBienAsync(id);
+            return await _repository.DeleteBienAsync(id , usuario);
         }
 
         public async Task<IEnumerable<RecepcionBinesDto>> BuscarBienAsync(string filtro)
@@ -64,16 +64,46 @@ namespace Microservicio_Inventarios_Bienes.Service
         }
 
         public async Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
-            int page,
-            int pageSize,
-            string? searchTerm = "",
-            bool filtrarStockBajo = false)
+           int page,
+           int pageSize,
+           string? searchTerm,
+           bool filtrarStockBajo,
+           string? fechaInicio,
+           string? fechaFin)
         {
-            // Llamamos al repositorio
-            return await _repository.GetRegistrosPaginadosAsync(page, pageSize, searchTerm, filtrarStockBajo);
+            DateTime? inicio = null, fin = null;
+
+            if (!string.IsNullOrEmpty(fechaInicio) &&
+                DateTime.TryParseExact(fechaInicio, "dd/MM/yyyy",
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None,
+                    out var fi))
+            {
+                inicio = fi;
+            }
+
+            if (!string.IsNullOrEmpty(fechaFin) &&
+                DateTime.TryParseExact(fechaFin, "dd/MM/yyyy",
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None,
+                    out var ff))
+            {
+                fin = ff;
+            }
+
+            return await _repository.GetRegistrosPaginadosAsync(page, pageSize, searchTerm, filtrarStockBajo, inicio, fin);
         }
 
 
 
+
+
+        public async Task UpdateAsync(int idBien, UpdateRecepcionBinesDto dto, int idCategoria, int idAlmacen, string usuario)
+        {
+            await _repository.UpdateAsync(idBien, dto, idCategoria, idAlmacen, usuario);
+        }
+
     }
+
+
 }

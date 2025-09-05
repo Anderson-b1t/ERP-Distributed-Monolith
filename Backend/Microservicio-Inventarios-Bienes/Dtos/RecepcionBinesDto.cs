@@ -11,10 +11,16 @@ namespace Microservicio_Inventarios_Bienes.Dtos
         public int? CantidadTotal { get; set; }
         public string? Unidad { get; set; }
         public DateTime Fecha { get; set; }   // viene de la tabla stock
-        public string? TipoMovimiento { get; set; } //viene de la tabla Stock
-        public string? CategoriaNombre { get; set; } //viene de la tabla categorias
+        public string? TipoMovimiento { get; set; } // viene de la tabla Stock
+        public string? CategoriaNombre { get; set; } // viene de la tabla categorias
         public string? Descripcion { get; set; }
+
+        // Imagen como byte[]
         public byte[]? Imagen { get; set; }
+
+        // Imagen como base64 (para Angular)
+        public string? ImagenBase64 { get; set; }
+
 
 
 

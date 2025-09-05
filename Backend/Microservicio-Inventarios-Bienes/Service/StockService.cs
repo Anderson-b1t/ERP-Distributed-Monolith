@@ -29,6 +29,15 @@
             return stock;
         }
 
+        public async Task<StockDto?> GetByBienIdAsync(int idBien)
+        {
+            var stock = await _repository.GetByBienIdAsync(idBien);
+            if (stock == null)
+                throw new KeyNotFoundException("No existe stock para este bien ❌");
+
+            return stock;
+        }
+
         public async Task<int> CreateAsync(CreateStockDto dto)
         {
             // 🚨 Aquí podrías validar:

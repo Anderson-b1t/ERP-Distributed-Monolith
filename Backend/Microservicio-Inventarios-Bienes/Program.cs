@@ -68,8 +68,10 @@ builder.Services.AddScoped<IRecepcionBinesService, RecepcionBinesService>();
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
-        options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+      
+        options.JsonSerializerOptions.PropertyNameCaseInsensitive = true; // Ignora mayúsculas/minúsculas
     });
+
 // ---------------------
 // 3. Configuración de Swagger con OpenAPI 3.x
 // ---------------------

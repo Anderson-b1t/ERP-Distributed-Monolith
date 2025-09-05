@@ -2,8 +2,8 @@
 using Microservicio_Inventarios_Bienes.Data;
 using Microservicio_Inventarios_Bienes.Dtos;
 using Microservicio_Inventarios_Bienes.Repository.IRepository;
-using System.Data;
 using OfficeOpenXml;
+using System.Data;
 
 
 namespace Microservicio_Inventarios_Bienes.Repository
@@ -13,10 +13,10 @@ namespace Microservicio_Inventarios_Bienes.Repository
         private readonly DapperContext _context;
 
 
-        public RecepcionBinesRepository(DapperContext context  )
+        public RecepcionBinesRepository(DapperContext context)
         {
             _context = context;
-          
+
         }
         public async Task<IEnumerable<RecepcionBinesDto>> GetAllAsync()
         {
@@ -43,7 +43,16 @@ namespace Microservicio_Inventarios_Bienes.Repository
         ORDER BY b.id_bienes;
     ";
 
-            return await conn.QueryAsync<RecepcionBinesDto>(sql);
+            var lista = await conn.QueryAsync<RecepcionBinesDto>(sql);
+
+            // Aquí llenas ImagenBase64 manualmente
+            foreach (var item in lista)
+            {
+                if (item.Imagen != null)
+                    item.ImagenBase64 = Convert.ToBase64String(item.Imagen);
+            }
+
+            return lista;
         }
 
 
@@ -97,18 +106,13 @@ namespace Microservicio_Inventarios_Bienes.Repository
             return await conn.QueryFirstOrDefaultAsync<RecepcionBinesDto>(sql, new { Id = id });
         }
 
-        public async Task<int> CreateAsync(CreateRecepcionBinesDto dto, int idCategoria, int idAlmacen)
+        public async Task<int> CreateAsync(CreateRecepcionBinesDto dto, int idCategoria, int idAlmacen, string usuario)
         {
             using var conn = _context.CreateConnection();
 
-            //  Conversión de base64 a byte[]
             if (!string.IsNullOrEmpty(dto.ImagenBase64))
             {
-                // quitamos "data:image/png;base64," si lo tiene
-                var base64 = dto.ImagenBase64.Contains(",")
-                    ? dto.ImagenBase64.Split(',')[1]
-                    : dto.ImagenBase64;
-
+                var base64 = dto.ImagenBase64.Contains(",") ? dto.ImagenBase64.Split(',')[1] : dto.ImagenBase64;
                 dto.Imagen = Convert.FromBase64String(base64);
             }
 
@@ -122,11 +126,12 @@ namespace Microservicio_Inventarios_Bienes.Repository
                     dto.Unidad,
                     IdCategoria = idCategoria,
                     dto.Descripcion,
-                    dto.Imagen, // aquí ya va como byte[]
+                    dto.Imagen,
                     IdAlmacen = idAlmacen,
                     Cantidad = dto.CantidadTotal,
                     TipoMovimiento = dto.TipoMovimiento,
-                    dto.Fecha
+                    dto.Fecha,
+                    Usuario = usuario // <-- aquí envías el usuario al SP
                 },
                 commandType: CommandType.StoredProcedure
             );
@@ -134,19 +139,59 @@ namespace Microservicio_Inventarios_Bienes.Repository
             return idBien;
         }
 
-
-        public async Task<bool> DeleteBienAsync(int idBien)
+        public async Task UpdateAsync(int idBien, UpdateRecepcionBinesDto dto, int idCategoria, int idAlmacen, string usuario)
         {
             using var conn = _context.CreateConnection();
 
-            var affected = await conn.ExecuteAsync(
-                "sp_EliminarBien",
-                new { IdBien = idBien },
+            // Conversión de base64 a byte[]
+            if (!string.IsNullOrEmpty(dto.ImagenBase64))
+            {
+                var base64 = dto.ImagenBase64.Contains(",")
+                    ? dto.ImagenBase64.Split(',')[1]
+                    : dto.ImagenBase64;
+
+                dto.Imagen = Convert.FromBase64String(base64);
+            }
+
+            await conn.ExecuteAsync(
+                "sp_ActualizarRecepcionBien",
+                new
+                {
+                    IdBien = idBien,
+                    dto.Nombre,
+                    dto.Marca,
+                    dto.Codigo,
+                    dto.Unidad,
+                    IdCategoria = idCategoria,
+                    dto.Descripcion,
+                    dto.Imagen, // puede ser null si no se actualiza
+                    IdAlmacen = idAlmacen,
+                    Cantidad = dto.CantidadTotal,
+                    TipoMovimiento = dto.TipoMovimiento,
+                    dto.Fecha,
+                    Usuario = usuario
+                },
+                commandType: CommandType.StoredProcedure
+            );
+        }
+
+
+
+        public async Task<bool> DeleteBienAsync(int id, string usuario)
+        {
+            using var conn = _context.CreateConnection();
+
+            // Llamada al procedimiento almacenado y obtención del resultado
+            var result = await conn.ExecuteScalarAsync<int>(
+                "sp_EliminarRecepcionBien",
+                new { IdBien = id, Usuario = usuario },
                 commandType: CommandType.StoredProcedure
             );
 
-            return affected > 0;
+            // Si el resultado es 1, significa que la eliminación fue exitosa
+            return result == 1;
         }
+
 
         //busqueda 
         public async Task<IEnumerable<RecepcionBinesDto>> BuscarBienSPAsync(string filtro)
@@ -159,10 +204,12 @@ namespace Microservicio_Inventarios_Bienes.Repository
             );
         }
 
-       
+
         // Paginado para la tabla bienes con stock y último movimiento
+
         public async Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
-            int page, int pageSize, string? searchTerm = "", bool filtrarStockBajo = false)
+    int page, int pageSize, string? searchTerm = "", bool filtrarStockBajo = false,
+    DateTime? fechaInicio = null, DateTime? fechaFin = null)
         {
             using var conn = _context.CreateConnection();
 
@@ -179,14 +226,31 @@ namespace Microservicio_Inventarios_Bienes.Repository
         FROM bienes b
         LEFT JOIN stock s ON b.id_bienes = s.id_bienes
         LEFT JOIN categorias c ON b.id_categoria = c.id_categoria
+        OUTER APPLY (
+            SELECT TOP 1 s2.fecha
+            FROM stock s2
+            WHERE s2.id_bienes = b.id_bienes
+            ORDER BY s2.fecha DESC
+        ) ms
         WHERE (@SearchTerm IS NULL OR b.nombre LIKE @SearchTerm OR b.codigo LIKE @SearchTerm)";
 
             if (filtrarStockBajo)
                 totalSql += " AND s.cantidad < 5";
 
-            var total = await conn.ExecuteScalarAsync<int>(totalSql, new { SearchTerm = searchFilter });
+            if (fechaInicio.HasValue)
+                totalSql += " AND ms.fecha >= @FechaInicio";
 
-            // 2️⃣ Registros paginados con último movimiento
+            if (fechaFin.HasValue)
+                totalSql += " AND ms.fecha <= @FechaFin";
+
+            var total = await conn.ExecuteScalarAsync<int>(totalSql, new
+            {
+                SearchTerm = searchFilter,
+                FechaInicio = fechaInicio,
+                FechaFin = fechaFin
+            });
+
+            // 2️⃣ Registros paginados
             var dataSql = @"
         SELECT 
             b.id_bienes AS Id_Bienes,
@@ -214,6 +278,12 @@ namespace Microservicio_Inventarios_Bienes.Repository
             if (filtrarStockBajo)
                 dataSql += " AND s.cantidad < 5";
 
+            if (fechaInicio.HasValue)
+                dataSql += " AND ms.fecha >= @FechaInicio";
+
+            if (fechaFin.HasValue)
+                dataSql += " AND ms.fecha <= @FechaFin";
+
             dataSql += @"
         ORDER BY b.id_bienes
         OFFSET @Offset ROWS
@@ -221,39 +291,10 @@ namespace Microservicio_Inventarios_Bienes.Repository
 
             var registros = (await conn.QueryAsync<RecepcionBinesDto>(
                 dataSql,
-                new { SearchTerm = searchFilter, Offset = offset, PageSize = pageSize }
+                new { SearchTerm = searchFilter, Offset = offset, PageSize = pageSize, FechaInicio = fechaInicio, FechaFin = fechaFin }
             )).ToList();
 
             return (registros, total);
-        }
-
-
-        //stock bajo 
-        public async Task<List<RecepcionBinesDto>> GetStockBajoAsync()
-        {
-            using var conn = _context.CreateConnection();
-
-            var sql = @"
-        SELECT 
-            b.id_bienes AS Id_Bienes,
-            b.nombre,
-            b.marca,
-            b.codigo,
-            ms.cantidad AS CantidadTotal,
-            b.unidad,
-            ms.fecha,
-            ms.tipo_movimiento AS TipoMovimiento,
-            c.nombre AS CategoriaNombre,
-            b.descripcion,
-            b.imagen
-        FROM bienes b
-        LEFT JOIN movimientos_stock ms ON b.id_bienes = ms.id_bienes
-        LEFT JOIN categorias c ON b.id_categoria = c.id_categoria
-        WHERE ms.cantidad < 5
-        ORDER BY b.id_bienes;";
-
-            var registros = (await conn.QueryAsync<RecepcionBinesDto>(sql)).ToList();
-            return registros;
         }
 
 
@@ -291,6 +332,49 @@ namespace Microservicio_Inventarios_Bienes.Repository
 
             return result;
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        //stock bajo 
+        public async Task<List<RecepcionBinesDto>> GetStockBajoAsync()
+        {
+            using var conn = _context.CreateConnection();
+
+            var sql = @"
+        SELECT 
+            b.id_bienes AS Id_Bienes,
+            b.nombre,
+            b.marca,
+            b.codigo,
+            ms.cantidad AS CantidadTotal,
+            b.unidad,
+            ms.fecha,
+            ms.tipo_movimiento AS TipoMovimiento,
+            c.nombre AS CategoriaNombre,
+            b.descripcion,
+            b.imagen
+        FROM bienes b
+        LEFT JOIN stock ms ON b.id_bienes = ms.id_bienes
+        LEFT JOIN categorias c ON b.id_categoria = c.id_categoria
+        WHERE ms.cantidad < 5
+        ORDER BY b.id_bienes;";
+
+            var registros = (await conn.QueryAsync<RecepcionBinesDto>(sql)).ToList();
+            return registros;
+        }
+
 
         //Registro Masivo
         public async Task<List<RecepcionBinesDto>> RegistrarMasivoAsync(IFormFile file, int idTipoBienPorDefecto = 1)
@@ -495,7 +579,7 @@ namespace Microservicio_Inventarios_Bienes.Repository
 
 
 
-        
+
 
     }
 }

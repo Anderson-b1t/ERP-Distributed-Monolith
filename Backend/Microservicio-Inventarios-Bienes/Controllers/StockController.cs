@@ -28,6 +28,19 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         public async Task<StockDto?> GetById(int id)
             => await _service.GetByIdAsync(id);
 
+
+        // GET: api/Stock/bien/21
+        [HttpGet("bien/{idBien}")]
+        public async Task<ActionResult<StockDto?>> GetByBienId(int idBien)
+        {
+            var stock = await _service.GetByBienIdAsync(idBien);
+            if (stock == null)
+                return NotFound(new { mensaje = "No existe stock para este bien" });
+
+            return Ok(stock);
+        }
+
+
         // POST: api/Stock
         [HttpPost]
         public async Task<int> Create([FromBody] CreateStockDto dto)
@@ -44,6 +57,7 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 
             return Ok(new { message = "✅ Cantidad actualizada correctamente" });
         }
+
 
         // DELETE: api/Stock/5
         [HttpDelete("{id}")]

@@ -1,11 +1,16 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, ElementRef, Input, ViewChild, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { RegistrarBienDto } from 'src/app/features/inventarios-bienes/Dto/RegistroBienDto';
 import { RegistroBienService } from 'src/app/features/inventarios-bienes/services/registroBIen.service';
-import { RecepcionBinesDto } from '../../../Dto/RecepcionBinesDto';
-
+import { RecepcionBinesDto, UpdateRecepcionBinesDto } from '../../../Dto/RecepcionBinesDto';
+import { RecepcionBienesService } from '../../../services/RecepcionBienes.service';
+import { CategoriaService } from '../../../services/categoriaBien.service';
+import { ChangeDetectorRef } from '@angular/core';
+import { MensajeService } from 'src/app/features/inventarios-bienes/services/eventos.service';
+import flatpickr from 'flatpickr';
+import { Spanish } from 'flatpickr/dist/l10n/es.js';
 @Component({
   selector: 'app-Modaleditar',
   standalone: true,
@@ -14,29 +19,121 @@ import { RecepcionBinesDto } from '../../../Dto/RecepcionBinesDto';
 })
 export class ModalEditar {
   @Input() bien!: RecepcionBinesDto; // recibe el bien a editar
+  @ViewChild('fileInput') fileInput!: any;
+  @ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef;
 
   formularioEditar!: FormGroup;
   archivoSeleccionado: File | null = null;
+  listaCategorias: any[] = []; // se llena desde el servicio
 
   private fb = inject(FormBuilder);
-  private registroBienService = inject(RegistroBienService);
+  private _RecepcionBiensrvice = inject(RecepcionBienesService);
+  private _categoriasservice = inject(CategoriaService);
   public activeModal = inject(NgbActiveModal);
+  private cdr = inject(ChangeDetectorRef);
+  private _mensajeService = inject(MensajeService);
+  fpInstance: any;
 
   ngOnInit() {
+    let imagenBase64: string | null = null;
+
+    if (this.bien?.imagen) {
+      // Si ya viene con prefijo data:image
+      if (this.bien.imagen.startsWith('data:image')) {
+        imagenBase64 = this.bien.imagen;
+      } else {
+        // Si viene solo Base64 puro
+        imagenBase64 = 'data:image/png;base64,' + this.bien.imagen;
+      }
+    }
     this.formularioEditar = this.fb.group({
-      nombre: [this.bien?.nombre || '', [Validators.required, Validators.maxLength(100)]],
-      marca: [this.bien?.marca || null, Validators.maxLength(50)],
-      codigo: [this.bien?.codigo || '', [Validators.required, Validators.maxLength(50)]],
-      cantidadTotal: [this.bien?.cantidadTotal || 0, [Validators.required, Validators.min(1)]],
-      unidad: [this.bien?.unidad || '', Validators.required],
-      fecha: [this.bien?.fecha || new Date().toISOString().split('T')[0], Validators.required],
-      tipoMovimiento: [this.bien?.tipoMovimiento || 'Ingreso Stock', Validators.required],
-      categoriaNombre: [this.bien?.categoriaNombre || '', Validators.required],
-      idCategoria: [this.bien?.idCategoria ?? null, Validators.required],
-      imagen: [this.bien?.imagen || null],
-      descripcion: [this.bien?.descripcion || null],
-      idAlmacen: [this.bien?.idAlmacen ?? 1, Validators.required],
+      nombre: [this.bien?.nombre || ''],
+      marca: [this.bien?.marca || ''],
+      codigo: [this.bien?.codigo || ''],
+      cantidadTotal: [this.bien?.cantidadTotal || 0],
+      unidad: [this.bien?.unidad || ''],
+      fecha: [this.toYMD(this.bien?.fecha) || ''],
+      tipoMovimiento: [this.bien?.tipoMovimiento || ''],
+      idCategoria: [this.bien?.idCategoria || null],
+      descripcion: [{ value: this.bien?.descripcion || '', disabled: !this.bien?.descripcion }],
+      imagenBase64: [imagenBase64],
+      idAlmacen: [this.bien?.idAlmacen || 1],
     });
+
+    this.cargarCategorias();
+
+    setTimeout(() => {
+      this.formularioEditar.markAsPristine();
+      this.formularioEditar.markAsUntouched();
+    });
+  }
+
+   ngAfterViewInit(): void {
+      this.fpInstance = flatpickr(this.fechaInput.nativeElement, {
+        allowInput: true,
+        static: true,
+        dateFormat: 'd/m/Y',
+        locale: Spanish,
+      });
+    }
+  
+    abrirCalendario(): void {
+      this.fpInstance.open();
+    }
+
+  cargarCategorias(): void {
+    this._categoriasservice.getList().subscribe({
+      next: (res) => {
+        this.listaCategorias = res;
+
+        // Asignar directamente el idCategoria del bien
+        if (this.bien.idCategoria) {
+          this.formularioEditar.patchValue({ idCategoria: this.bien.idCategoria });
+        } else if (this.bien.categoriaNombre) {
+          // Buscar por nombre si no hay id
+          const cat = this.listaCategorias.find(
+            (c) => c.nombre.trim().toLowerCase() === this.bien.categoriaNombre.trim().toLowerCase(),
+          );
+          if (cat) this.formularioEditar.patchValue({ idCategoria: cat.id_Categoria });
+        }
+      },
+      error: (err) => console.error('Error al cargar categorías', err),
+    });
+  }
+
+  toYMD(fechaStr: string | null): string {
+    if (!fechaStr) return '';
+    const d = new Date(fechaStr);
+    return `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`;
+  }
+
+  onFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.formularioEditar.patchValue({
+          imagenBase64: reader.result as string,
+        });
+        this.formularioEditar.get('imagenBase64')?.markAsDirty();
+        this.formularioEditar.markAsDirty(); // <- activa botón guardar
+        this.cdr.detectChanges(); // <- fuerza actualización de la vista
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  toggleDescripcion(event: any): void {
+    const checked = event.target.checked;
+    if (checked) {
+      this.formularioEditar.get('descripcion')?.enable();
+    } else {
+      this.formularioEditar.get('descripcion')?.disable();
+    }
+  }
+  onCategoriaChange(event: any): void {
+    const id = +event.target.value;
+    this.formularioEditar.patchValue({ idCategoria: id });
   }
 
   // Cierra el modal sin guardar
@@ -53,21 +150,44 @@ export class ModalEditar {
   }
 
   // Envía cambios al backend
-  guardar() {
+  // Envía cambios al backend
+  guardar(): void {
     if (this.formularioEditar.invalid) return;
 
-    const actualizado: RegistrarBienDto = {
-      ...this.bien,
-      ...this.formularioEditar.value,
-      imagen: this.archivoSeleccionado ? this.archivoSeleccionado.name : this.bien?.imagen || null,
+    // Obtenemos los datos del formulario
+    const dto: UpdateRecepcionBinesDto = this.formularioEditar.getRawValue();
+
+    // Obtenemos también idCategoria e idAlmacen desde el formulario
+    const query = {
+      idCategoria: dto.idCategoria ?? 0,
+      idAlmacen: dto.idAlmacen,
     };
 
-    this.registroBienService.update(this.bien.id_Bienes!, actualizado).subscribe({
-      next: () => this.activeModal.close('ok'),
-      error: (err) => console.error('Error al actualizar:', err),
+    // Llamada al servicio
+    this._RecepcionBiensrvice.update(this.bien.id_Bienes, dto, query).subscribe({
+      next: (actualizado) => {
+        // Actualizamos la lista en el front
+        const lista = this._RecepcionBiensrvice._registros
+          .getValue()
+          .map((b) => (b.id_Bienes === this.bien.id_Bienes ? actualizado : b));
+        this._RecepcionBiensrvice._registros.next(lista);
+
+        // Mensaje de éxito y cierre del modal
+        this._mensajeService.exito('Bien actualizado correctamente ✅');
+         this._RecepcionBiensrvice.getStockBajo();
+        this.activeModal.close('guardado');
+
+      },
+      error: (err) => {
+        console.error('Error al actualizar bien', err);
+        this._mensajeService.error('Error al actualizar ❌');
+      },
     });
   }
 }
+
+
+
 
 @Component({
   selector: 'app-ModalEliminar',
@@ -76,30 +196,51 @@ export class ModalEditar {
   templateUrl: './ModalEliminar.html',
 })
 export class ModalEliminar {
-  @Input() bien!: RegistrarBienDto; // Recibimos el bien a eliminar
-
+@Input() bien!: RegistrarBienDto | any;  ///tiene que ir ani cuando viene de un componente padre 
   cargando: boolean = false;
+  private _mensajeService = inject(MensajeService);
+  private _RecepcionBiensrvice = inject(RecepcionBienesService);
+  public activeModal = inject(NgbActiveModal);
+  private cdr = inject(ChangeDetectorRef);
 
-  constructor(
-    private bienesService: RegistroBienService,
-    public activeModal: NgbActiveModal,
-  ) {}
-
-  eliminar() {
-    if (!this.bien.idBienes) return;
-
-    this.cargando = true;
-    this.bienesService.delete(this.bien.idBienes).subscribe({
-      next: () => {
-        this.cargando = false;
-        this.activeModal.close('eliminado'); // Cerramos modal y enviamos respuesta
-      },
-      error: () => {
-        this.cargando = false;
-        // El servicio ya muestra el mensaje de error
-      },
-    });
+ngOnInit() {
+  if (this.bien) {
+    console.log('Bien recibido en el modal:', this.bien);
+    
+    // Verifica si bien es un objeto (no un array)
+    if (Array.isArray(this.bien)) {
+      console.log('Bien es un array, accediendo al primer elemento:', this.bien[0].id_Bienes);
+    } else {
+      console.log('Bien es un objeto:', this.bien.id_Bienes);
+    }
+  } else {
+    console.log('El bien es undefined');
   }
+}
+
+eliminar() {
+  // Verificar que el id_Bienes esté presente
+  console.log('bien.id_Bienes:', this.bien?.id_Bienes); // Cambié a id_Bienes para que coincida con la propiedad correcta
+  if (!this.bien?.id_Bienes) {
+    console.error('No se encontró id_Bienes');
+    return; // Si no tiene id_Bienes, no sigue con la eliminación
+  }
+
+  console.log("ID del bien a eliminar:", this.bien.id_Bienes);
+  this.cargando = true;
+  this._RecepcionBiensrvice.delete(this.bien.id_Bienes).subscribe({
+    next: () => {
+      this.cargando = false;
+      this._mensajeService.exito('Bien eliminado correctamente 🗑️');
+      this.activeModal.close('eliminado');
+    },
+    error: (err) => {
+      this.cargando = false;
+      console.error('Error al eliminar bien', err);
+      this._mensajeService.error('No se pudo eliminar ❌');
+    },
+  });
+}
 
   cancelar() {
     this.activeModal.dismiss('cancelado');

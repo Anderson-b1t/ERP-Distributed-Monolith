@@ -1,51 +1,26 @@
 <div class="modal-header">
   <h4 class="modal-title">Actualizar stock</h4>
-  <button
-    type="button"
-    class="btn-close"
-    aria-label="Close"
-    (click)="activeModal.dismiss('cerrar')"
-  ></button>
+  <button type="button" class="btn-close" aria-label="Close" (click)="activeModal.dismiss('cerrar')"></button>
 </div>
 
 <div class="modal-body">
   <form [formGroup]="formularioActualizar" (ngSubmit)="onActualizarStock()">
-    <div class="mb-2">
-      <label>Ingrese Cantidad:</label>
+    
+    <div class="mb-3">
+      <label>Cantidad:</label>
       <input
         type="number"
-        formControlName="cantidadTotal"
+        formControlName="Cantidad"
         min="1"
         max="500"
-        step="1"
         class="form-control"
         placeholder="Ingrese cantidad"
       />
-
-     
-      <div
-        *ngIf="formularioActualizar.get('cantidadTotal')?.invalid &&
-               formularioActualizar.get('cantidadTotal')?.touched"
-        class="text-danger"
-      >
-        <small *ngIf="formularioActualizar.get('cantidadTotal')?.errors?.['required']">
-          La cantidad es obligatoria.
-        </small>
-        <small *ngIf="formularioActualizar.get('cantidadTotal')?.errors?.['min']">
-          La cantidad mínima es 1.
-        </small>
-        <small *ngIf="formularioActualizar.get('cantidadTotal')?.errors?.['max']">
-          La cantidad máxima es 500.
-        </small>
-      </div>
+   
     </div>
 
 
-    <button
-      type="submit"
-      class="btn btn-success w-100"
-      [disabled]="formularioActualizar.invalid"
-    >
+    <button type="submit" class="btn btn-success w-100" [disabled]="formularioActualizar.invalid">
       ✅ Actualizar
     </button>
   </form>

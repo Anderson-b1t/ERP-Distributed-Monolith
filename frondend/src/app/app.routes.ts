@@ -6,13 +6,12 @@ import { RoleGuard } from './core/guards/RoleGuard ';
 export const routes: Routes = [
   {
     path: 'Aut',
-    loadComponent: () =>
-      import('./features/Aut/pages/login/login').then((m) => m.LoginComponent),
+    loadComponent: () => import('./features/Aut/pages/login/login').then((m) => m.LoginComponent),
   },
   {
     path: '',
     component: LayoutComponent, // Layout como contenedor principal
-    canActivate: [RoleGuard],   // protege todas las rutas hijas
+    canActivate: [RoleGuard], // protege todas las rutas hijas
     children: [
       {
         path: '',
@@ -52,48 +51,56 @@ export const routes: Routes = [
               {
                 path: 'historial-bienes',
                 loadComponent: () =>
-                  import('./features/inventarios-bienes/pages/AreaBienes/historial-bienes/historial-bienes').then(
-                    (m) => m.HistorialBienes,
-                  ),
+                  import(
+                    './features/inventarios-bienes/pages/AreaBienes/historial-bienes/historial-bienes'
+                  ).then((m) => m.HistorialBienes),
+              },
+              {
+                path: 'Categorias',
+                loadComponent: () =>
+                  import(
+                    './features/inventarios-bienes/pages/AreaBienes/Categorias/categorias'
+                  ).then((m) => m.Categorias),
               },
             ],
           },
         ],
       },
+      {
+        path: 'area-maquinaria',
+        canActivate: [RoleGuard],
+        data: { roles: ['Supervisor'] }, // Admin entra igual
+        loadComponent: () =>
+          import('./features/maquinarias-mantenimiento/pages/area-maquinaria/area-maquinaria').then(
+            (m) => m.AreaMaquinaria,
+          ),
+        children: [
+          {
+            path: '',
+            redirectTo: 'tablaMaquinaria',
+            pathMatch: 'full',
+          },
+          {
+            path: 'tablaMaquinaria',
+            loadComponent: () =>
+              import(
+                './features/maquinarias-mantenimiento/components/TablaMaquinaria/TablaMaquinaria'
+              ).then((m) => m.TablaMaquinaria),
+          },
+          {
+            path: 'ConsumoCombustible',
+            loadComponent: () =>
+              import(
+                './features/maquinarias-mantenimiento/components/RpteConConbustible/TablaConConbustible'
+              ).then((m) => m.TablaConConbustible),
+          },
+        ],
+      },
     ],
   },
-  {
-    path: 'area-maquinaria',
-    canActivate: [RoleGuard],
-    data: { roles: ['Supervisor'] }, // Admin entra igual
-    loadComponent: () =>
-      import('./features/maquinarias-mantenimiento/pages/area-maquinaria/area-maquinaria').then(
-        (m) => m.AreaMaquinaria,
-      ),
-    children: [
-      {
-        path: '',
-        redirectTo: 'tablaMaquinaria',
-        pathMatch: 'full',
-      },
-      {
-        path: 'tablaMaquinaria',
-        loadComponent: () =>
-          import('./features/maquinarias-mantenimiento/components/TablaMaquinaria/TablaMaquinaria').then(
-            (m) => m.TablaMaquinaria,
-          ),
-      },
-      {
-        path: 'ConsumoCombustible',
-        loadComponent: () =>
-          import('./features/maquinarias-mantenimiento/components/RpteConConbustible/TablaConConbustible').then(
-            (m) => m.TablaConConbustible,
-          ),
-      },
-    ],
-  },
+
   {
     path: '**',
-    redirectTo: 'Aut', // 👈 corrige fallback al login real
+    redirectTo: 'Aut', //  corrige fallback al login real
   },
 ];

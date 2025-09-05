@@ -8,7 +8,8 @@ export interface RecepcionBinesDto {
   fecha: string;
   tipoMovimiento: string; 
   categoriaNombre: string; 
-  idCategoria: number | null;   
+  idCategoria: number | null;  
+  imagenBase64: string | null;   
   imagen: string | null;
   descripcion: string| null;
   idAlmacen: number;

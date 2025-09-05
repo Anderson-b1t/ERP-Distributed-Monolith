@@ -1,3 +1,19 @@
+<style>
+  .modal .input-group .input-group-text {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 100% !important;
+
+    box-sizing: border-box !important;
+  }
+
+  .modal .input-group .input-group-text i {
+    font-size: 1rem !important;
+    line-height: 1 !important;
+  }
+</style>
+
 <div class="modal-header">
   <h4 class="modal-title">Registrar bien</h4>
   <button type="button" class="btn-close" (click)="activeModal.dismiss('cerrar')"></button>
@@ -40,20 +56,57 @@
     </div>
 
     <div class="mb-2">
-      <label>Fecha:</label>
-      <input type="date" formControlName="fecha" class="form-control" />
+      <label for="fecha">Fecha:</label>
+      <div class="input-group">
+        <input
+          type="text"
+          id="fecha"
+          class="form-control"
+          placeholder="Seleccione una fecha"
+          formControlName="fecha"
+          #fechaInput
+        />
+        <span class="input-group-text" (click)="abrirCalendario()" style="cursor: pointer">
+          <i class="fas fa-calendar"></i>
+        </span>
+      </div>
     </div>
-
+    <!-- Imagen base64 -->
+    <!-- Input de imagen -->
     <div class="mb-2">
       <label>Imagen:</label>
       <input
-        #fileInput
         type="file"
         class="form-control"
         accept="image/*"
+        #fileInput
         (change)="onFileSelected($event)"
       />
     </div>
+
+    <!-- Vista previa -->
+    <div class="mb-2" *ngIf="formularioRegistro.get('imagenBase64')?.value">
+      <label>Vista previa:</label>
+      <div class="d-flex align-items-center gap-2">
+        <img
+          [src]="formularioRegistro.get('imagenBase64')?.value"
+          alt="Imagen seleccionada"
+          class="img-fluid rounded border"
+          style="max-height: 150px; object-fit: contain"
+        />
+
+      </div>
+
+        <div class="mb-2">
+  <!-- Botón para limpiar -->
+        <button type="button" class="btn btn-sm btn-danger" (click)="limpiarImagen()">
+          Quitar
+        </button>
+
+     </div>
+    </div>
+   
+    
 
     <div class="mb-2">
       <label for="categoria">Categoría:</label>
@@ -63,7 +116,7 @@
         (change)="onCategoriaChange($event)"
         class="form-control"
       >
-        <option value="">-- Seleccione una categoría --</option>
+        <option value="" disabled>-- Seleccione una categoría --</option>
         <option *ngFor="let cat of listaCategorias" [value]="cat.idCategoria">
           {{ cat.nombre }}
         </option>
@@ -97,8 +150,6 @@
       + Agregar nueva categoría
     </button>
 
-
-
     <!-- Checkbox para activar descripción -->
     <div class="mb-2 form-check">
       <input
@@ -116,7 +167,7 @@
       <textarea
         formControlName="descripcion"
         class="form-control"
-        [disabled]="formularioRegistro.get('descripcion')?.disabled?? true"
+        [disabled]="formularioRegistro.get('descripcion')?.disabled ?? true"
       ></textarea>
     </div>
 

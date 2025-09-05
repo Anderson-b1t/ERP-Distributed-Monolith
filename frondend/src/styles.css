@@ -119,3 +119,48 @@ button.btn-secondary.mt-2 {
 .mb-2 {
   margin-bottom: 16px;
 }
+
+
+/*stilos del nav*/
+
+.custom-navbar {
+  background: linear-gradient(90deg, #1f1f1f, #2c2f33); /* igual al sidebar */
+  border-radius: 12px;
+}
+
+.custom-navbar .nav-link {
+  transition: color 0.3s, background 0.3s;
+}
+
+.custom-navbar .nav-link:hover {
+  color: #0dcaf0 !important; /* celeste al hover */
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+}
+
+.dropdown-menu {
+  border-radius: 10px;
+  overflow: hidden;
+}
+.dropdown-item:hover {
+  background-color: #f1f1f1;
+}
+@media (max-width: 992px) {
+  body {
+    padding-top: 20px; 
+  }
+}
+
+
+
+
+/*dashboard*/
+
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}

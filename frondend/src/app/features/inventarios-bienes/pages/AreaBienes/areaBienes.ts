@@ -11,6 +11,12 @@ import { RegistroBien } from './almacen/Modal-registro-bien/registro-bien';
 import { ModalSubirBien } from './almacen/modal-subir-bien/modal-subir-bien';
 import { RecepcionBienesService } from '../../services/RecepcionBienes.service';
 import { RecepcionBinesDto } from '../../Dto/RecepcionBinesDto';
+import { ModalBajoStock } from './ModalBajoStock';
+import { MensajeService } from '../../services/eventos.service';
+import { take } from 'rxjs';
+import { takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
+
 
 @Component({
   selector: 'app-areaBienes',
@@ -28,16 +34,20 @@ import { RecepcionBinesDto } from '../../Dto/RecepcionBinesDto';
   templateUrl: './areaBienes.html',
   styleUrls: ['./areaBienes.css'],
   providers: [NgbModalConfig, NgbModal],
+  
 })
 export class AreaBines implements OnInit {
+
+  
   // Servicio
   private _RecepcionBienService = inject(RecepcionBienesService);
-
+private _mensajes=inject(MensajeService);
   // Variables
   listaRegistros: RecepcionBinesDto[] = [];
   stockBajo: RecepcionBinesDto[] = [];
   mostrarAlerta = true;
 
+    private destroy$ = new Subject<void>();
   // Paginación
   pageAlmacen = 1;
   pageSizeAlmacen = 5;
@@ -63,18 +73,29 @@ export class AreaBines implements OnInit {
       this.abrirModalAsignacion();
     });
 
-    // Suscripción al stock bajo
-    this._RecepcionBienService.stockBajo$.subscribe((data) => {
-      this.stockBajo = data;
-      this.mostrarAlerta = data.length > 0;
-    });
-
-    // Cargar stock bajo inicialmente
+     this._RecepcionBienService.stockBajo$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((bajos) => {
+        this.stockBajo = bajos;
+        // Mostramos alerta solo si hay stock bajo
+        this.mostrarAlerta = bajos.length > 0;
+        this.cdr.detectChanges();
+      });
+       // Cargar stock bajo inicialmente
     this._RecepcionBienService.getStockBajo();
+
+
 
     // Cargar registros paginados
     this.cargarRegistrosPaginados();
   }
+
+ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  
 
   // ---------------- Modales ---------------- //
   abrirModalAsignacion() {
@@ -173,4 +194,30 @@ export class AreaBines implements OnInit {
     this.pageAlmacen = 1;
     this.cargarRegistrosPaginados();
   }
+
+
+
+MostarBajoStock() {
+  if (!this.stockBajo || this.stockBajo.length === 0) {
+    this._mensajes.info('No hay productos con stock bajo');
+    return;
+  }
+
+  const modalRef = this.modalService.open(ModalBajoStock, {
+    size: 'lg',
+    backdrop: 'static',
+  });
+  modalRef.componentInstance.bienesBajoStock = [...this.stockBajo]; // enviamos copia
 }
+
+
+
+
+
+}
+
+
+
+
+
+

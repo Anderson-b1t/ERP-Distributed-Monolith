@@ -1,7 +1,17 @@
-import { Component, ElementRef, QueryList, ViewChild, ViewChildren, inject,AfterViewInit } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+  inject,
+  AfterViewInit,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { CommonModule, AsyncPipe, DatePipe, JsonPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
+  NgbDatepickerI18n,
   NgbDatepickerModule,
   NgbDateStruct,
   NgbDropdownModule,
@@ -18,21 +28,22 @@ import { AsignacionBien } from '../../pages/AreaBienes/asignacionBienes/ModalAsi
 import { ModalEditar, ModalEliminar } from '../../pages/AreaBienes/acciones/acciones';
 import { RecepcionBinesDto } from '../../Dto/RecepcionBinesDto';
 import { StockService } from '../../services/stock.service';
+
+import { JsonDatePipe } from './json-date.pipe';
+
+import { CalendarioService } from '../../services/calendario.service'; // Ruta correcta del servicio
 import { StockDto } from '../../Dto/StockDto';
-import flatpickr from 'flatpickr';
-
-
-import { Spanish } from 'flatpickr/dist/l10n/es.js'; // Importa las configuraciones de español
-
+import { ModalBajoStock } from '../../pages/AreaBienes/ModalBajoStock';
 
 @Component({
   selector: 'app-tabla-recepcion-bienes',
   templateUrl: './tablaRegistrobien.html',
   styleUrls: ['./tablaRegistrobien.css'],
+
   standalone: true,
   imports: [
     CommonModule,
-    DatePipe,
+
     FormsModule,
     AsyncPipe,
     NgbHighlight,
@@ -40,22 +51,21 @@ import { Spanish } from 'flatpickr/dist/l10n/es.js'; // Importa las configuracio
     NgbPaginationModule,
     NgbDropdownModule,
     NgbDatepickerModule,
-    
+    JsonDatePipe,
   ],
+  providers: [DatePipe, { provide: NgbDatepickerI18n, useClass: CalendarioService }],
 })
 export class TablaRegistrobienComponent {
-
-  model: NgbDateStruct; // Para el valor del calendario
-  date: any; // Para almacenar la fecha seleccionada o la navegada
-
-
+  fechaInicio!: NgbDateStruct; // Fecha de inicio seleccionada
+  fechaFin!: NgbDateStruct; // Fecha de fin seleccionada
+  formattedDate!: string;
 
   searchSubject = new Subject<string>();
 
   bienSeleccionado: RecepcionBinesDto | null = null;
-  obteenrId: StockDto | null = null;
-  imagenSeleccionada: string | null = null;
 
+  imagenSeleccionada: string | null = null;
+  stockBajo: RecepcionBinesDto[] = [];
   bienesPaginaActual: any[] = [];
 
   // Inyecciones
@@ -69,38 +79,35 @@ export class TablaRegistrobienComponent {
   total$ = this.serviceRecepcion.total$;
   loading$ = this.serviceRecepcion.loading$;
 
-
   @ViewChildren(NgbdSortableHeader) headers!: QueryList<NgbdSortableHeader>;
-@ViewChild('datepicker', { static: false }) datepicker?: ElementRef;
+  @ViewChild('datepicker', { static: false }) datepicker?: ElementRef;
 
-
-constructor() {
-    this.model = { year: 2023, month: 9, day: 3 }; // valor por defecto
-  }
-
+  constructor(
+    private datePipe: DatePipe,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   ngOnInit() {
     this.searchSubject.pipe(debounceTime(300)).subscribe((term) => {
       this.serviceRecepcion.page = 1;
       this.serviceRecepcion.searchTerm = term;
       this.cargarDatos();
-      
     });
-     this.bienes$.subscribe((bienes) => {
-    console.log('Datos de bienes:', bienes);  // Verifica la estructura completa de los bienes
+    this.bienes$.subscribe((bienes) => {
+      console.log('Datos de bienes:', bienes); // Verifica la estructura completa de los bienes
+    });
 
-    
+      this.serviceRecepcion.refrescarTabla$.subscribe(() => {
+    this.cargarDatos(); // Este método obtiene los registros paginados
   });
 
-
     this.cargarDatos();
+
   }
 
   onSearchChange(term: string) {
     this.searchSubject.next(term);
   }
-
- 
 
   cambiarPageSize(pageSize: number) {
     this.serviceRecepcion.pageSize = pageSize;
@@ -121,10 +128,8 @@ constructor() {
     return bien.id_Bienes;
   }
 
-
-   cargarDatos() {
+  cargarDatos() {
     this.serviceRecepcion.getRegistrosPaginados().subscribe();
-    
   }
 
   ////aca seleciono
@@ -135,32 +140,104 @@ constructor() {
     console.log('el ide del bien selecionado es:' + bien.id_Bienes);
   }
 
-  agregarStock() {
-    if (!this.bienSeleccionado) return;
+  ///////////////////////////////////
 
+  agregarStock() {
+    if (!this.bienSeleccionado) {
+      this._mensajeService.info('Seleccione un bien antes de actualizar stock');
+      return;
+    }
+
+    // 1️⃣ Consultamos si ya existe stock para el bien
+    this._StockServicio.getByBienId(this.bienSeleccionado.id_Bienes).subscribe({
+      next: (resp: any) => {
+        if (!resp || resp.success === false) {
+          // Stock no existe → creamos automáticamente
+          const nuevoStock: StockDto = {
+            id_Stock: 0,
+            Id_Bienes: this.bienSeleccionado?.id_Bienes,
+            Id_Almacen: this.bienSeleccionado?.idAlmacen ?? 1,
+            Cantidad: 0,
+            Fecha: new Date().toISOString(),
+            Tipo_movimiento: 'Ingreso Stock',
+          };
+
+          console.log('Creando nuevo stock con datos:', nuevoStock);
+
+          this._StockServicio.createStock(nuevoStock).subscribe({
+            next: (creado: any) => {
+              // Actualizamos cantidad en tabla de RecepcionBienes
+              this.bienSeleccionado!.cantidadTotal = creado.Cantidad ?? 0;
+
+              // Recargamos la tabla usando el servicio principal
+              this.serviceRecepcion.getRegistrosPaginados().subscribe(() => {
+                // Abrimos modal con el stock recién creado
+                const stockCreado: StockDto = {
+                  id_Stock: creado.id_Stock ?? creado,
+                  Id_Bienes: nuevoStock.Id_Bienes,
+                  Id_Almacen: nuevoStock.Id_Almacen,
+                  Cantidad: nuevoStock.Cantidad,
+                  Fecha: nuevoStock.Fecha,
+                  Tipo_movimiento: nuevoStock.Tipo_movimiento,
+                };
+                this.abrirModalStock(stockCreado);
+              });
+            },
+            error: (err) => {
+              console.error('Error al crear stock:', err);
+              this._mensajeService.error('No se pudo crear el stock inicial ❌');
+            },
+          });
+        } else {
+          // Stock existe → abrimos modal directamente
+          console.log('Stock existente encontrado:', resp);
+          this.abrirModalStock(resp);
+        }
+      },
+      error: (err) => {
+        console.error('Error al consultar stock:', err);
+        this._mensajeService.error('Error al consultar stock ❌');
+      },
+    });
+  }
+
+  // Modal para actualizar stock
+  abrirModalStock(stock: StockDto) {
     const modalRef = this.modalService.open(Modalactualizarbien, {
       size: 'md',
       backdrop: 'static',
     });
-    modalRef.componentInstance.bien = this.bienSeleccionado;
+
+    modalRef.componentInstance.bien = stock;
 
     modalRef.result.then(
-      (valores: { cantidad: number }) => {
-        if (valores && valores.cantidad != null) {
-          const diferencia = valores.cantidad;
-          this._StockServicio.updateStock(this.bienSeleccionado!.id_Bienes, diferencia).subscribe({
-            next: (actualizado) => {
-              this.bienSeleccionado!.cantidadTotal = actualizado.cantidad ?? 0;
-              this._mensajeService.exito('Stock actualizado correctamente');
-            },
-            error: () => this._mensajeService.error('No se pudo actualizar el stock'),
-          });
-        }
+      (dto: StockDto) => {
+        if (!dto) return;
+
+        console.log('DTO recibido del modal:', dto);
+
+        // Actualizamos stock en backend
+        this._StockServicio.updateStock(dto.id_Stock, dto).subscribe({
+          next: (actualizado) => {
+            // Refrescamos la tabla de la tabla principal
+            this.serviceRecepcion.getRegistrosPaginados().subscribe(() => {
+              this.bienSeleccionado!.cantidadTotal = actualizado.Cantidad ?? 0;
+              this.cdr.detectChanges();
+              this.serviceRecepcion.getStockBajo();
+              this._mensajeService.exito('Stock actualizado correctamente ✅');
+            });
+          },
+          error: (err) => {
+            console.error('Error al actualizar stock:', err);
+            this._mensajeService.error('No se pudo actualizar el stock ❌');
+          },
+        });
       },
       () => this._mensajeService.info('No se realizaron cambios en el stock'),
     );
   }
 
+  /////////////////////////////
   AsignarBien() {
     if (!this.bienSeleccionado) {
       this._mensajeService.info('Seleccione un bien para asignar');
@@ -180,24 +257,32 @@ constructor() {
     );
   }
 
-
   AbrirEditar(bien: RecepcionBinesDto) {
-  const modalRef = this.modalService.open(ModalEditar, { size: 'md', backdrop: 'static' });
-  modalRef.componentInstance.bien = { ...bien };
+    const modalRef = this.modalService.open(ModalEditar, {
+      size: 'md',
+      backdrop: 'static',
+      keyboard: false,
+    });
+    modalRef.componentInstance.bien = { ...bien };
 
-  modalRef.result.then((bienActualizado) => {
-    if (bienActualizado) this.cargarDatos();
-  });
-}
+    modalRef.result.then((resultado) => {
+      if (resultado === 'guardado') {
+        this.cargarDatos(); //  refresca tabla después de editar
+        this.serviceRecepcion.getStockBajo();
+      }
+    });
+  }
 
-AbrirEliminar(bien: RecepcionBinesDto) {
-  const modalRef = this.modalService.open(ModalEliminar, { size: 'md', backdrop: 'static' });
-  modalRef.componentInstance.bien = bien;
+  AbrirEliminar(bien: RecepcionBinesDto) {
+    const modalRef = this.modalService.open(ModalEliminar, { size: 'md', backdrop: 'static' });
+    modalRef.componentInstance.bien = bien;
 
-  modalRef.result.then((resultado) => {
-    if (resultado === 'eliminado') this.cargarDatos();
-  });
-}
+    modalRef.result.then((resultado) => {
+      if (resultado === 'eliminado') {
+        this.cargarDatos(); // 👈 refresca tabla después de eliminar
+      }
+    });
+  }
 
   abrirPreview(imagen: string) {
     this.imagenSeleccionada = imagen;
@@ -207,22 +292,74 @@ AbrirEliminar(bien: RecepcionBinesDto) {
     this.imagenSeleccionada = null;
   }
 
-  
+  formatDate(date: string | Date): string {
+    const fecha = typeof date === 'string' ? new Date(date) : date;
+    return this.datePipe.transform(fecha, 'dd-MM-yyyy')!;
+  }
 
+  // Método para actualizar las fechas seleccionadas
+  onDateRangeChange() {
+    if (this.fechaInicio) {
+      const d = this.fechaInicio;
+      this.serviceRecepcion.fechaInicio = `${String(d.day).padStart(2, '0')}/${String(d.month).padStart(2, '0')}/${d.year}`;
+    } else {
+      this.serviceRecepcion.fechaInicio = null;
+    }
+
+    if (this.fechaFin) {
+      const d = this.fechaFin;
+      this.serviceRecepcion.fechaFin = `${String(d.day).padStart(2, '0')}/${String(d.month).padStart(2, '0')}/${d.year}`;
+    } else {
+      this.serviceRecepcion.fechaFin = null;
+    }
+
+    this.serviceRecepcion.page = 1;
+    this.cargarDatos();
+  }
+
+  // Método para resaltar las fechas seleccionadas en el calendario
+  isDateInRange(date: NgbDateStruct): boolean {
+    if (!this.fechaInicio || !this.fechaFin) {
+      return false; // No resaltar fechas si no se selecciona un rango
+    }
+
+    const startDate = new Date(
+      this.fechaInicio.year,
+      this.fechaInicio.month - 1,
+      this.fechaInicio.day,
+    );
+    const endDate = new Date(this.fechaFin.year, this.fechaFin.month - 1, this.fechaFin.day);
+    const currentDate = new Date(date.year, date.month - 1, date.day);
+
+    return currentDate >= startDate && currentDate <= endDate; // Comparar si la fecha está dentro del rango
+  }
+
+  ///////////////////////////////////
+
+
+abrirModalBajoStock() {
+  const modalRef = this.modalService.open(ModalBajoStock, { size: 'lg', backdrop: 'static' });
+  modalRef.componentInstance.bienesBajoStock = this.stockBajo;
+
+  modalRef.result.then((dto: StockDto) => {
+    if (!dto) return;
+
+    // Actualiza la fila correspondiente en la tabla
+    const listaActualizada = this.serviceRecepcion._registros.getValue().map(b =>
+      b.id_Bienes === dto.Id_Bienes ? { ...b, cantidadTotal: dto.Cantidad } : b
+    );
+    this.serviceRecepcion._registros.next([...listaActualizada]);
+
+    // Actualizar stock bajo si lo necesitas
+    this.serviceRecepcion.getStockBajo();
+
+    // Forzar refresco de Angular
+    this.cdr.detectChanges();
+  }, () => {
+    // Se ejecuta si el modal se cierra sin cambios
+    console.log('Modal cerrado sin cambios');
+  });
 }
 
 
-
-
-
-
- 
-
-
-
-  
-  
-
-
- 
-
+}

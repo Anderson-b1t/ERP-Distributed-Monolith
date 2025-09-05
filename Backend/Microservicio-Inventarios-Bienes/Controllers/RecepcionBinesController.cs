@@ -42,9 +42,28 @@ namespace Microservicio_Inventarios_Bienes.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var newId = await _service.CreateAsync(dto, dto.IdCategoria, dto.IdAlmacen);
+            var usuario = User.Identity?.Name ?? "Desconocido";
+
+
+            var newId = await _service.CreateAsync(dto, dto.IdCategoria, dto.IdAlmacen, usuario);
 
             return CreatedAtAction(nameof(GetById), new { id = newId }, dto);
+        }
+
+
+        [HttpPut("{idBien}")]
+        public async Task<IActionResult> Update(
+      int idBien,
+      [FromBody] UpdateRecepcionBinesDto dto,
+      [FromQuery] int idCategoria,
+      [FromQuery] int idAlmacen)
+        {
+            if (dto == null)
+                return BadRequest("El objeto DTO no puede ser nulo");
+            var usuario = User.Identity?.Name ?? "Desconocido";
+
+            await _service.UpdateAsync(idBien, dto, idCategoria, idAlmacen, usuario);
+            return NoContent(); // o Ok("Actualizado correctamente")
         }
 
 
@@ -52,12 +71,22 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var deleted = await _service.DeleteAsync(id);
-            if (!deleted)
-                return NotFound(new { message = "No se pudo eliminar el bien, no existe." });
+            // Obtener el usuario logueado desde el contexto
+            var usuario = HttpContext.User.Identity?.Name ?? "Desconocido";
 
-            return NoContent();
+            // Llamamos al servicio para eliminar
+            var deleted = await _service.DeleteAsync(id, usuario);
+
+            if (deleted)  // Si se eliminó correctamente
+            {
+                return Ok(new { message = "Eliminado con éxito" });
+            }
+            else  // Si no se pudo eliminar
+            {
+                return NotFound(new { message = "No se pudo eliminar el bien, no existe." });
+            }
         }
+
 
 
         [HttpGet("buscar")]
@@ -122,11 +151,20 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         }
 
         [HttpGet("paginado")]
-        public async Task<IActionResult> GetPaginado(int page, int pageSize, string? searchTerm = "", bool filtrarStockBajo = false)
+        public async Task<IActionResult> GetPaginado(
+          int page = 1,
+          int pageSize = 10,
+          string? searchTerm = "",
+          bool filtrarStockBajo = false,
+          string? fechaInicio = null,
+          string? fechaFin = null)
         {
-            var result = await _service.GetRegistrosPaginadosAsync(page, pageSize, searchTerm, filtrarStockBajo);
-            return Ok(new { registros = result.registros, total = result.total });
+            var (registros, total) = await _service.GetRegistrosPaginadosAsync(page, pageSize, searchTerm, filtrarStockBajo, fechaInicio, fechaFin);
+            return Ok(new { registros, total });
         }
+
+
+
 
     }
 }

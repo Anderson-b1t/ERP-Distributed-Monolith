@@ -200,3 +200,27 @@ ngb-pagination {
 
 
 
+.datepicker-container {
+  display: flex;
+  justify-content: center;
+  padding: 36px;
+}
+
+button.custom-date-class {
+  background-color: lightblue;
+}
+.calendar-container {
+  overflow: visible; /* permite que el popup se muestre completo */
+}
+
+
+
+.range-selected {
+  background-color: #007bff;  /* Azul */
+  color: white;
+  border-radius: 50%;
+}
+
+.calendar-container .input-group {
+  width: 180px; /* o 200px según te guste */
+}
