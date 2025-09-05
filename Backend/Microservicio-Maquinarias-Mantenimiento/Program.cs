@@ -1,5 +1,7 @@
 using Microservicio_Maquinarias_Mantenimiento.Repository;
 using Microservicio_Maquinarias_Mantenimiento.Repository.IRepository;
+using Microservicio_Maquinarias_Mantenimiento.Services;
+using Microservicio_Maquinarias_Mantenimiento.Services.IServices;
 using MicroservicioMaquinariasMantenimiento.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -36,6 +38,12 @@ builder.Services.AddSingleton<DapperContext>();
 
 
 builder.Services.AddScoped<IMaquinariaRepository, MaquinariaRepository>();
+builder.Services.AddScoped<IConCombustibleRepository, ConCombustibleRepository>();
+builder.Services.AddScoped<IConRepuestoRepository, ConRepuestoRepository>();
+
+
+
+builder.Services.AddScoped<IListadoMaquinariaService, ListadoMaquinariaService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

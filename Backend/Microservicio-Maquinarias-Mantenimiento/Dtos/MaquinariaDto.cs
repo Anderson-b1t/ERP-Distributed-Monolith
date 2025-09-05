@@ -7,15 +7,8 @@
         public string Nombre { get; set; } = string.Empty;
         public string? Marca { get; set; } = string.Empty;
         public string? Codigo { get; set; } = string.Empty;
-       // public string? Unidad { get; set; } = string.Empty;
-        //public int? Id_Categoria { get; set; }
-       // public string? CategoriaNombre { get; set; }
         public string? Descripcion { get; set; }
         public byte[]? Imagen { get; set; }   // Para frontend más fácil de usar
-
-        // Información del tipo de bien
-        public int? Id_TipoBien { get; set; }
-        public string? TipoBienNombre { get; set; }
         public string? ImagenBase64 { get; set; }
 
 
