@@ -17,7 +17,11 @@
         public string? Correo { get; set; }
 
         public DateTime? Fecha_Nacimiento { get; set; }
+
+   
+        public string? FotoUrl { get; set; }
     }
+
     public class CreateEmpleadoDto
     {
         public string Dni { get; set; } = string.Empty;
@@ -33,12 +37,13 @@
         public string? Correo { get; set; }
 
         public DateTime? Fecha_Nacimiento { get; set; }
+
+
+        public string? FotoUrl { get; set; }
     }
+
     public class UpdateEmpleadoDto : CreateEmpleadoDto
     {
-     
+      
     }
-
-
-
 }

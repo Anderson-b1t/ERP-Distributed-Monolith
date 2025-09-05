@@ -7,7 +7,7 @@ import { BaseChartDirective } from 'ng2-charts';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [BaseChartDirective, CommonModule],
+  imports: [CommonModule ],
   templateUrl: './dashboard.html',
   styleUrls: ['./dashboard.css']   // 👈 corregido
 })

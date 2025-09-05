@@ -1,65 +1,74 @@
+// src/app/features/Aut/services/Auth.service.ts
 import { Injectable } from '@angular/core';
+import { jwtDecode } from 'jwt-decode';
+import { BehaviorSubject } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import {LoginResponseDto} from '../Dto/LoguinDto'
-import {LoginRequestDto} from '../Dto/LoguinDto'
+import { LoginRequestDto, LoginResponseDto } from '../Dto/LoguinDto';
+
+interface JwtPayload {
+  role: string;
+  exp: number;
+  [key: string]: any;
+}
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
+  private readonly TOKEN_KEY = 'token';
+  private readonly API_URL = `${environment.apiURL}auth/login`;
 
-  private endpoint: string = environment.apiURL;  
-  private Urlbase: string = `${this.endpoint}auth/login`; 
+  private roleSubject = new BehaviorSubject<string | null>(this.getRoleFromToken());
+  public role$ = this.roleSubject.asObservable();
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
-  // 🔹 Login
-  login(credentials: LoginRequestDto): Observable<LoginResponseDto> {
-    return this.http.post<LoginResponseDto>(this.Urlbase, credentials);
+  // ✅ LOGIN
+  login(credentials: LoginRequestDto) {
+    return this.http.post<LoginResponseDto>(this.API_URL, credentials);
   }
 
-  // 🔹 Guardar token en localStorage
+  // ✅ GUARDAR TOKEN y emitir rol
   setToken(token: string): void {
-    localStorage.setItem('token', token);
+    localStorage.setItem(this.TOKEN_KEY, token);
+    const role = this.getRoleFromToken();
+    console.log('✅ Rol seteado:', role);
+    this.roleSubject.next(role);
   }
 
-  // 🔹 Obtener token
   getToken(): string | null {
-    return localStorage.getItem('token');
+    return localStorage.getItem(this.TOKEN_KEY);
   }
 
-  // 🔹 Eliminar token (logout)
   logout(): void {
-    localStorage.removeItem('token');
+    localStorage.removeItem(this.TOKEN_KEY);
+    this.roleSubject.next(null);
   }
 
- // src/app/features/Aut/services/auth.service.ts
-decodeJwt(token: string): any | null {
-  try {
-    const payload = token.split('.')[1];
-    return JSON.parse(atob(payload));
-  } catch {
-    return null;
+  private getRoleFromToken(): string | null {
+    const token = this.getToken();
+    if (!token) return null;
+
+    try {
+      const decoded = jwtDecode<JwtPayload>(token);
+      return decoded.role || null;
+    } catch (e) {
+      console.error('❌ Error al decodificar el token', e);
+      return null;
+    }
   }
-}
 
-getRole(): string | null {
-  const token = this.getToken();
-  if (!token) return null;
-  const payload = this.decodeJwt(token);
-  if (!payload) return null;
-  // Tu backend usa "role"; dejamos fallback por si acaso
-  return payload['role'] || payload['rol'] || null;
-}
+  getRole(): string | null {
+    return this.getRoleFromToken();
+  }
 
-isTokenExpired(token: string): boolean {
-  const payload = this.decodeJwt(token);
-  if (!payload || !payload.exp) return true;
-  const nowInSeconds = Math.floor(Date.now() / 1000);
-  return nowInSeconds >= payload.exp;
-}
-
-
+  isTokenExpired(token: string): boolean {
+    try {
+      const decoded = jwtDecode<JwtPayload>(token);
+      return Math.floor(Date.now() / 1000) >= decoded.exp;
+    } catch {
+      return true;
+    }
+  }
 }

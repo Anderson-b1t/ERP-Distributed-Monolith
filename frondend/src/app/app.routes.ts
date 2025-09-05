@@ -1,40 +1,52 @@
-// src/app/app.routes.ts
 import { Routes } from '@angular/router';
-import { LayoutComponent } from '../app/shared/components/layout/layout.component';
+import { LayoutComponent } from './shared/components/layout/layout.component';
 import { RoleGuard } from './core/guards/RoleGuard ';
 
 export const routes: Routes = [
   {
     path: 'Aut',
-    loadComponent: () => import('./features/Aut/pages/login/login').then((m) => m.LoginComponent),
+    loadComponent: () => import('./features/Aut/pages/login/login').then(m => m.LoginComponent),
   },
   {
     path: '',
-    component: LayoutComponent, // Layout como contenedor principal
-    canActivate: [RoleGuard], // protege todas las rutas hijas
+    component: LayoutComponent,
+    canActivate: [RoleGuard],
     children: [
       {
         path: '',
         redirectTo: 'dashboard',
         pathMatch: 'full',
       },
+
+      // 👨‍💼 Solo ADMIN
       {
         path: 'dashboard',
-        loadComponent: () =>
-          import('./features/dashboard/pages/dashboard').then((m) => m.Dashboard),
-        data: { roles: ['Trabajador', 'Supervisor', 'Administrador'] },
+        loadComponent: () => import('./features/dashboard/pages/dashboard').then(m => m.Dashboard),
+        canActivate: [RoleGuard],
+        data: { roles: ['Administrador'] },
       },
+
+      // 👷‍♂️ Solo TRABAJADOR (exclusivo)
+      {
+        path: 'dashboardAreaBienes',
+        loadComponent: () =>
+          import('./features/inventarios-bienes/pages/dashboardAreaBienes/dashboardAreaBienes')
+            .then(m => m.DashboardAreaBienes),
+        canActivate: [RoleGuard],
+        data: { roles: ['Trabajador'] }, // 👈 Admin NO puede
+      },
+
+      // ✅ Compartido por Admin y Trabajador
       {
         path: 'inventarios-bienes',
         canActivate: [RoleGuard],
-        data: { roles: ['Trabajador'] }, // Admin entra igual por el guard
+        data: { roles: ['Administrador', 'Trabajador'] },
         children: [
           {
             path: 'areaBienes',
             loadComponent: () =>
-              import('./features/inventarios-bienes/pages/AreaBienes/areaBienes').then(
-                (m) => m.AreaBines,
-              ),
+              import('./features/inventarios-bienes/pages/AreaBienes/areaBienes')
+                .then(m => m.AreaBines),
             children: [
               {
                 path: '',
@@ -44,36 +56,34 @@ export const routes: Routes = [
               {
                 path: 'tablaRegistrobien',
                 loadComponent: () =>
-                  import('./features/inventarios-bienes/components/Tabla/tablaRegistrobien').then(
-                    (m) => m.TablaRegistrobienComponent,
-                  ),
+                  import('./features/inventarios-bienes/components/Tabla/tablaRegistrobien')
+                    .then(m => m.TablaRegistrobienComponent),
               },
               {
                 path: 'historial-bienes',
                 loadComponent: () =>
-                  import(
-                    './features/inventarios-bienes/pages/AreaBienes/historial-bienes/historial-bienes'
-                  ).then((m) => m.HistorialBienes),
+                  import('./features/inventarios-bienes/pages/AreaBienes/historial-bienes/historial-bienes')
+                    .then(m => m.HistorialBienes),
               },
               {
                 path: 'Categorias',
                 loadComponent: () =>
-                  import(
-                    './features/inventarios-bienes/pages/AreaBienes/Categorias/categorias'
-                  ).then((m) => m.Categorias),
+                  import('./features/inventarios-bienes/pages/AreaBienes/Categorias/categorias')
+                    .then(m => m.Categorias),
               },
             ],
           },
         ],
       },
+
+      // ✅ Compartido por Admin y Trabajador
       {
         path: 'area-maquinaria',
         canActivate: [RoleGuard],
-        data: { roles: ['Supervisor'] }, // Admin entra igual
+        data: { roles: ['Administrador', 'Trabajador'] },
         loadComponent: () =>
-          import('./features/maquinarias-mantenimiento/pages/area-maquinaria/area-maquinaria').then(
-            (m) => m.AreaMaquinaria,
-          ),
+          import('./features/maquinarias-mantenimiento/pages/area-maquinaria/area-maquinaria')
+            .then(m => m.AreaMaquinaria),
         children: [
           {
             path: '',
@@ -83,24 +93,57 @@ export const routes: Routes = [
           {
             path: 'tablaMaquinaria',
             loadComponent: () =>
-              import(
-                './features/maquinarias-mantenimiento/components/TablaMaquinaria/TablaMaquinaria'
-              ).then((m) => m.TablaMaquinaria),
+              import('./features/maquinarias-mantenimiento/components/TablaMaquinaria/TablaMaquinaria')
+                .then(m => m.TablaMaquinaria),
           },
           {
             path: 'ConsumoCombustible',
             loadComponent: () =>
-              import(
-                './features/maquinarias-mantenimiento/components/RpteConConbustible/TablaConConbustible'
-              ).then((m) => m.TablaConConbustible),
+              import('./features/maquinarias-mantenimiento/components/RpteConConbustible/TablaConConbustible')
+                .then(m => m.TablaConConbustible),
           },
         ],
       },
+      /*
+      // ✅ Solo ADMIN
+      {
+        path: 'area-campamento',
+        canActivate: [RoleGuard],
+        data: { roles: ['Administrador'] },
+        loadComponent: () => import('./features/area-campamento/pages/area-campamento')
+          .then(m => m.AreaCampamento),
+      },
+
+      {
+        path: 'areaAdministracion',
+        canActivate: [RoleGuard],
+        data: { roles: ['Administrador'] },
+        loadComponent: () => import('./features/administracion/pages/areaAdministracion')
+          .then(m => m.AreaAdministracion),
+      },
+
+      {
+        path: 'areaForestal',
+        canActivate: [RoleGuard],
+        data: { roles: ['Administrador'] },
+        loadComponent: () => import('./features/area-forestal/pages/areaForestal')
+          .then(m => m.AreaForestal),
+      },
+
+      {
+        path: 'reportes',
+        canActivate: [RoleGuard],
+        data: { roles: ['Administrador'] },
+        loadComponent: () => import('./features/reportes/pages/reportes')
+          .then(m => m.Reportes),
+      },
+      */
     ],
   },
 
+  // Fallback
   {
     path: '**',
-    redirectTo: 'Aut', //  corrige fallback al login real
+    redirectTo: 'Aut',
   },
 ];

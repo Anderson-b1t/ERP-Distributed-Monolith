@@ -1,8 +1,8 @@
+// src/app/core/guards/RoleGuard.ts
 
-import { AuthService } from 'src/app/features/Aut/services/Auth.service';
 import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, Router } from '@angular/router';
-
+import { AuthService } from 'src/app/features/Aut/services/Auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class RoleGuard implements CanActivate {
@@ -13,30 +13,25 @@ export class RoleGuard implements CanActivate {
 
     const token = this.auth.getToken();
     if (!token || this.auth.isTokenExpired(token)) {
-      this.router.navigate(['/Aut']); // tu página de login
+      this.router.navigate(['/Aut']);
       return false;
     }
 
-    const role = this.auth.getRole(); // decodifica del token
+    const role = this.auth.getRole();
     if (!role) {
       this.router.navigate(['/Aut']);
       return false;
     }
 
-    //  Administrador tiene acceso total
-    if (role === 'Administrador') return true;
-
-    // Si la ruta no define roles, se bloquea por seguridad
-    if (!allowedRoles || !Array.isArray(allowedRoles) || allowedRoles.length === 0) {
-      this.router.navigate(['/dashboard']);
-      return false;
+    //  Si la ruta tiene restricciones, validar que el rol esté permitido
+    if (allowedRoles && Array.isArray(allowedRoles) && allowedRoles.length > 0) {
+      if (!allowedRoles.includes(role)) {
+        this.router.navigate(['/Aut']);
+        return false;
+      }
     }
 
-    //  Permitir si el rol está autorizado
-    if (allowedRoles.includes(role)) return true;
-
-    //  Rol no permitido
-    this.router.navigate(['/dashboard']);
-    return false;
+    //  Si no hay restricción, permitir el acceso
+    return true;
   }
 }

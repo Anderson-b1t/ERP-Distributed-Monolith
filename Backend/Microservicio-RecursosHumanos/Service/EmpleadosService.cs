@@ -1,5 +1,6 @@
 ﻿
 using Microservicio_RecursosHumanos.Dtos;
+using Microservicio_RecursosHumanos.Repository;
 using Microservicio_RecursosHumanos.Repository.IRepository;
 using Microservicio_RecursosHumanos.Service.IService;
 using System.Collections.Generic;
@@ -47,6 +48,21 @@ namespace Microservicio_RecursosHumanos.Service
                 throw new KeyNotFoundException("El registro que intentas eliminar no existe ❌");
 
             return true;
+        }
+
+
+        public async Task UpdateFotoAsync(int idEmpleado, string fotoUrl)
+        {
+            var empleado = await _repository.GetByIdAsync(idEmpleado);
+            if (empleado != null)
+            {
+                empleado.FotoUrl = fotoUrl;
+                await _repository.UpdateAsync(idEmpleado, new UpdateEmpleadoDto
+                {
+                    // Rellenar los campos necesarios
+                    FotoUrl = fotoUrl
+                });
+            }
         }
     }
 }

@@ -51,14 +51,31 @@ namespace Microservicio_Inventarios_Bienes.Repositories
 
         public async Task<int> CreateAsync(CreateBienesDto dto)
         {
-            var query = @"
-                INSERT INTO bienes (nombre, marca, codigo, unidad, id_categoria, descripcion, imagen)
-                VALUES (@Nombre, @Marca, @Codigo, @Unidad, @Id_Categoria, @Descripcion, @Imagen);
-                SELECT CAST(SCOPE_IDENTITY() AS int);";
-
             using var connection = _context.CreateConnection();
-            return await connection.ExecuteScalarAsync<int>(query, dto);
+
+            var parameters = new
+            {
+                dto.Nombre,
+                dto.Marca,
+                dto.Codigo,
+                dto.Unidad,
+                IdCategoria = dto.Id_Categoria, 
+                dto.Descripcion,
+                dto.Imagen,
+                dto.IdAlmacen,
+                // No es necesario enviar Cantidad ni TipoMovimiento
+                // si quieres que se usen los valores por defecto del SP
+                Fecha = DateTime.Now,
+                Usuario = dto.Usuario
+            };
+
+            return await connection.ExecuteScalarAsync<int>(
+                "sp_CrearBien",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
         }
+
 
         public async Task<bool> UpdateAsync(int id, UpdateBienesDto dto)
         {

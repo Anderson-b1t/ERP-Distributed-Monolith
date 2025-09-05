@@ -11,5 +11,6 @@ namespace Microservicio_RecursosHumanos.Service.IService
         Task<int> CreateAsync(CreateEmpleadoDto dto);
         Task<bool> UpdateAsync(int id, UpdateEmpleadoDto dto);
         Task<bool> DeleteAsync(int id);
+        Task UpdateFotoAsync(int idEmpleado, string fotoUrl);
     }
 }

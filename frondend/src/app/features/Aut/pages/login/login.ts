@@ -45,7 +45,7 @@ export class LoginComponent {
     this.authService.login(credentials).subscribe({
       next: (response) => {
         // Guardar token
-        console.log('Login exitoso ✅', response);
+       
         this.authService.setToken(response.token);
         localStorage.setItem('token', response.token);
 

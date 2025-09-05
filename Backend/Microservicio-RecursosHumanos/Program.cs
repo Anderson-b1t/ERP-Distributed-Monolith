@@ -44,10 +44,14 @@ builder.Services.AddSingleton<DapperContext>();
 
 // Repositorios y servicios para el microservicio de recursos humanos
 builder.Services.AddScoped<IEmpleadoAreaRepository, EmpleadoAreaRepository>();
+builder.Services.AddScoped<IEmpleadosRepository, EmpleadosRepository>();
+builder.Services.AddScoped<IUsuariosRepository, UsuariosRepository>();
 // (otros repositorios aquí)
 
 // Servicios para el microservicio de recursos humanos
 builder.Services.AddScoped<IEmpleadoAreaService, EmpleadoAreaService>();
+builder.Services.AddScoped<IEmpleadosService, EmpleadosService>();
+builder.Services.AddScoped<IUsuariosService, UsuariosService>();
 // (otros servicios aquí)
 
 // Configuración de controllers y Swagger
@@ -93,6 +97,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseStaticFiles();
 
 app.UseHttpsRedirection();
 

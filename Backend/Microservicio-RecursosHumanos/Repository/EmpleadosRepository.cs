@@ -27,7 +27,8 @@ namespace Microservicio_RecursosHumanos.Repository
                     telefono AS Telefono,
                     direccion AS Direccion,
                     correo AS Correo,
-                    fecha_nacimiento AS Fecha_Nacimiento
+                    fecha_nacimiento AS Fecha_Nacimiento,
+                    foto_url AS FotoUrl
                 FROM empleados";
 
             using var connection = _context.CreateConnection();
@@ -45,7 +46,8 @@ namespace Microservicio_RecursosHumanos.Repository
                     telefono AS Telefono,
                     direccion AS Direccion,
                     correo AS Correo,
-                    fecha_nacimiento AS Fecha_Nacimiento
+                    fecha_nacimiento AS Fecha_Nacimiento,
+                    foto_url AS FotoUrl
                 FROM empleados
                 WHERE id_empleado = @Id";
 
@@ -56,8 +58,8 @@ namespace Microservicio_RecursosHumanos.Repository
         public async Task<int> CreateAsync(CreateEmpleadoDto dto)
         {
             var query = @"
-                INSERT INTO empleados (dni, nombres, apellidos, telefono, direccion, correo, fecha_nacimiento)
-                VALUES (@Dni, @Nombres, @Apellidos, @Telefono, @Direccion, @Correo, @Fecha_Nacimiento);
+                INSERT INTO empleados (dni, nombres, apellidos, telefono, direccion, correo, fecha_nacimiento, foto_url)
+                VALUES (@Dni, @Nombres, @Apellidos, @Telefono, @Direccion, @Correo, @Fecha_Nacimiento, @FotoUrl);
                 SELECT CAST(SCOPE_IDENTITY() as int);
             ";
 
@@ -65,19 +67,30 @@ namespace Microservicio_RecursosHumanos.Repository
             return await connection.ExecuteScalarAsync<int>(query, dto);
         }
 
+       
+        public async Task<bool> DeleteAsync(int id)
+        {
+            var query = "DELETE FROM empleados WHERE id_empleado = @Id";
+
+            using var connection = _context.CreateConnection();
+            var affectedRows = await connection.ExecuteAsync(query, new { Id = id });
+            return affectedRows > 0;
+        }
+
         public async Task<bool> UpdateAsync(int id, UpdateEmpleadoDto dto)
         {
             var query = @"
-                UPDATE empleados
-                SET 
-                    dni = @Dni,
-                    nombres = @Nombres,
-                    apellidos = @Apellidos,
-                    telefono = @Telefono,
-                    direccion = @Direccion,
-                    correo = @Correo,
-                    fecha_nacimiento = @Fecha_Nacimiento
-                WHERE id_empleado = @Id";
+        UPDATE empleados
+        SET 
+            dni = @Dni,
+            nombres = @Nombres,
+            apellidos = @Apellidos,
+            telefono = @Telefono,
+            direccion = @Direccion,
+            correo = @Correo,
+            fecha_nacimiento = @Fecha_Nacimiento,
+            foto_url = @FotoUrl
+        WHERE id_empleado = @Id";
 
             using var connection = _context.CreateConnection();
             var affectedRows = await connection.ExecuteAsync(query, new
@@ -89,18 +102,12 @@ namespace Microservicio_RecursosHumanos.Repository
                 dto.Direccion,
                 dto.Correo,
                 dto.Fecha_Nacimiento,
+                dto.FotoUrl,
                 Id = id
             });
             return affectedRows > 0;
         }
 
-        public async Task<bool> DeleteAsync(int id)
-        {
-            var query = "DELETE FROM empleados WHERE id_empleado = @Id";
 
-            using var connection = _context.CreateConnection();
-            var affectedRows = await connection.ExecuteAsync(query, new { Id = id });
-            return affectedRows > 0;
-        }
     }
 }

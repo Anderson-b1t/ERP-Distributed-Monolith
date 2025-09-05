@@ -2,49 +2,58 @@
   <h6 class="text-muted small px-2 d-none d-lg-block">Menú</h6>
 
   <ul class="nav flex-column">
-    <li class="nav-item">
-      <a class="nav-link" routerLink="/">
+    <!-- SOLO ADMIN -->
+    <li class="nav-item" *ngIf="role === 'Administrador'">
+      <a class="nav-link" routerLink="/dashboard">
         <i class="bi bi-speedometer2 me-2"></i>
         <span class="link-text">Dashboard</span>
       </a>
     </li>
 
-    <li class="nav-item">
+    <!-- SOLO TRABAJADOR -->
+    <li class="nav-item" *ngIf="role === 'Trabajador'">
+      <a class="nav-link" routerLink="/dashboardAreaBienes">
+        <i class="bi bi-speedometer2 me-2"></i>
+        <span class="link-text">Dashboard Área Bienes</span>
+      </a>
+    </li>
+    <li class="nav-item" *ngIf="role === 'Trabajador' || role === 'Administrador'">
       <a class="nav-link" routerLink="/inventarios-bienes/areaBienes">
         <i class="bi bi-box-seam me-2"></i>
         <span class="link-text">Área de Bienes</span>
       </a>
     </li>
 
-    <li class="nav-item">
+    <li class="nav-item" *ngIf="role === 'Trabajador' || role === 'Administrador'">
+      <a class="nav-link" routerLink="/area-maquinaria">
+        <i class="fa-solid fa-tractor me-2"></i>
+        <span class="link-text">Área de Maquinarias</span>
+      </a>
+    </li>
+
+    <!-- Solo administrador u otros roles -->
+    <li class="nav-item" *ngIf="role === 'Administrador'">
       <a class="nav-link" routerLink="/area-campamento">
         <i class="bi bi-house-door me-2"></i>
         <span class="link-text">Área de Campamentos</span>
       </a>
     </li>
 
-    <li class="nav-item">
+    <li class="nav-item" *ngIf="role === 'Administrador'">
       <a class="nav-link" routerLink="/areaAdministracion">
         <i class="bi bi-people me-2"></i>
         <span class="link-text">Área de Administración</span>
       </a>
     </li>
 
-    <li class="nav-item">
+    <li class="nav-item" *ngIf="role === 'Administrador'">
       <a class="nav-link" routerLink="/areaForestal">
         <i class="bi bi-tree me-2"></i>
         <span class="link-text">Área Forestal</span>
       </a>
     </li>
 
-    <li class="nav-item">
-      <a class="nav-link" routerLink="/area-maquinaria">
-      <i class="fa-solid fa-tractor me-2"></i>
-        <span class="link-text">Área de Maquinarias</span>
-      </a>
-    </li>
-
-    <li class="nav-item">
+    <li class="nav-item" *ngIf="role === 'Administrador'">
       <a class="nav-link" routerLink="/reportes">
         <i class="bi bi-file-earmark-bar-graph me-2"></i>
         <span class="link-text">Reportes</span>

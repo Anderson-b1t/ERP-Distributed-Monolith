@@ -10,9 +10,12 @@
         public string? Unidad { get; set; } = string.Empty;
         public int? Id_Categoria { get; set; }
         public string? Descripcion { get; set; }
-        public byte[]? Imagen { get; set; }   
+        public byte[]? Imagen { get; set; }
+        // Relación con otras tablas
+        public int IdAlmacen { get; set; }
+        public string? Usuario { get; set; }
 
- 
+
     }
 
     ///cuando haces un post si se requiere el id de la categoria
@@ -25,6 +28,10 @@
         public int? Id_Categoria { get; set; }
         public string? Descripcion { get; set; }
         public byte[]? Imagen { get; set; }
+
+        // 👉 Relación con otras tablas
+        public int IdAlmacen { get; set; }
+        public string? Usuario { get; set; }
 
     }
 
