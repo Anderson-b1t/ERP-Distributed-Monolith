@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Microservicio_Maquinarias_Mantenimiento.Models;
 
-public partial class UsoMaquinarium
+public partial class UsoMaquinaria
 {
     public int IdUso { get; set; }
 

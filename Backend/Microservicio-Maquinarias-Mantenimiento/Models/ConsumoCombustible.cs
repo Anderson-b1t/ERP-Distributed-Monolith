@@ -5,11 +5,11 @@ namespace Microservicio_Maquinarias_Mantenimiento.Models;
 
 public partial class ConsumoCombustible
 {
-    public int IdConConbustible { get; set; }
+    public int IdConCombustible { get; set; }
 
     public int IdAsignacionBien { get; set; }
 
-    public int IdBienes { get; set; }
+    public int id_bienes { get; set; }
 
     public decimal CantidadAsignada { get; set; }
 

@@ -3,13 +3,13 @@ using System.Collections.Generic;
 
 namespace Microservicio_Maquinarias_Mantenimiento.Models;
 
-public partial class ConsumoRepuesto
+public partial class ConsumoRepuestos
 {
     public int IdConRepuestos { get; set; }
 
     public int IdAsignacionBien { get; set; }
 
-    public int IdBienes { get; set; }
+    public int id_bienes { get; set; }
 
     public int Cantidad { get; set; }
 

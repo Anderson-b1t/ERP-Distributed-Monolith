@@ -2,15 +2,17 @@
 {
     public class ConCombustibleDto
     {
-        public int IdConRepuestos { get; set; }
+        public int IdConCombustible { get; set; }
 
         public int IdAsignacionBien { get; set; }
 
-        public int IdBienes { get; set; }
+        public int id_bienes { get; set; }
 
-        public int Cantidad { get; set; }
+        public decimal CantidadAsignada { get; set; }
 
         public DateOnly Fecha { get; set; }
+
+        public string? Ruta { get; set; }
 
         public string? Observaciones { get; set; }
     }
