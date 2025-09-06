@@ -32,33 +32,43 @@ export class LoginComponent {
     });
   }
 
-  onSubmit(): void {
-    if (this.loginForm.invalid) {
-      return;
-    }
+onSubmit(): void {
+  if (this.loginForm.invalid) return;
 
-    this.loading = true;
-    this.errorMessage = '';
+  this.loading = true;
+  this.errorMessage = '';
 
-    const credentials: LoginRequestDto = this.loginForm.value;
+  const credentials: LoginRequestDto = this.loginForm.value;
 
-    this.authService.login(credentials).subscribe({
-      next: (response) => {
-        // Guardar token
-       
-        this.authService.setToken(response.token);
-        localStorage.setItem('token', response.token);
+  this.authService.login(credentials).subscribe({
+    next: (response) => {
+      // Guardar token y emitir rol
+      this.authService.setToken(response.token);
 
-        // Redirigir al dashboard con Angular Router
-        this.router.navigate(['/dashboard']);
-      },
-      error: (err) => {
+      // Redirigir solo después de emitir rol
+      const role = this.authService.getRole();
+      setTimeout(() => {
+        if (role === 'Administrador') {
+          this.router.navigate(['/dashboard']);
+        } else if (role === 'Trabajador') {
+          this.router.navigate(['/dashboardAreaBienes']);
+          console.log("ver"+role)
+        } else {
+          this.router.navigate(['/Aut']);
+        }
+      }, 0);
+    },
+    error: (err) => {
+      setTimeout(() => {
         this.errorMessage = 'Usuario o contraseña incorrectos';
-        console.error(err);
-      },
-      complete: () => {
         this.loading = false;
-      },
-    });
-  }
+      });
+      console.error(err);
+    },
+    complete: () => {
+      setTimeout(() => (this.loading = false));
+    },
+  });
+}
+
 }

@@ -1,4 +1,3 @@
-// src/app/features/Aut/services/Auth.service.ts
 import { Injectable } from '@angular/core';
 import { jwtDecode } from 'jwt-decode';
 import { BehaviorSubject } from 'rxjs';
@@ -19,22 +18,27 @@ export class AuthService {
   private readonly TOKEN_KEY = 'token';
   private readonly API_URL = `${environment.apiURL}auth/login`;
 
-  private roleSubject = new BehaviorSubject<string | null>(this.getRoleFromToken());
+  private roleSubject = new BehaviorSubject<string>(''); // Inicial vacío
   public role$ = this.roleSubject.asObservable();
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) {
+    const token = this.getToken();
+    if (token && !this.isTokenExpired(token)) {
+      const role = this.formatRole(this.getRoleFromToken());
+      this.roleSubject.next(role);
+      console.log('Rol inicial desde token:', role);
+    }
+  }
 
-  // ✅ LOGIN
   login(credentials: LoginRequestDto) {
     return this.http.post<LoginResponseDto>(this.API_URL, credentials);
   }
 
-  // ✅ GUARDAR TOKEN y emitir rol
   setToken(token: string): void {
     localStorage.setItem(this.TOKEN_KEY, token);
-    const role = this.getRoleFromToken();
-    console.log('✅ Rol seteado:', role);
+    const role = this.formatRole(this.getRoleFromToken());
     this.roleSubject.next(role);
+    console.log('Rol tras login:', role);
   }
 
   getToken(): string | null {
@@ -43,24 +47,22 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem(this.TOKEN_KEY);
-    this.roleSubject.next(null);
+    this.roleSubject.next('');
   }
 
-  private getRoleFromToken(): string | null {
+  private getRoleFromToken(): string {
     const token = this.getToken();
-    if (!token) return null;
-
+    if (!token) return '';
     try {
       const decoded = jwtDecode<JwtPayload>(token);
-      return decoded.role || null;
-    } catch (e) {
-      console.error('❌ Error al decodificar el token', e);
-      return null;
+      return decoded.role || '';
+    } catch {
+      return '';
     }
   }
 
-  getRole(): string | null {
-    return this.getRoleFromToken();
+  getRole(): string {
+    return this.formatRole(this.getRoleFromToken());
   }
 
   isTokenExpired(token: string): boolean {
@@ -70,5 +72,9 @@ export class AuthService {
     } catch {
       return true;
     }
+  }
+
+  private formatRole(role: string): string {
+    return role ? role.charAt(0).toUpperCase() + role.slice(1).toLowerCase() : '';
   }
 }

@@ -67,30 +67,20 @@ namespace Microservicio_RecursosHumanos.Repository
             return await connection.ExecuteScalarAsync<int>(query, dto);
         }
 
-       
-        public async Task<bool> DeleteAsync(int id)
-        {
-            var query = "DELETE FROM empleados WHERE id_empleado = @Id";
-
-            using var connection = _context.CreateConnection();
-            var affectedRows = await connection.ExecuteAsync(query, new { Id = id });
-            return affectedRows > 0;
-        }
-
         public async Task<bool> UpdateAsync(int id, UpdateEmpleadoDto dto)
         {
             var query = @"
-        UPDATE empleados
-        SET 
-            dni = @Dni,
-            nombres = @Nombres,
-            apellidos = @Apellidos,
-            telefono = @Telefono,
-            direccion = @Direccion,
-            correo = @Correo,
-            fecha_nacimiento = @Fecha_Nacimiento,
-            foto_url = @FotoUrl
-        WHERE id_empleado = @Id";
+                UPDATE empleados
+                SET 
+                    dni = @Dni,
+                    nombres = @Nombres,
+                    apellidos = @Apellidos,
+                    telefono = @Telefono,
+                    direccion = @Direccion,
+                    correo = @Correo,
+                    fecha_nacimiento = @Fecha_Nacimiento,
+                    foto_url = @FotoUrl
+                WHERE id_empleado = @Id";
 
             using var connection = _context.CreateConnection();
             var affectedRows = await connection.ExecuteAsync(query, new
@@ -107,6 +97,25 @@ namespace Microservicio_RecursosHumanos.Repository
             });
             return affectedRows > 0;
         }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            var query = "DELETE FROM empleados WHERE id_empleado = @Id";
+
+            using var connection = _context.CreateConnection();
+            var affectedRows = await connection.ExecuteAsync(query, new { Id = id });
+            return affectedRows > 0;
+        }
+
+        public async Task<bool> UpdateFotoAsync(int id, string fotoUrl)
+        {
+            var query = "UPDATE empleados SET foto_url = @FotoUrl WHERE id_empleado = @Id";
+
+            using var connection = _context.CreateConnection();
+            var affectedRows = await connection.ExecuteAsync(query, new { FotoUrl = fotoUrl, Id = id });
+            return affectedRows > 0;
+        }
+
 
 
     }

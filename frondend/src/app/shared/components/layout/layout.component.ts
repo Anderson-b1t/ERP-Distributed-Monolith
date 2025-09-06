@@ -4,7 +4,7 @@ import { Sidebar } from '../sidebar/sidebar';
 import {  Footer } from '../footer/footer';
 import { RouterModule, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Dashboard } from "@/src/app/features/dashboard/pages/dashboard";
+
 
 @Component({
   selector: 'app-layout',
