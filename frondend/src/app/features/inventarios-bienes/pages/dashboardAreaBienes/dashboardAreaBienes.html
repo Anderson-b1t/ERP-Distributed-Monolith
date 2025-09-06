@@ -1,10 +1,9 @@
-<!-- Sub-navbar -->
 <nav class="navbar navbar-expand-lg shadow-sm px-3 custom-navbar">
   <div class="container-fluid">
     <!-- Logo -->
     <a class="navbar-brand fw-bold d-flex align-items-center text-white" routerLink="/">
       <i class="fa-solid fa-chart-pie me-2 text-primary"></i>
-      <span>Dashboard Area Bienes</span>
+    Dashboard Área de Bienes
     </a>
 
     <!-- Botón responsive -->
@@ -24,140 +23,102 @@
     <div class="collapse navbar-collapse" id="navbarContent">
       <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
         
-        <!-- Dropdown Reportes -->
-        <li class="nav-item dropdown me-3">
-          <a
-            class="nav-link dropdown-toggle nav-hover text-white"
-            href="#"
-            id="reportesDropdown"
-            role="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            <i class="fa-solid fa-chart-line me-2 text-success"></i> Reportes
-          </a>
-          <ul class="dropdown-menu shadow-sm rounded">
-            <li>
-              <a class="dropdown-item" routerLink="reporteGeneral">
-                <i class="fa-solid fa-table me-2 text-info"></i> General
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item" routerLink="reporteUsuarios">
-                <i class="fa-solid fa-users me-2 text-primary"></i> Usuarios
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item" routerLink="reporteMaquinaria">
-                <i class="fa-solid fa-tractor me-2 text-warning"></i> Maquinaria
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item" routerLink="reporteBienes">
-                <i class="fa-solid fa-boxes-stacked me-2 text-danger"></i> Bienes
-              </a>
-            </li>
-          </ul>
-        </li>
+      
 
-        <!-- Dropdown Configuración -->
-        <li class="nav-item dropdown me-3">
-          <a
-            class="nav-link dropdown-toggle nav-hover text-white"
-            href="#"
-            id="configDropdown"
-            role="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            <i class="fa-solid fa-gear me-2 text-secondary"></i> Configuración
-          </a>
-          <ul class="dropdown-menu shadow-sm rounded">
-            <li>
-              <a class="dropdown-item" routerLink="perfil">
-                <i class="fa-solid fa-user-circle me-2 text-primary"></i> Perfil
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item" routerLink="preferencias">
-                <i class="fa-solid fa-sliders-h me-2 text-success"></i> Preferencias
-              </a>
-            </li>
-          </ul>
-        </li>
-
-        <!-- Cerrar sesión -->
-        <li class="nav-item">
-          <a class="nav-link text-danger fw-bold" routerLink="/logout">
-            <i class="fa-solid fa-right-from-bracket me-2"></i> Salir
-          </a>
-        </li>
       </ul>
     </div>
   </div>
 </nav>
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 <div class="container mt-4">
-  <h4 class="mb-4">📊 Dashboard de Reportes</h4>
+  
 
   <!-- Tarjetas resumen -->
   <div class="row mb-4">
     <div class="col-md-3 mb-3">
-      <div class="card shadow-sm border-0 rounded-3 text-center p-3">
+      <div class="card p-3 text-center shadow-sm rounded-3">
         <h6 class="text-muted">Bienes Totales</h6>
         <h3 class="fw-bold text-primary">{{ bienesTotales }}</h3>
       </div>
     </div>
     <div class="col-md-3 mb-3">
-      <div class="card shadow-sm border-0 rounded-3 text-center p-3">
+      <div class="card p-3 text-center shadow-sm rounded-3">
         <h6 class="text-muted">Consumidos</h6>
         <h3 class="fw-bold text-danger">{{ bienesConsumidos }}</h3>
       </div>
     </div>
     <div class="col-md-3 mb-3">
-      <div class="card shadow-sm border-0 rounded-3 text-center p-3">
+      <div class="card p-3 text-center shadow-sm rounded-3">
         <h6 class="text-muted">Disponibles</h6>
         <h3 class="fw-bold text-success">{{ bienesDisponibles }}</h3>
       </div>
     </div>
     <div class="col-md-3 mb-3">
-      <div class="card shadow-sm border-0 rounded-3 text-center p-3">
+      <div class="card p-3 text-center shadow-sm rounded-3">
         <h6 class="text-muted">Maquinaria Total</h6>
         <h3 class="fw-bold text-warning">{{ maquinariaTotal }}</h3>
       </div>
     </div>
   </div>
 
-  <!-- Gráficos -->
-<div class="row">
-  <div class="col-md-6 mb-4">
-    <div class="card shadow-sm rounded">
-      <div class="card-body">
-        <h5 class="card-title">📊 Bienes (Consumidos vs Disponibles)</h5>
-        <canvas
-          baseChart
-          [data]="bienesChartData"
-          [options]="bienesChartOptions"
-          [type]="'pie'">
-        </canvas>
+  <!-- Gráficos simples usando divs -->
+  <div class="row">
+    <div class="col-md-6 mb-4">
+      <div class="card p-3 shadow-sm rounded">
+        <h5>📊 Bienes (Consumidos vs Disponibles)</h5>
+        <div class="progress mt-3" style="height: 30px;">
+          <div
+            class="progress-bar bg-danger"
+            role="progressbar"
+            [style.width.%]="bienesConsumidosPercent"
+          >
+            {{ bienesConsumidosPercent }}%
+          </div>
+          <div
+            class="progress-bar bg-success"
+            role="progressbar"
+            [style.width.%]="bienesDisponiblesPercent"
+          >
+            {{ bienesDisponiblesPercent }}%
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+      <div class="card p-3 shadow-sm rounded">
+        <h5>⚙️ Maquinarias (Operativas vs Inactivas)</h5>
+        <div class="progress mt-3" style="height: 30px;">
+          <div
+            class="progress-bar bg-success"
+            role="progressbar"
+            [style.width.%]="maquinariaOperativaPercent"
+          >
+            {{ maquinariaOperativaPercent }}%
+          </div>
+          <div
+            class="progress-bar bg-warning"
+            role="progressbar"
+            [style.width.%]="maquinariaInactivaPercent"
+          >
+            {{ maquinariaInactivaPercent }}%
+          </div>
+        </div>
       </div>
     </div>
   </div>
-
-  <div class="col-md-6 mb-4">
-    <div class="card shadow-sm rounded">
-      <div class="card-body">
-        <h5 class="card-title">⚙️ Maquinarias (Operativas vs Inactivas)</h5>
-        <canvas
-          baseChart
-          [data]="maquinariaChartData"
-          [options]="maquinariaChartOptions"
-          [type]="'doughnut'">
-        </canvas>
-      </div>
-    </div>
-  </div>
-</div>
-
 </div>

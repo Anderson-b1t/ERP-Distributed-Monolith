@@ -1,26 +1,17 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Subscription } from 'rxjs';
-import { PerfilUsuarioService } from '../../services/perfilUsuario.service';
-import { PerfilDto } from '../../Dto/PerfilDto';
+import { Component, OnInit } from '@angular/core';
 import { AuthService } from '@/src/app/features/Aut/services/Auth.service';
+import { PerfilUsuarioService, UsuarioCompleto } from '@/src/app/features/Aut/services/perfilUsuario.service';
+import { Observable } from 'rxjs';
+import { CommonModule } from '@angular/common';
 
 @Component({
-  standalone: true,
   selector: 'app-perfil-usuario',
   templateUrl: './perfil-usuario.html',
-  styleUrls: ['./perfil-usuario.css']
+  styleUrls: ['./perfil-usuario.css'],
+  imports:[CommonModule]
 })
-export class PerfilUsuario implements OnInit, OnDestroy {
-  usuario: PerfilDto = {
-    id_Usuario: 0,
-    nombre: '',
-    apellido: '',
-    foto: '',
-    cargo: ''
-  };
-  mostrarPerfil = false;
-  cargando = true; // spinner
-  private roleSubscription!: Subscription;
+export class PerfilUsuario implements OnInit {
+  usuario$: Observable<UsuarioCompleto> | undefined;
 
   constructor(
     private perfilService: PerfilUsuarioService,
@@ -29,66 +20,8 @@ export class PerfilUsuario implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const idUsuario = this.authService.getUserId();
-    if (!idUsuario) {
-      console.error('No se pudo obtener el ID del usuario desde el token');
-      this.cargando = false;
-      return;
+    if (idUsuario != null) {
+      this.usuario$ = this.perfilService.getUsuarioCompleto(idUsuario);
     }
-
-    // Carga segura de usuario
-    this.perfilService.getUsuarioById(idUsuario).subscribe({
-      next: usuario => {
-        const perfil: PerfilDto = {
-          id_Usuario: usuario.id_Usuario,
-          nombre: usuario.nombre_Usuario || 'Sin nombre',
-          apellido: usuario.rol || '',
-          foto: 'assets/img/default-user.png',
-          cargo: this.authService.getRole()
-        };
-
-        // Si hay empleado, carga sus datos
-        if (usuario.id_Empleado) {
-          this.perfilService.getEmpleadoById(usuario.id_Empleado).subscribe({
-            next: empleado => {
-              perfil.nombre = empleado.nombres || perfil.nombre;
-              perfil.apellido = empleado.apellidos || perfil.apellido;
-              perfil.foto = empleado.fotoUrl || perfil.foto;
-              this.usuario = perfil;
-              this.cargando = false;
-              this.mostrarPerfil = true;
-            },
-            error: err => {
-              console.error('Error al cargar empleado', err);
-              this.usuario = perfil;
-              this.cargando = false;
-              this.mostrarPerfil = true;
-            }
-          });
-        } else {
-          this.usuario = perfil;
-          this.cargando = false;
-          this.mostrarPerfil = true;
-        }
-      },
-      error: err => {
-        console.error('Error al cargar usuario', err);
-        this.usuario = { id_Usuario: 0, nombre: 'Error', apellido: '', foto: 'assets/img/default-user.png', cargo: '' };
-        this.cargando = false;
-        this.mostrarPerfil = true;
-      }
-    });
-
-    // Suscribirse a cambios de rol
-    this.roleSubscription = this.authService.role$.subscribe(role => {
-      if (this.usuario) this.usuario.cargo = role;
-    });
-  }
-
-  ngOnDestroy(): void {
-    if (this.roleSubscription) this.roleSubscription.unsubscribe();
-  }
-
-  logout() {
-    this.authService.logout();
   }
 }

@@ -14,19 +14,21 @@ import { Subscription } from 'rxjs';
 export class Sidebar implements OnInit  {
   role: string = '';
    private roleSub: Subscription | undefined;
-
-
-
+     isCollapsed = false;
 
  constructor(public authService: AuthService, private cdr: ChangeDetectorRef ) {
    
+  }
+  
+  toggleSidebar() {
+    this.isCollapsed = !this.isCollapsed;
   }
 
  ngOnInit(): void {
     this.roleSub = this.authService.role$.subscribe((role) => {
       this.role = role ?? '';
        this.cdr.detectChanges();
-      console.log('🎯 Rol detectado en Sidebar:', this.role); // <- ¡DEBE imprimir algo!
+    
     });
   }
 

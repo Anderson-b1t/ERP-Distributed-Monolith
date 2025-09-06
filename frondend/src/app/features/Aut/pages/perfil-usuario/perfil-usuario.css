@@ -1,29 +1,38 @@
-/* Animación fade + slide */
-.perfil-animado {
-  opacity: 0;
-  transform: translateY(-10px);
-  transition: opacity 0.4s ease, transform 0.4s ease;
+/* Align items in navbar */
+.navbar .ms-auto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;  /* Adds space between navbar items */
 }
 
-.perfil-animado.ng-animating,
-.perfil-animado.ng-enter-active,
-.perfil-animado.ng-leave-active {
-  opacity: 1;
-  transform: translateY(0);
+/* Ensure the profile dropdown doesn't overflow */
+.navbar .dropdown-menu {
+  width: 200px; /* Adjust width as necessary */
+  padding: 10px;
 }
 
-/* Spinner simple */
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid #ccc;
-  border-top: 4px solid #007bff;
+.navbar .dropdown-item {
+  padding: 5px 10px;
+  font-size: 14px;
+}
+
+/* Reduce margin around the dropdown button */
+.navbar .dropdown {
+  margin-left: 10px;
+}
+
+.card-img {
+  width: 35px;
+  height: 35px;
   border-radius: 50%;
-  margin: 10px auto;
-  animation: girar 1s linear infinite;
 }
 
-@keyframes girar {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+.card-title {
+  font-size: 1rem;
+  color: #ffffff;
+}
+
+.card-body {
+  padding: 0.5rem;
 }

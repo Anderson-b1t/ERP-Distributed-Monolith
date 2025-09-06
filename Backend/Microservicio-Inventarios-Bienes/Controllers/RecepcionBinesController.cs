@@ -152,14 +152,6 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 
 
 
-
-
-
-
-
-
-
-
         [HttpGet("paginado")]
         public async Task<IActionResult> GetPaginado(
           int page = 1,
