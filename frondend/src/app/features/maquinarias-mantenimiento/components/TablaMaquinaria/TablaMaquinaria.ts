@@ -23,6 +23,7 @@ export class TablaMaquinaria {
   filtrarStockBajo: boolean = false;
   bienSeleccionado: any = null; 
   searchSubject = new Subject<string>();
+  imagenSeleccionada: string | null = null;
 
   ///-------servicios de injectados----////
 public _servicioMaquinaria= inject(ServicioMaquinaria);
@@ -114,6 +115,13 @@ private _mensajeService = inject(MensajeService);
 
   AsiganrRepuesto(id_repuesto?:number){
     
+  }
+  abrirPreview(imagen: string) {
+    this.imagenSeleccionada = imagen;
+  }
+
+  cerrarPreview() {
+    this.imagenSeleccionada = null;
   }
 
 }

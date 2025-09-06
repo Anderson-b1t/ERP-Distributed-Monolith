@@ -32,7 +32,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
                 {
                     var maquina = new MaquinariaDto
                     {
-                        Id_Bienes = bien.id_bienes,
+                       id_bienes = bien.id_bienes,
                         Nombre = bien.nombre,
                         Marca = bien.marca,
                         Codigo = bien.codigo,
@@ -42,7 +42,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
 
                     if (bien.imagen != null )
                     {
-                        maquina.ImagenBase64 = Convert.ToBase64String(bien.imagen);
+                        maquina.Imagen = Convert.ToBase64String(bien.imagen);
                     }
 
                     listaMaquinas.Add(maquina);
