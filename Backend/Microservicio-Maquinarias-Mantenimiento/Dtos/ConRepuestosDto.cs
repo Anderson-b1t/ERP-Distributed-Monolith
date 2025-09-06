@@ -6,7 +6,7 @@
 
         public int IdAsignacionBien { get; set; }
 
-        public int IdBienes { get; set; }
+        public int id_bienes { get; set; }
 
         public int Cantidad { get; set; }
 

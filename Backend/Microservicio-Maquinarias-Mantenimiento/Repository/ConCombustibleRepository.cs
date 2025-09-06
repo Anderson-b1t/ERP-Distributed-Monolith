@@ -14,7 +14,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
             _context = con;
 
         }
-        public async Task<IEnumerable<ConCombustibleDto>> ListadoConCombustible()
+        public async Task<IEnumerable<ConCombustibleDto>> ListadoConCombustibleREPO()
         {
 
             try

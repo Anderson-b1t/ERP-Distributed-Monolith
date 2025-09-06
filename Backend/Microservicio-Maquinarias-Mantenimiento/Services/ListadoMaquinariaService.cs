@@ -34,7 +34,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
             {
                 listMaquinas = listMaquinas
                     .Where(r => r.Nombre.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)
-                            // || r.IdCategoria.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)
+                            || (r.Codigo?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) == true)
                             )
                     .ToList();
             }

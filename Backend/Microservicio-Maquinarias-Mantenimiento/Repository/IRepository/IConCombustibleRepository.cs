@@ -4,6 +4,6 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository.IRepository
 {
     public interface IConCombustibleRepository
     {
-        Task<IEnumerable<ConCombustibleDto>> ListadoConCombustible();
+        Task<IEnumerable<ConCombustibleDto>> ListadoConCombustibleREPO();
     }
 }
