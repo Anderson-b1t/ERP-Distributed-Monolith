@@ -1,0 +1,35 @@
+<div *ngIf="usuario$ | async as usuarioData" class="dropdown ms-auto">
+  <a
+    class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+    href="#"
+    id="dropdownUser"
+    data-bs-toggle="dropdown"
+    aria-expanded="false"
+  >
+    <img
+      [src]="usuarioData.foto"
+      alt="Foto del usuario"
+      width="32"
+      height="32"
+      class="rounded-circle me-2"
+    />
+    <span>{{ usuarioData.usuario.nombre_Usuario }}</span>
+  </a>
+
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownUser">
+    <li>
+      <a class="dropdown-item" href="#">
+        <i class="fa-solid fa-user-circle me-2"></i> Mi Perfil
+      </a>
+    </li>
+    <li>
+      <a class="dropdown-item" href="#"> <i class="fa-solid fa-cog me-2"></i> Configuración </a>
+    </li>
+    <li><hr class="dropdown-divider" /></li>
+    <li>
+      <a class="dropdown-item" href="#">
+        <i class="fa-solid fa-right-from-bracket me-2"></i> Cerrar sesión
+      </a>
+    </li>
+  </ul>
+</div>

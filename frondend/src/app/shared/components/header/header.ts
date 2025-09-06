@@ -1,10 +1,11 @@
+import { PerfilUsuario } from '@/src/app/features/Aut/pages/perfil-usuario/perfil-usuario';
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, OnChanges, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
 import { Observable } from 'rxjs';
-import { PerfilUsuario } from './perfil-usuario/perfil-usuario';
+
 
 
 interface Servicio {
