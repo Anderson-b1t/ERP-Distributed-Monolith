@@ -3,9 +3,9 @@ using System.Collections.Generic;
 
 namespace Microservicio_Maquinarias_Mantenimiento.Models;
 
-public partial class AsignacionMaquinarium
+public partial class AsignacionMaquinaria
 {
-    public int IdAsignacion { get; set; }
+    public int IdAsigMaquinaria { get; set; }
 
     public int IdBienes { get; set; }
 
