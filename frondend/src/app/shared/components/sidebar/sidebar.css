@@ -8,7 +8,6 @@
   top: 0;
   left: 0;
   z-index: 1030;
- 
 }
 
 /* Colapsado */
@@ -20,7 +19,7 @@
   display: none;
 }
 
-/* Hover (cuando está colapsado y pasas mouse) */
+/* Hover (cuando está colapsado y pasas el mouse) */
 .sidebar.collapsed:hover {
   width: 240px;
 }
@@ -40,8 +39,7 @@
   color: #fff;
 }
 
-
-
+/* Responsivo para pantallas pequeñas */
 @media (max-width: 991.98px) {
   .sidebar {
     width: 70px;
