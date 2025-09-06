@@ -9,29 +9,31 @@ export class RoleGuard implements CanActivate {
   constructor(private auth: AuthService, private router: Router) {}
 
   canActivate(route: ActivatedRouteSnapshot): boolean {
-    const allowedRoles = route.data['roles'] as string[] | undefined;
+  const allowedRoles = route.data['roles'] as string[] | undefined;
 
-    const token = this.auth.getToken();
-    if (!token || this.auth.isTokenExpired(token)) {
-      this.router.navigate(['/Aut']);
-      return false;
-    }
-
-    const role = this.auth.getRole();
-    if (!role) {
-      this.router.navigate(['/Aut']);
-      return false;
-    }
-
-    //  Si la ruta tiene restricciones, validar que el rol esté permitido
-    if (allowedRoles && Array.isArray(allowedRoles) && allowedRoles.length > 0) {
-      if (!allowedRoles.includes(role)) {
-        this.router.navigate(['/Aut']);
-        return false;
-      }
-    }
-
-    //  Si no hay restricción, permitir el acceso
-    return true;
+  const token = this.auth.getToken();
+  if (!token || this.auth.isTokenExpired(token)) {
+    this.router.navigate(['/Aut']);
+    return false;
   }
+
+  let role = this.auth.getRole();
+  if (!role) {
+    this.router.navigate(['/Aut']);
+    return false;
+  }
+
+  role = role.toLowerCase(); // Normalizamos
+
+  if (allowedRoles && allowedRoles.length > 0) {
+    const allowed = allowedRoles.map(r => r.toLowerCase()); // Normalizamos
+    if (!allowed.includes(role)) {
+      this.router.navigate(['/Aut']);
+      return false;
+    }
+  }
+
+  return true;
+}
+
 }

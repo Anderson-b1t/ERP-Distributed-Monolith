@@ -62,22 +62,16 @@ namespace Microservicio_RecursosHumanos.Controllers
             // Igual, si no existe o algo falla, lo maneja el middleware
         }
 
-
-
         [HttpPost("upload-photo/{id}")]
         public async Task<IActionResult> SubirFoto(int id, IFormFile foto)
         {
             if (foto == null || foto.Length == 0)
                 return BadRequest("La imagen es requerida.");
 
-            // Generar un nombre único para el archivo
             var fileName = $"{Guid.NewGuid()}{Path.GetExtension(foto.FileName)}";
             var filePath = Path.Combine("wwwroot/uploads/empleados", fileName);
-
-            // Asegurarse que el directorio exista
             Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
 
-            // Guardar el archivo en el servidor
             using (var stream = new FileStream(filePath, FileMode.Create))
             {
                 await foto.CopyToAsync(stream);
@@ -85,12 +79,11 @@ namespace Microservicio_RecursosHumanos.Controllers
 
             var fotoUrl = $"/uploads/empleados/{fileName}";
 
-            // Llamar al servicio para actualizar la ruta de la foto en la base de datos
+            // Llamada al nuevo método del service
             await _service.UpdateFotoAsync(id, fotoUrl);
 
             return Ok(new { message = "Foto subida correctamente", url = fotoUrl });
         }
-
 
 
 

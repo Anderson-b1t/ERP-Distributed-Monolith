@@ -1,6 +1,5 @@
 ﻿
 using Microservicio_RecursosHumanos.Dtos;
-using Microservicio_RecursosHumanos.Repository;
 using Microservicio_RecursosHumanos.Repository.IRepository;
 using Microservicio_RecursosHumanos.Service.IService;
 using System.Collections.Generic;
@@ -49,20 +48,14 @@ namespace Microservicio_RecursosHumanos.Service
 
             return true;
         }
-
-
-        public async Task UpdateFotoAsync(int idEmpleado, string fotoUrl)
+        public async Task<bool> UpdateFotoAsync(int id, string fotoUrl)
         {
-            var empleado = await _repository.GetByIdAsync(idEmpleado);
-            if (empleado != null)
-            {
-                empleado.FotoUrl = fotoUrl;
-                await _repository.UpdateAsync(idEmpleado, new UpdateEmpleadoDto
-                {
-                    // Rellenar los campos necesarios
-                    FotoUrl = fotoUrl
-                });
-            }
+            var actualizado = await _repository.UpdateFotoAsync(id, fotoUrl);
+            if (!actualizado)
+                throw new KeyNotFoundException("El empleado que intentas actualizar no existe ❌");
+
+            return true;
         }
+
     }
 }

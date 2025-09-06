@@ -44,6 +44,9 @@
 
     public class UpdateEmpleadoDto : CreateEmpleadoDto
     {
-      
+       
     }
+
+  
+
 }

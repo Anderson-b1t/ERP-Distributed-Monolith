@@ -1,1 +1,41 @@
-<p>perfil-usuario works!</p>
+<a
+  class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+  href="#"
+  id="dropdownUser"
+  data-bs-toggle="dropdown"
+  aria-expanded="false"
+>
+  <img
+    [src]="usuario.foto"
+    alt="perfil"
+    width="32"
+    height="32"
+    class="rounded-circle me-2"
+  />
+  <span>{{ usuario.nombre }}</span>
+</a>
+<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownUser">
+  <li class="dropdown-header text-center">
+    <img
+      [src]="usuario.foto"
+      class="rounded-circle mb-2"
+      width="64"
+      height="64"
+      alt="User Image"
+    />
+    <p class="mb-0">{{ usuario.nombre }} {{ usuario.apellido }}</p>
+    <small>{{ usuario.cargo }}</small>
+  </li>
+  <li><hr class="dropdown-divider" /></li>
+  <li>
+    <a class="dropdown-item" (click)="cambiarPerfil()"
+      ><i class="fa fa-user me-2"></i> Ver Perfil
+</a
+    >
+  </li>
+  <li>
+    <a class="dropdown-item text-danger" (click)="logout()"
+      ><i class="fa fa-sign-out me-2"></i> Salir</a
+    >
+  </li>
+</ul>
