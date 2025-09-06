@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from 'src/app/features/Aut/services/Auth.service';
+import { AuthService } from '@/src/app/features/Aut/services/Auth.service';
 import { LoginRequestDto } from 'src/app/features/Aut/Dto/LoguinDto';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';

@@ -3,7 +3,7 @@ import { jwtDecode } from 'jwt-decode';
 import { BehaviorSubject } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
-import { LoginRequestDto, LoginResponseDto } from '../Dto/LoguinDto';
+import { LoginRequestDto, LoginResponseDto } from 'src/app/features/Aut/Dto/LoguinDto';
 
 interface JwtPayload {
   role: string;
@@ -30,6 +30,7 @@ export class AuthService {
     }
   }
 
+  
   login(credentials: LoginRequestDto) {
     return this.http.post<LoginResponseDto>(this.API_URL, credentials);
   }
@@ -77,4 +78,24 @@ export class AuthService {
   private formatRole(role: string): string {
     return role ? role.charAt(0).toUpperCase() + role.slice(1).toLowerCase() : '';
   }
+
+
+private getIdFromToken(): number | null {
+  const token = this.getToken();
+  if (!token) return null;
+  try {
+    const decoded = jwtDecode<{ nameid: string }>(token);
+    return decoded.nameid ? parseInt(decoded.nameid, 10) : null;
+  } catch {
+    return null;
+  }
+}
+
+// Método público
+public getUserId(): number | null {
+  return this.getIdFromToken();
+}
+
+
+
 }

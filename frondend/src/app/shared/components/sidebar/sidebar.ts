@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { AuthService } from 'src/app/features/Aut/services/Auth.service';
+import { AuthService } from '@/src/app/features/Aut/services/Auth.service';
 import { Subscription } from 'rxjs';
 
 @Component({

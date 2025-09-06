@@ -2,7 +2,7 @@
 
 import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, Router } from '@angular/router';
-import { AuthService } from 'src/app/features/Aut/services/Auth.service';
+import { AuthService } from '@/src/app/features/Aut/services/Auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class RoleGuard implements CanActivate {
