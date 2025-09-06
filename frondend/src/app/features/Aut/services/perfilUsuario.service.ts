@@ -11,8 +11,14 @@ import { EmpleadosDto } from "../Dto/EmpleadosDto";
 export class PerfilUsuarioService {
   private urlBase = `${environment.apiURL}Usuarios`;
   private urlBase2 = `${environment.apiURL}Empleados`;
+  private urlBase3= 'https://localhost:7264/api/Imagenes';
 
   constructor(private http: HttpClient) {}
+
+   getImage(size: 'small' | 'medium' | 'large', fileName: string): Observable<Blob> {
+    const url = `${this.urlBase3}/${size}/${fileName}`;
+    return this.http.get(url, { responseType: 'blob' });
+  }
 
   getUsuarios(): Observable<UsuariosDto[]> {
     return this.http.get<UsuariosDto[]>(this.urlBase);

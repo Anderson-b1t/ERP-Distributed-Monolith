@@ -1,0 +1,36 @@
+
+<div *ngIf="listaDatos.length > 0" class="dropdown ms-auto">
+  <div *ngFor="let item of listaDatos">
+    <a
+      class="d-flex align-items-center text-white text-decoration-none dropdown-toggle"
+      href="#"
+      id="dropdownUser"
+      data-bs-toggle="dropdown"
+      aria-expanded="false"
+    >
+
+      <img [src]="item.foto || '/assets/default-avatar.png'" alt="Foto del usuario" width="32" height="32" />
+      
+      <span>{{ item.nombre }}</span><br />
+    </a>
+
+    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownUser">
+      <li>
+        <a class="dropdown-item" href="#">
+          <i class="fa-solid fa-user-circle me-2"></i> Mi Perfil
+        </a>
+      </li>
+      <li>
+        <a class="dropdown-item" href="#">
+          <i class="fa-solid fa-cog me-2"></i> Configuración
+        </a>
+      </li>
+      <li><hr class="dropdown-divider" /></li>
+      <li>
+        <a class="dropdown-item" href="#">
+          <i class="fa-solid fa-right-from-bracket me-2"></i> Cerrar sesión
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>

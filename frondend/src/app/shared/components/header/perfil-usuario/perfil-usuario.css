@@ -1,0 +1,38 @@
+/* Align items in navbar */
+.navbar .ms-auto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;  /* Adds space between navbar items */
+}
+
+/* Ensure the profile dropdown doesn't overflow */
+.navbar .dropdown-menu {
+  width: 200px; /* Adjust width as necessary */
+  padding: 10px;
+}
+
+.navbar .dropdown-item {
+  padding: 5px 10px;
+  font-size: 14px;
+}
+
+/* Reduce margin around the dropdown button */
+.navbar .dropdown {
+  margin-left: 10px;
+}
+
+.card-img {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+}
+
+.card-title {
+  font-size: 1rem;
+  color: #ffffff;
+}
+
+.card-body {
+  padding: 0.5rem;
+}

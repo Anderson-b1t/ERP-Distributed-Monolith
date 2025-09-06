@@ -26,7 +26,7 @@ export class AuthService {
     if (token && !this.isTokenExpired(token)) {
       const role = this.formatRole(this.getRoleFromToken());
       this.roleSubject.next(role);
-      console.log('Rol inicial desde token:', role);
+   
     }
   }
 
@@ -39,7 +39,7 @@ export class AuthService {
     localStorage.setItem(this.TOKEN_KEY, token);
     const role = this.formatRole(this.getRoleFromToken());
     this.roleSubject.next(role);
-    console.log('Rol tras login:', role);
+ 
   }
 
   getToken(): string | null {

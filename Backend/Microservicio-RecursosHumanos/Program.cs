@@ -1,5 +1,4 @@
-﻿
-using Microservicio_RecursosHumanos.Data;
+﻿using Microservicio_RecursosHumanos.Data;
 using Microservicio_RecursosHumanos.Middleware;
 using Microservicio_RecursosHumanos.Repository;
 using Microservicio_RecursosHumanos.Repository.IRepository;
@@ -10,9 +9,20 @@ using Microservicio_RecursosHumanos.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-
+using Microsoft.Extensions.FileProviders;
+using System.IO;
 
 var builder = WebApplication.CreateBuilder(args);
+
+
+var logger = LoggerFactory.Create(loggingBuilder =>
+{
+    loggingBuilder.AddConsole();
+}).CreateLogger("Startup");
+
+logger.LogInformation("Ruta de uploads: {Path}",
+    Path.Combine(builder.Environment.ContentRootPath, "wwwroot", "uploads"));
+
 
 // Configuración de autenticación JWT para validar el token recibido del API Gateway
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -98,7 +108,21 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+
 app.UseStaticFiles();
+// Configurar archivos estáticos específicos para las imágenes de los empleados
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads")),
+    RequestPath = "/uploads" // Esto hace que las imágenes estén accesibles en /uploads/empleados
+});
+
+
+
+Console.WriteLine(
+    Path.Combine(builder.Environment.ContentRootPath, "wwwroot", "uploads")
+);
 
 app.UseHttpsRedirection();
 

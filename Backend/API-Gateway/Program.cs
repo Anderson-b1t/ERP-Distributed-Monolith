@@ -20,6 +20,16 @@ builder.Services.AddCors(options =>
     });
 });
 
+// 🔹 Configuración de Autorización
+builder.Services.AddAuthorization(options =>
+{
+    // Política anónima para rutas públicas (ej: /uploads)
+    options.AddPolicy("Anonymous", policy =>
+    {
+        policy.RequireAssertion(_ => true);
+    });
+});
+
 // 🔹 Configuración del Reverse Proxy (YARP)
 builder.Services.AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
@@ -28,14 +38,12 @@ builder.Services.AddReverseProxy()
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        var key = builder.Configuration["Jwt:Key"];
-        var issuer = builder.Configuration["Jwt:Issuer"];
-        var audience = builder.Configuration["Jwt:Audience"];
-
-        if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(issuer) || string.IsNullOrEmpty(audience))
-        {
-            throw new ArgumentNullException("La configuración JWT no puede estar vacía");
-        }
+        var key = builder.Configuration["Jwt:Key"]
+            ?? throw new ArgumentNullException("Jwt:Key", "La clave JWT no puede ser nula");
+        var issuer = builder.Configuration["Jwt:Issuer"]
+            ?? throw new ArgumentNullException("Jwt:Issuer", "El Issuer no puede ser nulo");
+        var audience = builder.Configuration["Jwt:Audience"]
+            ?? throw new ArgumentNullException("Jwt:Audience", "El Audience no puede ser nulo");
 
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -84,10 +92,7 @@ var app = builder.Build();
 
 // 🔹 Middlewares
 app.UseHttpsRedirection();
-
-// 🚨 MUY IMPORTANTE: activar CORS ANTES de proxy y auth
 app.UseCors("AllowFrontend");
-
 app.UseAuthentication();
 app.UseAuthorization();
 

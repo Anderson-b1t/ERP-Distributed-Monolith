@@ -26,7 +26,7 @@ export class Sidebar implements OnInit  {
     this.roleSub = this.authService.role$.subscribe((role) => {
       this.role = role ?? '';
        this.cdr.detectChanges();
-      console.log('🎯 Rol detectado en Sidebar:', this.role); // <- ¡DEBE imprimir algo!
+    
     });
   }
 
