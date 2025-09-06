@@ -17,6 +17,10 @@
       {
         "Path": "Microservicio-Inventarios-Bienes\\Microservicio-Inventarios-Bienes.csproj",
         "Action": "Start"
+      },
+      {
+        "Path": "Microservicio-Maquinarias-Mantenimiento\\Microservicio-Maquinarias-Mantenimiento.csproj",
+        "Action": "Start"
       }
     ]
   }

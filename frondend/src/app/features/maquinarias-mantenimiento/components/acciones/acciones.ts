@@ -2,7 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, inject } from "@angular/core";
 import { FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { NgbActiveModal } from "@ng-bootstrap/ng-bootstrap";
-import { MaquinaDto } from "../../Dto/MaquinaDto";
+
 import { RegistrarConComb } from "../../services/RegistrarConComb";
 
 @Component({

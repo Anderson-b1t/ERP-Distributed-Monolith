@@ -26,26 +26,23 @@
             <th scope="col" sortable="nombre">Nombre</th>
             <th scope="col" sortable="marca">Marca</th>
             <th scope="col" sortable="codigo">Código</th>
-            <th scope="col" sortable="cantidadTotal">Cantidad</th>
-            <th scope="col" sortable="unidad">Unidad</th>
-            <th scope="col" sortable="fecha">Fecha</th>
+            <th scope="col" sortable="cantidadTotal">Descripcion</th>
             <th scope="col">Imagen</th> 
             <th scope="col">Opciones</th>
           </tr>
         </thead>
         <tbody>
-          @for (bien of maquinarias$ | async; track bien.idBienes) { 
+          @for (maquina of maquinarias$ | async; track maquina.Id_Bienes) { 
             <tr style="cursor: pointer">
-              <th scope="row">{{ bien.idBienes }}</th>
-              <td>{{ bien.nombre}}</td>
-              <td>{{ bien.marca}}</td>
-              <td>{{ bien.codigo}}</td>
-              <td>{{ bien.cantidadTotal }}</td>
-              <td>{{ bien.unidad}}</td>
-              <td>{{ bien.fecha}}</td>
+              <th scope="row">{{ maquina.Id_Bienes }}</th>
+              <td>{{ maquina.Nombre}}</td>
+              <td>{{ maquina.Marca}}</td>
+              <td>{{ maquina.Codigo}}</td>
+              <td>{{ maquina.Descripcion }}</td>
+    
               <td>
-                @if(bien.imagen){
-                  <img [src]="bien.imagen" alt="imagen" width="40" height="40" />    
+                @if(maquina.ImagenBase64){
+                  <img [src]="maquina.ImagenBase64" alt="imagen" width="40" height="40" />    
                 }
               </td>
               <td>
@@ -55,11 +52,11 @@
                     Acciones
                   </button>
                   <div ngbDropdownMenu class="dropdown-menu-custom">
-                    <button ngbDropdownItem (click)="AsignarCombustible(bien.idBienes)" class="dropdown-item-custom">
+                    <button ngbDropdownItem (click)="AsignarCombustible(maquina.Id_Bienes)" class="dropdown-item-custom">
                       <i class="bi bi-pencil-square me-2"></i> A_Combustible
                     </button>
                     <div class="dropdown-divider"></div>
-                    <button ngbDropdownItem (click)="AsiganrRepuesto(bien.idBienes)" class="dropdown-item-custom">
+                    <button ngbDropdownItem (click)="AsiganrRepuesto(maquina.Id_Bienes)" class="dropdown-item-custom">
                       <i class="bi bi-pencil-square me-2"></i> A_repuesto
                     </button>
                   </div>

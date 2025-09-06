@@ -63,7 +63,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
                 Nombre = entidad.Nombre,
                 Marca = entidad.Marca,
                 Codigo = entidad.Codigo,
-                Imagen = entidad.Imagen,
+                
                 Descripcion = entidad.Descripcion,
                 ImagenBase64 = entidad.ImagenBase64,}).ToList();
 
