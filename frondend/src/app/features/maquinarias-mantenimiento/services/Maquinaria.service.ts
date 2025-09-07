@@ -2,8 +2,9 @@ import { environment } from '@/src/environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, catchError, tap, throwError } from 'rxjs';
-import { MaquinaDto } from '../Dto/MaquinaDto';
+
 import { MensajeService } from './eventos.service';
+import { MaquinariaDto } from '../Dto/MaquinariaDto';
 
 @Injectable({
   providedIn: 'root'
@@ -28,7 +29,7 @@ export class ServicioMaquinaria {
   private _loading = new BehaviorSubject<boolean>(false);//privado
   loading$ = this._loading.asObservable();//publico
 
-  private ListPagMaquina = new BehaviorSubject<MaquinaDto[]>([]);//envia el ultimo valro
+  private ListPagMaquina = new BehaviorSubject<MaquinariaDto[]>([]);//envia el ultimo valro
   regMaquina$ = this.ListPagMaquina.asObservable();
 
   private _total = new BehaviorSubject<number>(0);
@@ -44,8 +45,8 @@ export class ServicioMaquinaria {
     this._loading.next(true);
 
     return this.http
-      .get<{ registros: MaquinaDto[]; total: number }>(
-        `${this.Urlbase}/pagMaquina?page=${NumPagina}&pageSize=${TamPaginado}&searchTerm=${encodeURIComponent(BusquedaPor)}&filtrarStockBajo=${filtrarStockBajo}`
+      .get<{ registros: MaquinariaDto[]; total: number }>(
+        `${this.Urlbase}/pagMaquinaria?page=${NumPagina}&pageSize=${TamPaginado}&searchTerm=${encodeURIComponent(BusquedaPor)}&filtrarStockBajo=${filtrarStockBajo}`
       )
       .pipe(
         tap((res) => {

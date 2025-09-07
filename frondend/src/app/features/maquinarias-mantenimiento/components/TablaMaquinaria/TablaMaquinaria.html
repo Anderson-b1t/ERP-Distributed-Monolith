@@ -26,28 +26,28 @@
             <th scope="col" sortable="nombre">Nombre</th>
             <th scope="col" sortable="marca">Marca</th>
             <th scope="col" sortable="codigo">Código</th>
-            <th scope="col" sortable="cantidadTotal">Cantidad</th>
-            <th scope="col" sortable="unidad">Unidad</th>
-            <th scope="col" sortable="fecha">Fecha</th>
+            <th scope="col" sortable="cantidadTotal">Descripcion</th>
             <th scope="col">Imagen</th> 
             <th scope="col">Opciones</th>
           </tr>
         </thead>
         <tbody>
-          @for (bien of maquinarias$ | async; track bien.idBienes) { 
+          @for (maq of maquinarias$ | async; track maq.id_bienes) { 
             <tr style="cursor: pointer">
-              <th scope="row">{{ bien.idBienes }}</th>
-              <td>{{ bien.nombre}}</td>
-              <td>{{ bien.marca}}</td>
-              <td>{{ bien.codigo}}</td>
-              <td>{{ bien.cantidadTotal }}</td>
-              <td>{{ bien.unidad}}</td>
-              <td>{{ bien.fecha}}</td>
+              <th scope="row">{{ maq.id_bienes }}</th>
+              <td>{{ maq.nombre}}</td>
+              <td>{{ maq.marca}}</td>
+              <td>{{ maq.codigo}}</td>
+              <td>{{ maq.descripcion }}</td>
+    
               <td>
-                @if(bien.imagen){
-                  <img [src]="bien.imagen" alt="imagen" width="40" height="40" />    
+                @if(maq.imagen){
+                  <img [src]="'data:image/png;base64,' + maq.imagen" class="img-thumbnail"
+                  style="width: 50px; height: 50px; object-fit: cover; cursor: pointer" 
+                  (click)="abrirPreview('data:image/png;base64,' + maq.imagen)"/>    
                 }
               </td>
+    
               <td>
                 <!-- DROPDOWN CORREGIDO -->
                 <div ngbDropdown (click)="$event.stopPropagation()" class="position-static">
@@ -55,11 +55,11 @@
                     Acciones
                   </button>
                   <div ngbDropdownMenu class="dropdown-menu-custom">
-                    <button ngbDropdownItem (click)="AsignarCombustible(bien.idBienes)" class="dropdown-item-custom">
+                    <button ngbDropdownItem (click)="AsignarCombustible(maq.id_bienes)" class="dropdown-item-custom">
                       <i class="bi bi-pencil-square me-2"></i> A_Combustible
                     </button>
                     <div class="dropdown-divider"></div>
-                    <button ngbDropdownItem (click)="AsiganrRepuesto(bien.idBienes)" class="dropdown-item-custom">
+                    <button ngbDropdownItem (click)="AsiganrRepuesto(maq.id_bienes)" class="dropdown-item-custom">
                       <i class="bi bi-pencil-square me-2"></i> A_repuesto
                     </button>
                   </div>
@@ -76,6 +76,28 @@
         </tbody>
       </table>
     </div>
+
+      <!-- Modal Preview Imagen -->
+       @if(imagenSeleccionada){
+  <div
+    class="modal fade show"
+    tabindex="-1"
+   
+    style="display: block; background: rgba(0, 0, 0, 0.6)"
+  >
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Vista previa</h5>
+          <button type="button" class="btn-close" (click)="cerrarPreview()"></button>
+        </div>
+        <div class="modal-body text-center">
+          <img [src]="imagenSeleccionada" class="img-fluid rounded border" />
+        </div>
+      </div>
+    </div>
+  </div>}
+    <!-- paginacion -->
 
     <div class="d-flex justify-content-between p-2">
       <ngb-pagination

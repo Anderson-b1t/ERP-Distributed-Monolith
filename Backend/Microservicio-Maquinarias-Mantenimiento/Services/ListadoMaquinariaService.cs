@@ -59,13 +59,13 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
             // Mapeo a DTO
             var registros = pagina.Select(entidad => new MaquinariaDto
             {
-                Id_Bienes = entidad.Id_Bienes,
+                id_bienes = entidad.id_bienes,
                 Nombre = entidad.Nombre,
                 Marca = entidad.Marca,
                 Codigo = entidad.Codigo,
-                Imagen = entidad.Imagen,
+                
                 Descripcion = entidad.Descripcion,
-                ImagenBase64 = entidad.ImagenBase64,}).ToList();
+                Imagen = entidad.Imagen,}).ToList();
 
             // Respuesta estándar
             return new PaginacionRespuesta<MaquinariaDto>

@@ -1,7 +1,7 @@
 
 import { Component} from '@angular/core';
 import { RouterLink, RouterModule, RouterOutlet } from '@angular/router';
-import { Offcanvas } from "../../components/offcanvas/offcanvas";
+
 
 
 

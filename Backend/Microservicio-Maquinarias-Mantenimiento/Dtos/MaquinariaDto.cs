@@ -3,13 +3,12 @@
     public class MaquinariaDto
     {
         //cuando haces un get no se requiere el id de la categoria
-        public int Id_Bienes { get; set; }
+        public int id_bienes { get; set; }
         public string Nombre { get; set; } = string.Empty;
         public string? Marca { get; set; } = string.Empty;
         public string? Codigo { get; set; } = string.Empty;
         public string? Descripcion { get; set; }
-        public byte[]? Imagen { get; set; }   // Para frontend más fácil de usar
-        public string? ImagenBase64 { get; set; }
+        public string? Imagen { get; set; }
 
 
     }
