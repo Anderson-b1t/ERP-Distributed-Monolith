@@ -18,18 +18,26 @@
 
   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownUser">
     <li>
-      <a class="dropdown-item" href="#">
+      <a class="dropdown-item" href="#" (click)="abrirModalPerfil($event)">
         <i class="fa-solid fa-user-circle me-2"></i> Mi Perfil
       </a>
     </li>
     <li>
-      <a class="dropdown-item" href="#"> <i class="fa-solid fa-cog me-2"></i> Configuración </a>
+      <a class="dropdown-item" href="#" (click)="abrirModalConfiguracionPerfil($event)">
+        <i class="fa-solid fa-cog me-2"></i> Configuración
+      </a>
     </li>
     <li><hr class="dropdown-divider" /></li>
     <li>
-      <a class="dropdown-item" href="#">
+      <a class="dropdown-item" href="#" (click)="cerrarSesion()">
         <i class="fa-solid fa-right-from-bracket me-2"></i> Cerrar sesión
       </a>
     </li>
   </ul>
+  <app-modal-perfil-usuario #miPerfil></app-modal-perfil-usuario>
+
+  <app-modal-configuracion-usuario
+    (perfilActualizado)="onPerfilActualizado(); miPerfil.cargarPerfil()"
+  >
+  </app-modal-configuracion-usuario>
 </div>

@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, forkJoin } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { environment } from '@/src/environments/environment';
 import { UsuariosDto } from '../Dto/UsuariosDto';
 import { EmpleadosDto } from '../Dto/EmpleadosDto';
 import { map, switchMap } from 'rxjs/operators';
-
+import { BehaviorSubject } from 'rxjs';
 export interface UsuarioCompleto {
   usuario: UsuariosDto;
   empleado: EmpleadosDto;
@@ -21,7 +21,22 @@ export class PerfilUsuarioService {
   private urlBase2 = `${environment.apiURL}Empleados`;
   private urlBase3 = 'https://localhost:7264/api/Imagenes';
 
+  private usuarioCompletoSubject = new BehaviorSubject<UsuarioCompleto | null>(null);
+  usuarioCompleto$ = this.usuarioCompletoSubject.asObservable();
+
   constructor(private http: HttpClient) {}
+
+
+  cargarUsuario(idUsuario: number): void {
+  this.getUsuarioCompleto(idUsuario).subscribe({
+    next: (usuarioCompleto) => this.usuarioCompletoSubject.next(usuarioCompleto),
+    error: (err) => {
+      console.error('Error cargando usuario:', err);
+      this.usuarioCompletoSubject.next(null);
+    }
+  });
+}
+
 
   getImage(size: 'small' | 'medium' | 'large', fileName: string): Observable<Blob> {
     const url = `${this.urlBase3}/${size}/${fileName}`;
@@ -70,5 +85,51 @@ getUsuarioCompleto(idUsuario: number): Observable<UsuarioCompleto> {
     })
   );
 }
+
+
+getEmpleadoConFoto(idEmpleado: number): Observable<EmpleadosDto & { fotoUrl: string }> {
+  return this.getEmpleadoById(idEmpleado).pipe(
+    switchMap((empleado) => {
+      if (!empleado.fotoUrl) {
+        // No tiene foto, devolvemos sin cambiar nada
+        return of({ ...empleado, fotoUrl: '' });
+      }
+      const partesRuta = empleado.fotoUrl.split('/');
+      const nombreFoto = partesRuta[partesRuta.length - 1];
+
+      // Obtenemos la imagen tamaño medium
+      return this.getImage('medium', nombreFoto).pipe(
+        map(blob => {
+          const fotoURL = URL.createObjectURL(blob);
+          return { ...empleado, fotoUrl: fotoURL };
+        })
+      );
+    })
+  );
+}
+
+// En perfilUsuario.service.ts
+updateEmpleado(id: number, empleado: Partial<EmpleadosDto>): Observable<any> {
+  return this.http.put(`${this.urlBase2}/${id}`, empleado);
+}
+
+updateUsuario(id: number, usuario: Partial<UsuariosDto>): Observable<any> {
+  return this.http.put(`${this.urlBase}/${id}`, usuario);
+}
+
+uploadFotoEmpleado(idEmpleado: number, file: File): Observable<string> {
+  const formData = new FormData();
+  formData.append('foto', file);
+
+  return this.http.post<{ message: string; url: string }>(
+    `${this.urlBase2}/upload-photo/${idEmpleado}`,
+    formData
+  ).pipe(
+    map(response => response.url) // Retornar la ruta completa: /uploads/empleados/abc123.jpg
+  );
+}
+
+
+
 
 }

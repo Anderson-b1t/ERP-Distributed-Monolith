@@ -19,8 +19,13 @@ export class LoginComponent {
   errorMessage: string = '';
   
   // Definir las imágenes para el carousel
-  images = [944, 1011, 984].map((n) => `https://picsum.photos/id/${n}/900/500`); // Estas son las imágenes
-
+images = [
+  
+   'assets/img/Forestal.png',
+  'assets/img/ForestalRichard.png',
+  'assets/img/ForestalRichard1.png',
+  'assets/img/ForestalRichard2.png'
+];
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,

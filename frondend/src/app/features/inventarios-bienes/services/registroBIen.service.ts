@@ -77,7 +77,7 @@ export class RegistroBienService {
         this.mensaje.exito('Registro creado correctamente');
       }),
       catchError((err) => {
-        this.mensaje.error('Error al crear el registro');
+      
         return throwError(() => err);
       }),
     );
@@ -206,7 +206,7 @@ export class RegistroBienService {
         }),
         catchError((err) => {
           this._loading.next(false);
-          this.mensaje.error('Error al cargar registros');
+ 
           return throwError(() => err);
         }),
       );

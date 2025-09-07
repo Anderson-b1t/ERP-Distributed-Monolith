@@ -1,4 +1,4 @@
-import { Component, AfterViewInit } from '@angular/core';
+import { Component, AfterViewInit, OnInit } from '@angular/core';
 import { Header } from '../header/header';
 import { Sidebar } from '../sidebar/sidebar';
 import { Footer } from '../footer/footer';
@@ -13,13 +13,12 @@ import { ChangeDetectorRef } from '@angular/core';
   templateUrl: './layout.component.html',
   styleUrls: ['./layout.component.css'],
 })
-export class LayoutComponent implements AfterViewInit {
+export class LayoutComponent implements OnInit {
   homeUrl: string = '/';
 
   constructor(private cdr: ChangeDetectorRef) {}
 
-  ngAfterViewInit() {
-    // Evita ExpressionChangedAfterItHasBeenCheckedError
+  ngOnInit() {
     setTimeout(() => {
       this.homeUrl = '/';
       this.cdr.detectChanges();
