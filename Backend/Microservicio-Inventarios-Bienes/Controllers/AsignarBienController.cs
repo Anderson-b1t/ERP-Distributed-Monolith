@@ -19,20 +19,16 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 
         // GET: api/AsignarBien
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<AsignarBienDto>>> GetAll()
-        {
-            var result = await _service.GetAllAsync();
-            return Ok(result); // si hay error → lo atrapa el middleware
-        }
+        public async Task<IEnumerable<AsignarBienDto>> GetAll()
+            => await _service.GetAllAsync();
 
         // GET: api/AsignarBien/5
         [HttpGet("{id}")]
         public async Task<ActionResult<AsignarBienDto>> GetById(int id)
         {
             var result = await _service.GetByIdAsync(id);
-            if (result == null)
-                return NotFound(); // middleware también puede estandarizar esto si quieres
             return Ok(result);
+            // ❌ si es null, el service lanza KeyNotFoundException → middleware devuelve 404 con JSON
         }
 
         // POST: api/AsignarBien
@@ -47,20 +43,18 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateAsignarBienDto dto)
         {
-            var updated = await _service.UpdateAsync(id, dto);
-            if (!updated)
-                return NotFound();
+            await _service.UpdateAsync(id, dto);
             return NoContent();
+            // ❌ si no existe, el service lanza KeyNotFoundException → middleware responde 404
         }
 
         // DELETE: api/AsignarBien/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var deleted = await _service.DeleteAsync(id);
-            if (!deleted)
-                return NotFound();
+            await _service.DeleteAsync(id);
             return NoContent();
+            // ❌ si no existe, el service lanza KeyNotFoundException → middleware responde 404
         }
     }
 }

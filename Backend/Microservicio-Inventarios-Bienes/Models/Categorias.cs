@@ -7,6 +7,6 @@
         public string? Descripcion { get; set; }
         public int? id_tipo_bien { get; set; }
 
-        public List<Bienes>? Bienes { get; set; } = new();
+      
     }
 }

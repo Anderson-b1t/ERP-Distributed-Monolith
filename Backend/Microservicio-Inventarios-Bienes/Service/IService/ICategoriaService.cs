@@ -10,6 +10,7 @@
         Task<int> CreateAsync(CreateCategoriaDto dto);
         Task<bool> UpdateAsync(int id, UpdateCategoriaDto dto);
         Task<bool> DeleteAsync(int id);
+        Task<bool> TieneBienesAsociadosAsync(int idCategoria);
     }
 
 }

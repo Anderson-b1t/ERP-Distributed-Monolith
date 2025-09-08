@@ -94,19 +94,15 @@
           class="img-fluid rounded border"
           style="max-height: 150px; object-fit: contain"
         />
-
       </div>
 
-        <div class="mb-2">
-  <!-- Botón para limpiar -->
+      <div class="mb-2">
+        <!-- Botón para limpiar -->
         <button type="button" class="btn btn-sm btn-danger" (click)="limpiarImagen()">
           Quitar
         </button>
-
-     </div>
+      </div>
     </div>
-   
-    
 
     <div class="mb-2">
       <label for="categoria">Categoría:</label>
@@ -127,28 +123,7 @@
 
     <input type="hidden" formControlName="tipoMovimiento" />
 
-    <!-- Checkbox para activar botón de nueva categoría -->
-    <div class="mb-2 form-check">
-      <input
-        type="checkbox"
-        class="form-check-input"
-        id="activarCategoriaBtn"
-        (change)="toggleCategoriaBtn($event)"
-      />
-      <label class="form-check-label" for="activarCategoriaBtn">
-        Activar botón de nueva categoría
-      </label>
-    </div>
-
-    <!-- Botón que depende del checkbox -->
-    <button
-      type="button"
-      class="btn btn-secondary mt-2"
-      [disabled]="formularioRegistro.get('agregarCategoriaBtn')?.disabled"
-      (click)="openCategoriaModal()"
-    >
-      + Agregar nueva categoría
-    </button>
+   
 
     <!-- Checkbox para activar descripción -->
     <div class="mb-2 form-check">

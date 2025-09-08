@@ -8,10 +8,29 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="wwwroot\uploads\ImagensLogos\**" />
+    <Content Remove="wwwroot\uploads\ImagensLogos\**" />
+    <EmbeddedResource Remove="wwwroot\uploads\ImagensLogos\**" />
+    <None Remove="wwwroot\uploads\ImagensLogos\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Dapper" Version="2.1.66" />
     <PackageReference Include="EPPlus" Version="8.1.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.0" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.1" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.11" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
+
+	<ItemGroup>
+		<Content Update="wwwroot\uploads\**\*">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+
+	<ItemGroup>
+		<Folder Include="wwwroot\uploads\ImagenBien\" />
+	</ItemGroup>
+
 </Project>

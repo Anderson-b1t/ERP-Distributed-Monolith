@@ -43,7 +43,6 @@ import { ModalBajoStock } from '../../pages/AreaBienes/ModalBajoStock';
   standalone: true,
   imports: [
     CommonModule,
-
     FormsModule,
     AsyncPipe,
     NgbHighlight,
@@ -360,6 +359,85 @@ abrirModalBajoStock() {
     console.log('Modal cerrado sin cambios');
   });
 }
+
+
+
+eliminarBien(bien: any) {
+  if (!bien?.id_Bienes) return;
+
+  this.serviceRecepcion.delete(bien.id_Bienes).subscribe({
+    next: () => {
+      // ✅ el servicio ya actualiza la lista y lanza mensaje de éxito
+      console.log(`Bien eliminado: ${bien.nombre}`);
+    },
+    error: (err) => {
+      console.error('Error eliminando bien:', err);
+      // ❌ el servicio ya muestra el mensaje de error, aquí solo log
+    }
+  });
+}
+
+
+
+////evento drag 
+draggedBien: any = null;
+draggingBien = false;
+hoverTrashBien = false;
+
+
+onDragStartBien(bien: any, event: DragEvent) {
+  console.log('Arrastrando bien:', bien);
+  this.draggedBien = bien;
+  this.draggingBien = true;
+
+  if (event.dataTransfer) {
+    event.dataTransfer.setData('text', JSON.stringify(bien));
+  }
+}
+
+isShaking = false;
+
+onDropTrashBien(event: DragEvent) {
+  event.preventDefault();
+  this.hoverTrashBien = false;
+
+  let bien: any = this.draggedBien;
+
+  if (!bien && event.dataTransfer) {
+    const data = event.dataTransfer.getData('text');
+    if (data) bien = JSON.parse(data);
+  }
+
+  if (bien?.id_Bienes) {
+    this.eliminarBien(bien); // tu método de eliminación
+  } else {
+    this._mensajeService.error('No se puede eliminar: bien no válido');
+  }
+
+  this.draggedBien = null;
+  this.draggingBien = false;
+
+  // Activa el efecto shake
+  this.isShaking = true;
+  setTimeout(() => (this.isShaking = false), 400); 
+}
+
+
+
+onDragOverTrashBien(event: DragEvent) {
+  event.preventDefault();
+  this.hoverTrashBien = true; 
+}
+
+
+
+onDragEndBien() {
+  this.draggedBien = null;
+  this.draggingBien = false;
+  this.hoverTrashBien = false; 
+}
+
+
 
 
 }

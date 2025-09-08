@@ -151,39 +151,59 @@ export class ModalEditar {
 
   // Envía cambios al backend
   // Envía cambios al backend
-  guardar(): void {
-    if (this.formularioEditar.invalid) return;
+ guardar(): void {
+  if (this.formularioEditar.invalid) return;
 
-    // Obtenemos los datos del formulario
-    const dto: UpdateRecepcionBinesDto = this.formularioEditar.getRawValue();
+  const dto: UpdateRecepcionBinesDto = this.formularioEditar.getRawValue();
 
-    // Obtenemos también idCategoria e idAlmacen desde el formulario
-    const query = {
-      idCategoria: dto.idCategoria ?? 0,
-      idAlmacen: dto.idAlmacen,
-    };
+  // Si hay un archivo seleccionado, primero subimos la foto
+  if (this.archivoSeleccionado) {
+    this._RecepcionBiensrvice
+      .uploadFoto(this.bien.id_Bienes, this.archivoSeleccionado)
+      .subscribe({
+        next: (urlImagen) => {
+          // Actualizamos la propiedad imagen del DTO con la URL retornada
+          dto.imagen = urlImagen;
 
-    // Llamada al servicio
-    this._RecepcionBiensrvice.update(this.bien.id_Bienes, dto, query).subscribe({
-      next: (actualizado) => {
-        // Actualizamos la lista en el front
-        const lista = this._RecepcionBiensrvice._registros
-          .getValue()
-          .map((b) => (b.id_Bienes === this.bien.id_Bienes ? actualizado : b));
-        this._RecepcionBiensrvice._registros.next(lista);
-
-        // Mensaje de éxito y cierre del modal
-        this._mensajeService.exito('Bien actualizado correctamente ✅');
-         this._RecepcionBiensrvice.getStockBajo();
-        this.activeModal.close('guardado');
-
-      },
-      error: (err) => {
-        console.error('Error al actualizar bien', err);
-        this._mensajeService.error('Error al actualizar ❌');
-      },
-    });
+          // Ahora sí actualizamos el bien
+          this.actualizarBien(dto);
+        },
+        error: (err) => {
+          console.error('Error al subir la foto', err);
+          this._mensajeService.error('Error al subir la foto ❌');
+        },
+      });
+  } else {
+    // No hay imagen nueva, solo actualizamos los demás datos
+    this.actualizarBien(dto);
   }
+}
+
+private actualizarBien(dto: UpdateRecepcionBinesDto) {
+  const query = {
+    idCategoria: dto.idCategoria ?? 0,
+    idAlmacen: dto.idAlmacen,
+  };
+
+  this._RecepcionBiensrvice.update(this.bien.id_Bienes, dto, query).subscribe({
+    next: (actualizado) => {
+      const lista = this._RecepcionBiensrvice._registros
+        .getValue()
+        .map((b) => (b.id_Bienes === this.bien.id_Bienes ? actualizado : b));
+      this._RecepcionBiensrvice._registros.next(lista);
+
+      this._mensajeService.exito('Bien actualizado correctamente ✅');
+      this._RecepcionBiensrvice.getStockBajo();
+      this.activeModal.close('guardado');
+    },
+    error: (err) => {
+      console.error('Error al actualizar bien', err);
+      this._mensajeService.error('Error al actualizar ❌');
+    },
+  });
+}
+
+
 }
 
 

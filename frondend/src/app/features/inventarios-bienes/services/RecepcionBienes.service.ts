@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
 import { Observable, BehaviorSubject, throwError, of } from 'rxjs';
-import { tap, catchError } from 'rxjs/operators';
+import { tap, catchError, map } from 'rxjs/operators';
 import { MensajeService } from 'src/app/features/inventarios-bienes/services/eventos.service';
 import {
   RecepcionBinesDto,
@@ -10,13 +10,13 @@ import {
   UpdateRecepcionBinesDto,
 } from 'src/app/features/inventarios-bienes/Dto/RecepcionBinesDto';
 
-
 @Injectable({
   providedIn: 'root',
 })
 export class RecepcionBienesService {
   private endpoint = environment.apiURL;
   private Urlbase = `${this.endpoint}RecepcionBines`;
+  private urlBase2 = 'https://localhost:7264/api/Imagenes';
 
   // BehaviorSubjects para manejo de tabla y estados
   public _loading = new BehaviorSubject<boolean>(false);
@@ -33,7 +33,6 @@ export class RecepcionBienesService {
 
   public refrescarTabla$ = new BehaviorSubject<void>(undefined);
 
-
   // Variables de paginación y filtros
   page: number = 1;
   pageSize: number = 5;
@@ -41,7 +40,6 @@ export class RecepcionBienesService {
   filtrarStockBajo: boolean = false;
   fechaInicio: string | null = null; // formato: 'yyyy-MM-dd'
   fechaFin: string | null = null;
-
 
   sortColumn: string = '';
   sortDirection: string = '';
@@ -52,8 +50,7 @@ export class RecepcionBienesService {
   ) {}
 
 
-
-    emitirRecarga() {
+  emitirRecarga() {
     this.refrescarTabla$.next();
   }
 
@@ -91,44 +88,39 @@ export class RecepcionBienesService {
     );
   }
 
-
   update(
-  id: number,
-  dto: UpdateRecepcionBinesDto,
-  query: { idCategoria: number; idAlmacen: number }
-) {
-  const params = new HttpParams()
-    .set('idCategoria', query.idCategoria)
-    .set('idAlmacen', query.idAlmacen);
+    id: number,
+    dto: UpdateRecepcionBinesDto,
+    query: { idCategoria: number; idAlmacen: number },
+  ) {
+    const params = new HttpParams()
+      .set('idCategoria', query.idCategoria)
+      .set('idAlmacen', query.idAlmacen);
 
-  return this.http.put<RecepcionBinesDto>(
-    `${this.Urlbase}/${id}`,
-    dto,
-    { params }
-  ).pipe(
-    tap((actualizado) => {
-      const lista = this._registros.getValue().map((b) =>
-        b.id_Bienes === id ? actualizado : b
-      );
-      this._registros.next(lista);
-      this.mensaje.exito('Bien actualizado correctamente');
-    }),
-    catchError((err) => {
-      this.mensaje.error('Error al actualizar bien');
-      return throwError(() => err);
-    })
-  );
-}
+    return this.http.put<RecepcionBinesDto>(`${this.Urlbase}/${id}`, dto, { params }).pipe(
+      tap((actualizado) => {
+        const lista = this._registros.getValue().map((b) => (b.id_Bienes === id ? actualizado : b));
+        this._registros.next(lista);
+        this.mensaje.exito('Bien actualizado correctamente');
+      }),
+      catchError((err) => {
+        this.mensaje.error('Error al actualizar bien');
+        return throwError(() => err);
+      }),
+    );
+  }
 
-
-
-// Servicio
+  // Servicio
 delete(id: number) {
   return this.http.delete(`${this.Urlbase}/${id}`).pipe(
     tap(() => {
-      // Actualiza la lista local de bienes eliminando el que se borró
       const lista = this._registros.getValue().filter((b) => b.id_Bienes !== id);
       this._registros.next(lista);
+
+      // 👇 recalcula el total y vuelve a pedir datos paginados
+      this._total.next(this._registros.getValue().length);
+      this.getRegistrosPaginados().subscribe();
+
       this.mensaje.exito('Bien eliminado correctamente ✅');
     }),
     catchError((err) => {
@@ -144,7 +136,7 @@ delete(id: number) {
     const formData = new FormData();
     formData.append('file', archivo);
 
-    return this.http.post<RecepcionBinesDto[]>(`${this.Urlbase}/RegistrarMasivo`, formData).pipe(
+    return this.http.post<RecepcionBinesDto[]>(`${this.Urlbase}/registrar-masivo`, formData).pipe(
       tap((nuevos) => {
         const lista = [...nuevos, ...this._registros.getValue()];
         this._registros.next(lista);
@@ -185,30 +177,28 @@ delete(id: number) {
   }
 
   // ---------------------- Paginación ---------------------- //
- 
-getRegistrosPaginados() {
-  this._loading.next(true);
 
-  return this.http
-    .get<{ registros: RecepcionBinesDto[]; total: number }>(
-      `${this.Urlbase}/paginado?page=${this.page}&pageSize=${this.pageSize}&searchTerm=${encodeURIComponent(
-        this.searchTerm
-      )}&filtrarStockBajo=${this.filtrarStockBajo}&fechaInicio=${this.fechaInicio ?? ''}&fechaFin=${this.fechaFin ?? ''}`
-    )
-    .pipe(
-      tap((res) => {
-        this._registros.next(res.registros);
-        this._total.next(res.total);
-        this._loading.next(false);
-      }),
-      catchError((err) => {
-        this._loading.next(false);
-        this.mensaje.error('Error al cargar registros');
-        return throwError(() => err);
-      })
-    );
-}
+  getRegistrosPaginados() {
+    this._loading.next(true);
 
+    return this.http
+      .get<{
+        registros: RecepcionBinesDto[];
+        total: number;
+      }>(`${this.Urlbase}/paginado?page=${this.page}&pageSize=${this.pageSize}&searchTerm=${encodeURIComponent(this.searchTerm)}&filtrarStockBajo=${this.filtrarStockBajo}&fechaInicio=${this.fechaInicio ?? ''}&fechaFin=${this.fechaFin ?? ''}`)
+      .pipe(
+        tap((res) => {
+          this._registros.next(res.registros);
+          this._total.next(res.total);
+          this._loading.next(false);
+        }),
+        catchError((err) => {
+          this._loading.next(false);
+          this.mensaje.error('Error al cargar registros');
+          return throwError(() => err);
+        }),
+      );
+  }
 
   // ---------------------- Actualizar Stock ---------------------- //
   updateStock(id: number, cantidad: number) {
@@ -228,4 +218,19 @@ getRegistrosPaginados() {
         }),
       );
   }
+
+  uploadFoto(idBienes: number, file: File): Observable<string> {
+    const formData = new FormData();
+    formData.append('foto', file);
+  
+    return this.http.post<{ message: string; url: string }>(
+      `${this.urlBase2}/upload-photo/${idBienes}`,
+      formData
+    ).pipe(
+      map(response => response.url) // Retornar la ruta completa: /uploads/empleados/abc123.jpg
+    );
+  }
+
+
+
 }

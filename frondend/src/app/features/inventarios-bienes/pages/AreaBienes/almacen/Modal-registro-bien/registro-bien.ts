@@ -94,7 +94,7 @@ export class RegistroBien implements OnInit {
       tipoMovimiento: ['Ingreso Stock'],
       descripcion: [{ value: null, disabled: true }],
       agregarCategoriaBtn: [{ value: null, disabled: true }],
-      imagenBase64: [null],
+      imagenBase64: [null], // ✅ aquí guardamos la imagen seleccionada
       idAlmacen: [1, Validators.required],
       idCategoria: ['', Validators.required],
     });
@@ -145,7 +145,7 @@ export class RegistroBien implements OnInit {
       fecha: new Date(this.formularioRegistro.value.fecha).toISOString(),
       tipoMovimiento: this.formularioRegistro.value.tipoMovimiento || 'Ingreso Stock',
       descripcion: this.formularioRegistro.value.descripcion || null,
-      imagenBase64: this.formularioRegistro.value.imagenBase64 ?? null, // ✅ CORREGIDO
+      imagen: this.formularioRegistro.value.imagenBase64 ?? null, // ✅ importante
       idCategoria: selectedCat ? selectedCat.idCategoria : Number(idCategoria),
       categoriaNombre: selectedCat ? selectedCat.nombre : '',
       idAlmacen: this.formularioRegistro.value.idAlmacen ?? 1,
@@ -193,9 +193,7 @@ export class RegistroBien implements OnInit {
   // --------------------- IMAGEN ---------------------
   onFileSelected(event: any): void {
     const file = event.target.files[0];
-
     if (file) {
-      // ✅ Validar que sea imagen
       if (!file.type.startsWith('image/')) {
         this._mensaje.error('Solo se permiten archivos de imagen');
         return;
@@ -203,12 +201,10 @@ export class RegistroBien implements OnInit {
 
       const reader = new FileReader();
       reader.onload = () => {
-        this.formularioRegistro.patchValue({
-          imagenBase64: reader.result as string,
-        });
+        this.formularioRegistro.patchValue({ imagenBase64: reader.result as string });
         this.formularioRegistro.get('imagenBase64')?.markAsDirty();
-        this.formularioRegistro.markAsDirty(); // <- activa botón guardar
-        this.cdr.detectChanges(); // <- fuerza actualización de la vista
+        this.formularioRegistro.markAsDirty();
+        this.cdr.detectChanges();
       };
       reader.readAsDataURL(file);
     }
@@ -217,9 +213,7 @@ export class RegistroBien implements OnInit {
   // ✅ Método para limpiar imagen
   limpiarImagen(): void {
     this.formularioRegistro.patchValue({ imagenBase64: null });
-    if (this.fileInput) {
-      this.fileInput.nativeElement.value = ''; // limpiar input file
-    }
+    if (this.fileInput) this.fileInput.nativeElement.value = '';
     this.cdr.detectChanges();
   }
 

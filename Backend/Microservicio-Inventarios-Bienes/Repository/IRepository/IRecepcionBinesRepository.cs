@@ -26,6 +26,8 @@ namespace Microservicio_Inventarios_Bienes.Repository.IRepository
           DateTime? fechaFin
       );
 
+        Task<bool> UpdateFotoAsync(int id, string fotoUrl);
+
 
     }
 }

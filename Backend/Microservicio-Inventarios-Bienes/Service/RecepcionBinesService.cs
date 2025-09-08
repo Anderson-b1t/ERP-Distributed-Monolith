@@ -103,6 +103,17 @@ namespace Microservicio_Inventarios_Bienes.Service
             await _repository.UpdateAsync(idBien, dto, idCategoria, idAlmacen, usuario);
         }
 
+
+
+        public async Task<bool> UpdateFotoAsync(int id, string Imagen)
+        {
+            var actualizado = await _repository.UpdateFotoAsync(id, Imagen);
+            if (!actualizado)
+                throw new KeyNotFoundException("El empleado que intentas actualizar no existe ❌");
+
+            return true;
+        }
+
     }
 
 

@@ -167,6 +167,31 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 
 
 
+        [HttpPost("upload-photo/{id}")]
+        public async Task<IActionResult> SubirFoto(int id, IFormFile foto)
+        {
+            if (foto == null || foto.Length == 0)
+                return BadRequest("La imagen es requerida.");
+
+            var fileName = $"{Guid.NewGuid()}{Path.GetExtension(foto.FileName)}";
+            var filePath = Path.Combine("wwwroot/uploads/ImagenBien", fileName);
+            Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await foto.CopyToAsync(stream);
+            }
+
+            var fotoUrl = $"/uploads/ImagenBien/{fileName}";
+
+            // Llamada al nuevo método del service
+            await _service.UpdateFotoAsync(id, fotoUrl);
+
+            return Ok(new { message = "Foto subida correctamente", url = fotoUrl });
+        }
+
+
+
 
     }
 }

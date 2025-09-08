@@ -10,7 +10,7 @@
         public string? Unidad { get; set; } = string.Empty;
         public int? Id_Categoria { get; set; }
         public string? Descripcion { get; set; }
-        public byte[]? Imagen { get; set; }
+        public string? Imagen { get; set; }
         // Relación con otras tablas
         public int IdAlmacen { get; set; }
         public string? Usuario { get; set; }
@@ -27,7 +27,7 @@
         public string? Unidad { get; set; } = string.Empty;
         public int? Id_Categoria { get; set; }
         public string? Descripcion { get; set; }
-        public byte[]? Imagen { get; set; }
+        public string? Imagen { get; set; }
 
         // 👉 Relación con otras tablas
         public int IdAlmacen { get; set; }

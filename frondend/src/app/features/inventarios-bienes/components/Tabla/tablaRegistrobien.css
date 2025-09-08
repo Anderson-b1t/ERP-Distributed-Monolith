@@ -224,3 +224,40 @@ button.custom-date-class {
 .calendar-container .input-group {
   width: 180px; /* o 200px según te guste */
 }
+.contenedor-bienes {
+  background-color: #f0f4ff; /* azul suave */
+  border: 1px solid #d0d7e2;
+}
+
+
+.trash-bin {
+  background: #f8d7da;
+  border: 2px dashed #dc3545;
+  transition: all 0.3s ease;
+}
+
+.trash-bin.trash-hover {
+  background: #dc3545;
+  border: 2px solid #a71d2a;
+  color: #fff;
+  transform: scale(1.05);
+}
+
+.trash-bin.trash-hover i,
+.trash-bin.trash-hover span {
+  color: #fff !important;
+}
+
+
+@keyframes shake {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+  100% { transform: translateX(0); }
+}
+
+.trash-bin.shake {
+  animation: shake 0.4s ease-in-out;
+}

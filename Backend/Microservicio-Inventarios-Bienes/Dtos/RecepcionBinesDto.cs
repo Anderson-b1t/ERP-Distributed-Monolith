@@ -15,11 +15,10 @@ namespace Microservicio_Inventarios_Bienes.Dtos
         public string? CategoriaNombre { get; set; } // viene de la tabla categorias
         public string? Descripcion { get; set; }
 
-        // Imagen como byte[]
-        public byte[]? Imagen { get; set; }
 
-        // Imagen como base64 (para Angular)
-        public string? ImagenBase64 { get; set; }
+        public string? Imagen { get; set; }
+
+
 
 
 
@@ -36,8 +35,7 @@ namespace Microservicio_Inventarios_Bienes.Dtos
         public string? TipoMovimiento { get; set; } //viene de la tabla Stock
         public string? CategoriaNombre { get; set; } //viene de la tabla categorias
         public string? Descripcion { get; set; }
-        public string? ImagenBase64 { get; set; }
-        public byte[]? Imagen { get; set; }
+        public string? Imagen { get; set; }
         public int IdCategoria { get; set; }
         public int IdAlmacen { get; set; }
 

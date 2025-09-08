@@ -22,34 +22,33 @@ namespace Microservicio_Inventarios_Bienes.Repository
         {
             using var conn = _context.CreateConnection();
             var sql = @"
-        SELECT
-            b.id_bienes AS Id_Bienes,
-            b.nombre,
-            b.marca,
-            b.codigo,
-            b.unidad,
-            s.cantidad AS CantidadTotal,
-            c.nombre AS CategoriaNombre,
-            s.fecha AS Fecha,  
-            s.tipo_movimiento AS TipoMovimiento,
-            b.descripcion,
-            b.imagen
-        FROM bienes b
-        LEFT JOIN stock s ON b.id_bienes = s.id_bienes
-        LEFT JOIN categorias c ON b.id_categoria = c.id_categoria
-        GROUP BY 
-            b.id_bienes, b.nombre, b.marca, b.codigo, b.unidad, s.cantidad, 
-            c.nombre, s.fecha,s.tipo_movimiento, b.descripcion, b.imagen
-        ORDER BY b.id_bienes;
-    ";
+    SELECT
+        b.id_bienes AS Id_Bienes,
+        b.nombre,
+        b.marca,
+        b.codigo,
+        b.unidad,
+        s.cantidad AS CantidadTotal,
+        c.nombre AS CategoriaNombre,
+        s.fecha AS Fecha,  
+        s.tipo_movimiento AS TipoMovimiento,
+        b.descripcion,
+        b.imagen
+    FROM bienes b
+    LEFT JOIN stock s ON b.id_bienes = s.id_bienes
+    LEFT JOIN categorias c ON b.id_categoria = c.id_categoria
+    GROUP BY 
+        b.id_bienes, b.nombre, b.marca, b.codigo, b.unidad, s.cantidad, 
+        c.nombre, s.fecha, s.tipo_movimiento, b.descripcion, b.imagen
+    ORDER BY b.id_bienes;
+";
 
             var lista = await conn.QueryAsync<RecepcionBinesDto>(sql);
 
-            // Aquí llenas ImagenBase64 manualmente
+            // ⚡ Ya no hace falta convertir a Base64, la columna ya es string
             foreach (var item in lista)
             {
-                if (item.Imagen != null)
-                    item.ImagenBase64 = Convert.ToBase64String(item.Imagen);
+                item.Imagen = item.Imagen; // opcional, puedes omitir este foreach
             }
 
             return lista;
@@ -106,18 +105,16 @@ namespace Microservicio_Inventarios_Bienes.Repository
             return await conn.QueryFirstOrDefaultAsync<RecepcionBinesDto>(sql, new { Id = id });
         }
 
+
         public async Task<int> CreateAsync(CreateRecepcionBinesDto dto, int idCategoria, int idAlmacen, string usuario)
         {
             using var conn = _context.CreateConnection();
 
-            if (!string.IsNullOrEmpty(dto.ImagenBase64))
-            {
-                var base64 = dto.ImagenBase64.Contains(",") ? dto.ImagenBase64.Split(',')[1] : dto.ImagenBase64;
-                dto.Imagen = Convert.FromBase64String(base64);
-            }
+            // ⚡ Ya no necesitamos convertir Base64 a byte[]
+            // dto.Imagen ya es string (URL o texto)
 
             var idBien = await conn.QuerySingleAsync<int>(
-                "sp_CrearRecepcionBien",
+                "sp_CrearRecepcionBien", // asegúrate de que el SP actualizado acepte NVARCHAR(MAX) para Imagen
                 new
                 {
                     dto.Nombre,
@@ -126,12 +123,12 @@ namespace Microservicio_Inventarios_Bienes.Repository
                     dto.Unidad,
                     IdCategoria = idCategoria,
                     dto.Descripcion,
-                    dto.Imagen,
+                    dto.Imagen,         // string directamente
                     IdAlmacen = idAlmacen,
                     Cantidad = dto.CantidadTotal,
-                    TipoMovimiento = dto.TipoMovimiento,
+                    TipoMovimiento = dto.TipoMovimiento ?? "Ingreso Stock",
                     dto.Fecha,
-                    Usuario = usuario // <-- aquí envías el usuario al SP
+                    Usuario = usuario
                 },
                 commandType: CommandType.StoredProcedure
             );
@@ -139,22 +136,16 @@ namespace Microservicio_Inventarios_Bienes.Repository
             return idBien;
         }
 
+
         public async Task UpdateAsync(int idBien, UpdateRecepcionBinesDto dto, int idCategoria, int idAlmacen, string usuario)
         {
             using var conn = _context.CreateConnection();
 
-            // Conversión de base64 a byte[]
-            if (!string.IsNullOrEmpty(dto.ImagenBase64))
-            {
-                var base64 = dto.ImagenBase64.Contains(",")
-                    ? dto.ImagenBase64.Split(',')[1]
-                    : dto.ImagenBase64;
-
-                dto.Imagen = Convert.FromBase64String(base64);
-            }
+            // ⚡ Ya no necesitamos convertir Base64 a byte[]
+            // dto.Imagen ya es string (URL o texto)
 
             await conn.ExecuteAsync(
-                "sp_ActualizarRecepcionBien",
+                "sp_ActualizarRecepcionBien", // asegúrate de que el SP acepte NVARCHAR(MAX) para Imagen
                 new
                 {
                     IdBien = idBien,
@@ -164,10 +155,10 @@ namespace Microservicio_Inventarios_Bienes.Repository
                     dto.Unidad,
                     IdCategoria = idCategoria,
                     dto.Descripcion,
-                    dto.Imagen, // puede ser null si no se actualiza
+                    dto.Imagen,        // string directamente
                     IdAlmacen = idAlmacen,
                     Cantidad = dto.CantidadTotal,
-                    TipoMovimiento = dto.TipoMovimiento,
+                    TipoMovimiento = dto.TipoMovimiento ?? "Ingreso Stock",
                     dto.Fecha,
                     Usuario = usuario
                 },
@@ -181,14 +172,20 @@ namespace Microservicio_Inventarios_Bienes.Repository
         {
             using var conn = _context.CreateConnection();
 
-            // Llamada al procedimiento almacenado y obtención del resultado
-            var result = await conn.ExecuteScalarAsync<int>(
+            var parameters = new DynamicParameters();
+            parameters.Add("IdBien", id);
+            parameters.Add("Usuario", usuario);
+
+            parameters.Add("ReturnVal", dbType: DbType.Int32, direction: ParameterDirection.ReturnValue);
+
+            await conn.ExecuteAsync(
                 "sp_EliminarRecepcionBien",
-                new { IdBien = id, Usuario = usuario },
+                parameters,
                 commandType: CommandType.StoredProcedure
             );
 
-            // Si el resultado es 1, significa que la eliminación fue exitosa
+            var result = parameters.Get<int>("ReturnVal");
+
             return result == 1;
         }
 
@@ -206,93 +203,27 @@ namespace Microservicio_Inventarios_Bienes.Repository
 
 
         // Paginado para la tabla bienes con stock y último movimiento
-
         public async Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
     int page, int pageSize, string? searchTerm = "", bool filtrarStockBajo = false,
     DateTime? fechaInicio = null, DateTime? fechaFin = null)
         {
             using var conn = _context.CreateConnection();
 
-            // 🔹 Validar parámetros
-            page = page < 1 ? 1 : page;
-            pageSize = pageSize < 1 ? 10 : pageSize;
-
-            var offset = (page - 1) * pageSize;
-            var searchFilter = string.IsNullOrWhiteSpace(searchTerm) ? null : $"%{searchTerm}%";
-
-            // 1️⃣ Total registros
-            var totalSql = @"
-        SELECT COUNT(*)
-        FROM bienes b
-        LEFT JOIN stock s ON b.id_bienes = s.id_bienes
-        LEFT JOIN categorias c ON b.id_categoria = c.id_categoria
-        OUTER APPLY (
-            SELECT TOP 1 s2.fecha
-            FROM stock s2
-            WHERE s2.id_bienes = b.id_bienes
-            ORDER BY s2.fecha DESC
-        ) ms
-        WHERE (@SearchTerm IS NULL OR b.nombre LIKE @SearchTerm OR b.codigo LIKE @SearchTerm)";
-
-            if (filtrarStockBajo)
-                totalSql += " AND s.cantidad < 5";
-
-            if (fechaInicio.HasValue)
-                totalSql += " AND ms.fecha >= @FechaInicio";
-
-            if (fechaFin.HasValue)
-                totalSql += " AND ms.fecha <= @FechaFin";
-
-            var total = await conn.ExecuteScalarAsync<int>(totalSql, new
+            var parameters = new
             {
-                SearchTerm = searchFilter,
+                Page = page,
+                PageSize = pageSize,
+                SearchTerm = searchTerm,
+                FiltrarStockBajo = filtrarStockBajo,
                 FechaInicio = fechaInicio,
                 FechaFin = fechaFin
-            });
+            };
 
-            // 2️⃣ Registros paginados
-            var dataSql = @"
-        SELECT 
-            b.id_bienes AS Id_Bienes,
-            b.nombre,
-            b.marca,
-            b.codigo,
-            s.cantidad AS CantidadTotal,
-            b.unidad,
-            COALESCE(ms.fecha, GETDATE()) AS Fecha,
-            COALESCE(ms.tipo_movimiento, 'Ingreso Stock') AS TipoMovimiento,
-            c.nombre AS CategoriaNombre,
-            b.descripcion,
-            b.imagen
-        FROM bienes b
-        LEFT JOIN stock s ON b.id_bienes = s.id_bienes
-        OUTER APPLY (
-            SELECT TOP 1 s2.fecha, s2.tipo_movimiento
-            FROM stock s2
-            WHERE s2.id_bienes = b.id_bienes
-            ORDER BY s2.fecha DESC
-        ) ms
-        LEFT JOIN categorias c ON b.id_categoria = c.id_categoria
-        WHERE (@SearchTerm IS NULL OR b.nombre LIKE @SearchTerm OR b.codigo LIKE @SearchTerm)";
+            // Ejecutar SP
+            var multi = await conn.QueryMultipleAsync("Sp_GetRegistrosPaginados", parameters, commandType: System.Data.CommandType.StoredProcedure);
 
-            if (filtrarStockBajo)
-                dataSql += " AND s.cantidad < 5";
-
-            if (fechaInicio.HasValue)
-                dataSql += " AND ms.fecha >= @FechaInicio";
-
-            if (fechaFin.HasValue)
-                dataSql += " AND ms.fecha <= @FechaFin";
-
-            dataSql += @"
-        ORDER BY b.id_bienes
-        OFFSET @Offset ROWS
-        FETCH NEXT @PageSize ROWS ONLY;";
-
-            var registros = (await conn.QueryAsync<RecepcionBinesDto>(
-                dataSql,
-                new { SearchTerm = searchFilter, Offset = offset, PageSize = pageSize, FechaInicio = fechaInicio, FechaFin = fechaFin }
-            )).ToList();
+            var total = multi.ReadFirst<int>();  // total registros
+            var registros = multi.Read<RecepcionBinesDto>().ToList(); // datos paginados
 
             return (registros, total);
         }
@@ -339,28 +270,15 @@ namespace Microservicio_Inventarios_Bienes.Repository
         {
             using var conn = _context.CreateConnection();
 
-            var sql = @"
-        SELECT 
-            b.id_bienes AS Id_Bienes,
-            b.nombre,
-            b.marca,
-            b.codigo,
-            ms.cantidad AS CantidadTotal,
-            b.unidad,
-            ms.fecha,
-            ms.tipo_movimiento AS TipoMovimiento,
-            c.nombre AS CategoriaNombre,
-            b.descripcion,
-            b.imagen
-        FROM bienes b
-        LEFT JOIN stock ms ON b.id_bienes = ms.id_bienes
-        LEFT JOIN categorias c ON b.id_categoria = c.id_categoria
-        WHERE ms.cantidad < 5
-        ORDER BY b.id_bienes;";
+            // Ejecutar SP en lugar de query en línea
+            var registros = (await conn.QueryAsync<RecepcionBinesDto>(
+                "Sp_GetStockBajo",  // nombre del SP
+                commandType: System.Data.CommandType.StoredProcedure
+            )).ToList();
 
-            var registros = (await conn.QueryAsync<RecepcionBinesDto>(sql)).ToList();
             return registros;
         }
+
 
 
         //Registro Masivo
@@ -397,75 +315,28 @@ namespace Microservicio_Inventarios_Bienes.Repository
                         Codigo = headers.ContainsKey("codigo") ? worksheet.Cells[row, headers["codigo"]].Text?.Trim() : null,
                         CantidadTotal = headers.ContainsKey("cantidadtotal") && int.TryParse(worksheet.Cells[row, headers["cantidadtotal"]].Text, out var c) ? c : 0,
                         Unidad = headers.ContainsKey("unidad") ? worksheet.Cells[row, headers["unidad"]].Text?.Trim() : null,
-                        Fecha = headers.ContainsKey("fecha") && DateTime.TryParse(worksheet.Cells[row, headers["fecha"]].Text, out var f) ? f : DateTime.Now,
+                        Fecha = headers.ContainsKey("fecha") && DateTime.TryParseExact(worksheet.Cells[row, headers["fecha"]].Text, "dd/MM/yyyy", null, System.Globalization.DateTimeStyles.None, out var f) ? f : DateTime.Now,
                         CategoriaNombre = headers.ContainsKey("nombrecategoria") ? worksheet.Cells[row, headers["nombrecategoria"]].Text?.Trim() : null,
                         Imagen = null,
-                        TipoMovimiento = "Ingreso"
+                        TipoMovimiento = "Ingreso Stock" // ⚡ actualizado
                     };
-                    lista.Add(dto);
-                }
-            }
 
-            if (lista.Count == 0) return lista;
-
-            using var conn = _context.CreateConnection();
-            using var trx = conn.BeginTransaction();
-
-            try
-            {
-                foreach (var dto in lista)
-                {
-                    int? idCategoria = null;
-
-                    if (!string.IsNullOrEmpty(dto.CategoriaNombre))
-                    {
-                        var sqlCat = @"SELECT TOP 1 id_categoria AS IdCategoria, id_tipo_bien AS IdTipoBien 
-                               FROM categorias WHERE nombre = @Nombre";
-                        var categoria = await conn.QueryFirstOrDefaultAsync(sqlCat, new { Nombre = dto.CategoriaNombre }, trx);
-
-                        if (categoria != null)
-                        {
-                            idCategoria = categoria.IdCategoria;
-                        }
-                        else
-                        {
-                            var insertCat = @"INSERT INTO categorias (nombre, id_tipo_bien) 
-                                      VALUES (@Nombre, @IdTipoBien); SELECT CAST(SCOPE_IDENTITY() AS INT);";
-                            idCategoria = await conn.QuerySingleAsync<int>(insertCat, new { Nombre = dto.CategoriaNombre, IdTipoBien = idTipoBienPorDefecto }, trx);
-                        }
-                    }
-
-                    var insertBien = @"
-                INSERT INTO bienes (nombre, marca, codigo, unidad, id_categoria, descripcion, imagen)
-                VALUES (@Nombre, @Marca, @Codigo, @Unidad, @IdCategoria, @Descripcion, @Imagen);
-                SELECT CAST(SCOPE_IDENTITY() AS INT);";
-
-                    var idBien = await conn.QuerySingleAsync<int>(insertBien, new
+                    using var conn = _context.CreateConnection();
+                    await conn.ExecuteAsync("sp_RegistrarMasivoBien", new
                     {
                         dto.Nombre,
                         dto.Marca,
                         dto.Codigo,
+                        dto.CantidadTotal,
                         dto.Unidad,
-                        IdCategoria = idCategoria,
-                        dto.Descripcion,
-                        dto.Imagen
-                    }, trx);
+                        Fecha = dto.Fecha.ToString("dd/MM/yyyy"),
+                        NombreCategoria = dto.CategoriaNombre,
+                        dto.Imagen,
+                        IdTipoBienPorDefecto = idTipoBienPorDefecto
+                    }, commandType: CommandType.StoredProcedure);
 
-                    var insertMov = @"
-                INSERT INTO movimientos_stock (id_bienes, id_almacen, cantidad, tipo_movimiento, fecha)
-                VALUES (@IdBienes, 1, @CantidadTotal, @TipoMovimiento, @Fecha);";
-
-                    await conn.ExecuteAsync(insertMov, new { IdBienes = idBien, dto.CantidadTotal, dto.TipoMovimiento, dto.Fecha }, trx);
-
-                    dto.Id_Bienes = idBien;
+                    lista.Add(dto);
                 }
-
-                trx.Commit();
-            }
-            catch
-            {
-                trx.Rollback();
-                throw;
             }
 
             return lista;
@@ -565,6 +436,14 @@ namespace Microservicio_Inventarios_Bienes.Repository
 
 
 
+        public async Task<bool> UpdateFotoAsync(int id, string imagen)
+        {
+            var query = "UPDATE bienes SET imagen = @Imagen WHERE id_bienes = @Id";
+
+            using var connection = _context.CreateConnection();
+            var affectedRows = await connection.ExecuteAsync(query, new { Imagen = imagen, Id = id });
+            return affectedRows > 0;
+        }
 
 
 

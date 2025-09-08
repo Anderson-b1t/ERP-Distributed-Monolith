@@ -51,21 +51,27 @@ export class ModalSubirBien {
 
 
   // Detecta archivo
-  async onFileSelected(event: any) {
-    const file: File = event.target.files[0];
-    if (!file) return;
+async onFileSelected(event: any) {
+  const file: File = event.target.files[0];
+  if (!file) return;
 
-    this.archivoSeleccionado = file;
-    const extension = file.name.split('.').pop()?.toLowerCase();
+  this.archivoSeleccionado = file;
 
-    if (extension === 'xlsx' || extension === 'xls') {
-      this.leerExcel(file);
-    } else if (extension === 'pdf') {
-      await this.leerPDF(file);
-    } else {
-      alert('Formato no soportado. Solo Excel o PDF.');
-    }
+  // ✅ Actualizamos el form control
+  this.formularioRegistro.patchValue({ archivo: file });
+  this.formularioRegistro.get('archivo')?.updateValueAndValidity();
+
+  const extension = file.name.split('.').pop()?.toLowerCase();
+
+  if (extension === 'xlsx' || extension === 'xls') {
+    this.leerExcel(file);
+  } else if (extension === 'pdf') {
+    await this.leerPDF(file);
+  } else {
+    alert('Formato no soportado. Solo Excel o PDF.');
   }
+}
+
 
 // ---------- Excel ----------
 leerExcel(file: File) {

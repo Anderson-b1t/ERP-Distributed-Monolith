@@ -35,4 +35,18 @@ export class MensajeService {
       showConfirmButton: false
     });
   }
+
+  // ✅ Confirmación
+  confirmar(mensaje: string, titulo: string = '¿Estás seguro?'): Promise<boolean> {
+    return Swal.fire({
+      title: titulo,
+      text: mensaje,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#dc3545',
+      cancelButtonColor: '#6c757d'
+    }).then(result => result.isConfirmed);
+  }
 }

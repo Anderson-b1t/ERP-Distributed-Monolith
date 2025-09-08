@@ -14,15 +14,21 @@
         public async Task<IEnumerable<TipoBienDto>> GetAllAsync()
         {
             var query = @"
-        SELECT 
-            id_tipo_bien AS Id_TipoBien, 
-            nombre AS Nombre, 
-            descripcion AS Descripcion
-        FROM TipoBien";
+    SELECT 
+        id_tipo_bien AS Id_TipoBien, 
+        nombre AS Nombre, 
+        descripcion AS Descripcion
+    FROM TipoBien
+    WHERE nombre IN (
+        'Materia Prima',
+        'Perecedero',
+        'Inventariable'
+    )";
 
             using var connection = _context.CreateConnection();
             return await connection.QueryAsync<TipoBienDto>(query);
         }
+
 
         public async Task<TipoBienDto?> GetByIdAsync(int id)
         {

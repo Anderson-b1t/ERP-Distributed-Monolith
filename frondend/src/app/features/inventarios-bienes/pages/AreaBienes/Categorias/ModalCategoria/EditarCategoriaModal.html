@@ -1,0 +1,62 @@
+<div
+  class="modal fade"
+  id="modalEditarCategoria"
+  tabindex="-1"
+  data-bs-backdrop="false"
+  data-bs-keyboard="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-3 shadow" *ngIf="categoriaSeleccionada">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Editar Categoría</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <form>
+          <!-- Nombre -->
+          <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="categoriaSeleccionada.nombre"
+              name="nombreEditar"
+            />
+          </div>
+
+          <!-- Descripción -->
+          <div class="mb-3">
+            <label class="form-label">Descripción</label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="categoriaSeleccionada.descripcion"
+              name="descripcionEditar"
+            />
+          </div>
+
+          <!-- Tipo de Bien -->
+          <div class="mb-3">
+            <label class="form-label">Tipo de Bien</label>
+            <select
+              class="form-select"
+              [(ngModel)]="categoriaSeleccionada.Id_tipoBien"
+              name="tipoBienEditar"
+            >
+              <option value="" disabled>Seleccione un tipo</option>
+              <option *ngFor="let tipo of ListaTipoBien" [ngValue]="tipo.id_tipo_bien">
+                {{ tipo.Nombre }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-primary" (click)="guardarEdicion()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>

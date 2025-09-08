@@ -7,6 +7,7 @@ using Microservicio_Inventarios_Bienes.Service;
 using Microservicio_Inventarios_Bienes.Service.IService;
 using Microservicio_Inventarios_Bienes.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using OfficeOpenXml;
@@ -60,16 +61,11 @@ builder.Services.AddScoped<IAsignarBienService, AsignarBienService>();
 builder.Services.AddScoped<IHistorialBienesService, HistorialBienesService>();
 builder.Services.AddScoped<IRecepcionBinesService, RecepcionBinesService>();
 
-
-
-
-
-////para que funcionen caracteres especiales del dto tanto como back y frond
+// Configuración de controladores y JSON
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
-      
-        options.JsonSerializerOptions.PropertyNameCaseInsensitive = true; // Ignora mayúsculas/minúsculas
+        options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
     });
 
 // ---------------------
@@ -121,9 +117,13 @@ builder.Services.AddSwaggerGen(c =>
 ExcelPackage.License.SetNonCommercialPersonal("Proyecto ERP Richard Dominick");
 
 // ---------------------
-// 5. Middlewares
+// 5. Construir la aplicación
 // ---------------------
 var app = builder.Build();
+
+// ---------------------
+// 6. Middlewares
+// ---------------------
 app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseMiddleware<ResponseFormattingMiddleware>();
 
@@ -132,8 +132,17 @@ app.UseAuthorization();
 
 app.UseHttpsRedirection();
 
+// Configuración de archivos estáticos
+app.UseStaticFiles(); // Archivos wwwroot
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads")),
+    RequestPath = "/uploads"
+});
+
 // ---------------------
-// 6. Swagger UI
+// 7. Swagger UI
 // ---------------------
 if (app.Environment.IsDevelopment())
 {
@@ -145,11 +154,14 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+// ---------------------
+// 8. Mapear controladores y ejecutar
+// ---------------------
 app.MapControllers();
 app.Run();
 
 // ---------------------
-// 7. OperationFilter para IFormFile en Swagger
+// 9. OperationFilter para IFormFile en Swagger
 // ---------------------
 public class SwaggerFileOperationFilter : IOperationFilter
 {

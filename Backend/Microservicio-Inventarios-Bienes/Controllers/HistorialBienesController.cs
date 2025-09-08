@@ -18,21 +18,24 @@ namespace Microservicio_Inventarios_Bienes.Controllers
             _service = service;
         }
 
-        // GET: api/HistorialBienes
+        // 🔹 GET: api/HistorialBienes
         [HttpGet]
         public async Task<IEnumerable<HistorialBienesDto>> GetAll()
             => await _service.GetAllAsync();
 
-        // GET: api/HistorialBienes/bien/5
+        // 🔹 GET: api/HistorialBienes/bien/5
         [HttpGet("bien/{idBien}")]
         public async Task<IEnumerable<HistorialBienesDto>> GetByBienId(int idBien)
             => await _service.GetByBienIdAsync(idBien);
+        // ⚡ Si no hay registros, el service puede devolver lista vacía
+        // ⚡ Si el bien no existe → el service lanza KeyNotFoundException → middleware devuelve 404 JSON
 
-        // GET: api/HistorialBienes/rango?fechaInicio=2025-01-01&fechaFin=2025-01-31
+        // 🔹 GET: api/HistorialBienes/rango?fechaInicio=2025-01-01&fechaFin=2025-01-31
         [HttpGet("rango")]
         public async Task<IEnumerable<HistorialBienesDto>> GetByFechaRange(
             [FromQuery] DateTime fechaInicio,
             [FromQuery] DateTime fechaFin)
             => await _service.GetByFechaRangeAsync(fechaInicio, fechaFin);
+        // ⚡ Si fechas son inválidas → el service lanza ArgumentException → middleware devuelve 400 JSON
     }
 }
