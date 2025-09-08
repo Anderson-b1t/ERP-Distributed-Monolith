@@ -2,7 +2,7 @@
 <nav class="navbar navbar-expand-lg shadow-sm px-3 custom-navbar">
   <div class="container-fluid">
     <!-- Logo -->
-    <a class="navbar-brand fw-bold d-flex align-items-center text-white" routerLink="/">
+    <a class="navbar-brand fw-bold d-flex align-items-center text-white">
       <i class="fa-solid fa-tractor me-2 text-warning"></i>
       <span>Área Maquinaria</span>
     </a>
@@ -23,6 +23,16 @@
     <!-- Contenido colapsable -->
     <div class="collapse navbar-collapse" id="navbarContent">
       <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+          <a
+            class="nav-link nav-hover text-white"
+            routerLink="/area-maquinaria/tablaMaquinaria"
+            role="button"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-clipboard-list me-2 text-primary"></i> Listado
+          </a>
+        </li>
         
         <!-- Dropdown Reportes Maquinista -->
         <li class="nav-item dropdown me-3">
@@ -108,6 +118,6 @@
 
 <!-- Contenido de tablas -->
 <div class="container mt-4">
-  <h5 class="mb-3">📋 Listado Maquinaria</h5>
+ 
   <router-outlet></router-outlet>
 </div>

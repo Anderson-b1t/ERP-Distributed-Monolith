@@ -8,7 +8,9 @@ import { debounceTime, Subject } from 'rxjs';
 import { ServicioMaquinaria } from '../../services/Maquinaria.service';
 import { MensajeService } from '../../services/eventos.service';
 import { NgbdSortableHeader, SortEvent } from './sortable.directive';
-import { ModalAsignacionCombustible } from '../acciones/acciones';
+import { ModalAsignacionCombustible} from '../acciones/acciones';
+import { ModalRegistroMaquinaria } from '../ModalsAccion/modal-registro-maquinaria/modal-registro-maquinaria';
+
 
 
 @Component({
@@ -123,5 +125,21 @@ private _mensajeService = inject(MensajeService);
   cerrarPreview() {
     this.imagenSeleccionada = null;
   }
+
+  RegistrarNuvaMaquina(){
+      const modalRef = this.modalService.open(ModalRegistroMaquinaria, {
+        size: 'lg',
+        backdrop: 'static',
+      });
+  
+      modalRef.result.then(
+        (resultado) => {
+          if (resultado) this.cargarDatos();
+        },
+        () => {}
+      );
+  }
+  // En tu componente
+
 
 }
