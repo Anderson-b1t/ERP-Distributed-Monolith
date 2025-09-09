@@ -1,8 +1,9 @@
-﻿using Microservicio_Maquinarias_Mantenimiento.Dtos;
+﻿using Dapper;
+using Microservicio_Maquinarias_Mantenimiento.Dtos;
+using Microservicio_Maquinarias_Mantenimiento.Models;
 using Microservicio_Maquinarias_Mantenimiento.Repository.IRepository;
 using MicroservicioMaquinariasMantenimiento.Data;
-using Dapper;
-using Microservicio_Maquinarias_Mantenimiento.Models;
+using System.Data;
 
 
 namespace Microservicio_Maquinarias_Mantenimiento.Repository
@@ -50,6 +51,35 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
                 Console.WriteLine($"Error al obtener maquinarias: {ex.Message}");
                 return new List<MaquinariaDto>();
             }
+        }
+
+        public async Task<int> CreateNuevaMaquinaria(CreateBienesDto dto)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new
+            {
+                dto.Nombre,
+                dto.Marca,
+                dto.Codigo,
+                dto.Unidad,
+                //IdCategoria = dto.Id_Categoria,
+                IdCategoria = 2,
+                dto.Descripcion,
+                dto.Imagen,
+                dto.IdAlmacen,
+                // No es necesario enviar Cantidad ni TipoMovimiento
+                // si quieres que se usen los valores por defecto del SP
+                Fecha = DateTime.Now,
+                Usuario = "Mecanico"
+                //Usuario = dto.Usuario
+            };
+
+            return await connection.ExecuteScalarAsync<int>(
+                "sp_CrearBien",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
         }
     }
 }

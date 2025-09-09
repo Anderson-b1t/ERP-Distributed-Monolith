@@ -11,6 +11,8 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services.IServices
             int pageSize = 10,
             string searchTerm = "",
             bool filtrarStockBajo = false);
-        
+        Task<int> CreateMaquinariaSER(CreateBienesDto dto);
+
     }
+    
 }

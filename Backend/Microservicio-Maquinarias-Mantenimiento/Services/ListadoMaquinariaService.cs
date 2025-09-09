@@ -6,16 +6,16 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
 {
     public class ListadoMaquinariaService: IListadoMaquinariaService
     {
-        private readonly IMaquinariaRepository _reporsitory;
+        private readonly IMaquinariaRepository _repository;
 
         public ListadoMaquinariaService(IMaquinariaRepository rep) { 
-            _reporsitory = rep; 
+            _repository = rep; 
         
         }
 
         public async Task<IEnumerable<MaquinariaDto>> GetOnlylistMaquinarias()
         {
-            return await _reporsitory.ListadoMaquinaria();
+            return await _repository.ListadoMaquinaria();
         }
 
         // ✅ Servicio paginado y filtrado
@@ -26,7 +26,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
             bool filtrarStockBajo = false)
         {
 
-            var listMaquinas =  await _reporsitory.ListadoMaquinaria();
+            var listMaquinas =  await _repository.ListadoMaquinaria();
                 
 
             // Filtro por búsqueda
@@ -73,6 +73,12 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
                 Registros = registros,
                 Total = total
             };
+        }
+
+        public async Task<int> CreateMaquinariaSER(CreateBienesDto dto)
+        {
+            // Aquí podrías agregar validaciones adicionales
+            return await _repository.CreateNuevaMaquinaria(dto);
         }
     }
 }
