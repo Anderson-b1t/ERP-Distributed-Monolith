@@ -69,7 +69,7 @@ export class RegistroBien implements OnInit {
   private _recepcionBienService = inject(RecepcionBienesService);
   private _categoriaService = inject(CategoriaService);
   private _mensaje = inject(MensajeService);
-
+  modoRegistro: 'manual' | 'automatico' = 'manual';
   formularioRegistro: FormGroup;
   listaCategorias: { idCategoria: number; nombre: string }[] = [];
   listaRegistros: RecepcionBinesDto[] = [];
@@ -298,4 +298,27 @@ export class RegistroBien implements OnInit {
       btnControl?.disable();
     }
   }
+
+/////////////buscar automatico 
+
+buscarBien() {
+  const query = this.formularioRegistro.get('nombre')?.value;
+  if (!query) return;
+
+  this._recepcionBienService.buscarImagenGoogle(query).subscribe({
+    next: (data: any) => {
+      this.formularioRegistro.patchValue({
+        nombre: data.nombre,
+        marca: data.marca,
+        codigo: data.codigo,
+        fecha: data.fecha,
+        imagenBase64: data.imagenBase64
+      });
+    },
+    error: () => this._mensaje.error('No se encontró el bien'),
+  });
+}
+
+
+
 }

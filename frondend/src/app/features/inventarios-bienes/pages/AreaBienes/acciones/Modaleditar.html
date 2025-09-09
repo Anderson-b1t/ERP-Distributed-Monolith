@@ -38,7 +38,7 @@
     <!-- Fecha -->
     <div class="mb-2">
       <label for="fecha">Fecha:</label>
-      <div class="input-group ">
+      <div class="input-group">
         <input
           type="text"
           id="fecha"
@@ -60,14 +60,18 @@
     </div>
 
     <!-- Vista previa de la imagen -->
-    <div class="mb-2" *ngIf="formularioEditar.get('imagenBase64')?.value">
+    <div class="mb-2" *ngIf="imagenVistaPrevia">
       <label>Vista previa:</label>
       <img
-        [src]="formularioEditar.get('imagenBase64')?.value"
+        [src]="imagenVistaPrevia"
         alt="Imagen seleccionada"
         class="img-fluid rounded border"
         style="max-height: 150px"
       />
+    </div>
+    <div class="mb-2">
+      <!-- Botón para limpiar -->
+      <button type="button" class="btn btn-sm btn-danger" (click)="limpiarImagen()">Quitar</button>
     </div>
 
     <!-- Categoría -->

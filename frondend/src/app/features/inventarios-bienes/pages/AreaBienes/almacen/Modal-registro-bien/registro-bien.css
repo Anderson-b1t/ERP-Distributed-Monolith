@@ -1,0 +1,197 @@
+/* ========================== */
+/* MODAL REGISTRO BIEN        */
+/* ========================== */
+
+/* Forzar que el modal se muestre sobre el header */
+.modal.show .modal-dialog {
+  z-index: 1100 !important; /* mayor que header y sidebar */
+}
+
+/* Ajuste ancho máximo según contenido */
+.registroBienModal .modal-dialog {
+  max-width: 750px;
+  width: 95%;
+}
+
+/* Ajuste responsive */
+@media (max-width: 992px) {
+  .registroBienModal .modal-dialog {
+    width: 90%;
+    margin: 1rem auto;
+  }
+}
+
+@media (max-width: 576px) {
+  .registroBienModal .modal-dialog {
+    width: 95%;
+    margin: 0.5rem auto;
+  }
+}
+
+/* Letras más pequeñas y uniformes en inputs, selects y textarea */
+.registroBienModal .form-control,
+.registroBienModal .form-check-label,
+.registroBienModal label {
+  font-size: 0.85rem;
+}
+
+.registroBienModal textarea.form-control {
+  min-height: 80px;
+  resize: vertical;
+}
+
+/* Inputs dentro de input-group */
+.registroBienModal .input-group .form-control {
+  margin-bottom: 0 !important;
+  font-size: 0.85rem;
+  height: calc(1.5em + 0.75rem + 2px);
+}
+
+.registroBienModal .input-group .input-group-text {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: calc(1.5em + 0.75rem + 2px);
+  font-size: 0.85rem;
+}
+
+/* Botones del modal */
+.registroBienModal .modal-footer .btn {
+  font-size: 0.85rem;
+  padding: 0.35rem 0.75rem;
+}
+
+/* Margen entre inputs y checkbox */
+.registroBienModal .mb-2 {
+  margin-bottom: 12px !important;
+}
+
+/* Vista previa de imagen */
+.registroBienModal .imagen-preview {
+  max-height: 120px;
+  object-fit: contain;
+}
+
+/* ========================== */
+/* NAV TABS EN MODAL           */
+/* ========================== */
+.registroBienModal .nav-tabs {
+  border-bottom: 1px solid #dee2e6;
+  margin-bottom: 12px;
+}
+
+.registroBienModal .nav-tabs .nav-link {
+  font-size: 0.85rem;
+  padding: 0.4rem 0.75rem;
+}
+
+.registroBienModal .nav-tabs .nav-link.active {
+  font-weight: 600;
+}
+
+/* Tab content spacing */
+.registroBienModal .tab-content {
+  padding-top: 8px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+/* ========================== */
+/* CHECKBOX y FORM-CHECK       */
+/* ========================== */
+.registroBienModal .form-check {
+  margin-top: 6px;
+  margin-bottom: 6px;
+}
+
+/* ========================== */
+/* RESPONSIVE GENERAL          */
+/* ========================== */
+@media (max-width: 768px) {
+  .registroBienModal .input-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .registroBienModal .input-group .input-group-text {
+    width: 100%;
+  }
+}
+
+/* Modal letras más pequeñas y inputs alineados */
+.registroBienModal .modal-body label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.registroBienModal .modal-body input.form-control,
+.registroBienModal .modal-body select.form-control,
+.registroBienModal .modal-body textarea.form-control {
+  font-size: 13px;
+  padding: 6px 10px;
+}
+
+.registroBienModal .modal-body .form-check-label {
+  font-size: 13px;
+}
+
+/* Margen entre inputs */
+.registroBienModal .mb-2 {
+  margin-bottom: 12px;
+}
+
+.registroBienModal .nav-tabs .nav-link {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.registroBienModal .nav-tabs .nav-link.active {
+  background-color: #0dcaf0;
+  color: #fff;
+  border-radius: 6px 6px 0 0;
+}
+
+
+/* Botones del modal de registro bien */
+.registroBienModal .modal-footer .btn {
+  width: auto !important;      /* que no ocupe toda la fila */
+  margin-bottom: 0 !important; /* eliminar margen forzado */
+}
+
+
+/* Ajuste para input-group dentro del modal */
+.registroBienModal .input-group {
+  width: 100%;
+  gap: 0; /* opcional */
+}
+
+/* Asegura que el input y el span no queden pegados al borde */
+.registroBienModal .input-group .form-control {
+  border-radius: 0.375rem 0 0 0.375rem;
+}
+
+.registroBienModal .input-group .input-group-text {
+  border-radius: 0 0.375rem 0.375rem 0;
+}
+
+/* Margen interno del input-group para que no pegue al borde del modal */
+.registroBienModal .modal-body .input-group {
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+}
+
+/* Dentro de .registroBienModal */
+.registroBienModal .input-group .form-control {
+  width: auto !important;        /* que no ocupe todo el ancho */
+  flex: 1 1 auto;                /* para que se ajuste dentro del input-group */
+  margin-bottom: 0 !important;
+  padding: 6px 10px !important;  /* padding interno */
+  height: calc(1.5em + 0.75rem + 2px);
+  border-radius: 0.375rem 0 0 0.375rem;
+}
+
+.registroBienModal .input-group .input-group-text {
+  border-radius: 0 0.375rem 0.375rem 0;
+  padding: 6px 10px;
+}
+

@@ -14,7 +14,7 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         public ImagenesController(IWebHostEnvironment env)
         {
             // Ruta física donde se guardan las fotos
-            _uploadsPath = Path.Combine(env.ContentRootPath, "wwwroot", "uploads", "empleados");
+            _uploadsPath = Path.Combine(env.ContentRootPath, "wwwroot", "uploadsBien", "ImagenBien");
         }
 
         [HttpGet("{size}/{fileName}")]

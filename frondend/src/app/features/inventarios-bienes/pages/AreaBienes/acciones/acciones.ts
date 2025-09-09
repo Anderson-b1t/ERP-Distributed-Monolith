@@ -35,51 +35,48 @@ export class ModalEditar {
   fpInstance: any;
 
   ngOnInit() {
-    let imagenBase64: string | null = null;
-
-    if (this.bien?.imagen) {
-      // Si ya viene con prefijo data:image
-      if (this.bien.imagen.startsWith('data:image')) {
-        imagenBase64 = this.bien.imagen;
-      } else {
-        // Si viene solo Base64 puro
-        imagenBase64 = 'data:image/png;base64,' + this.bien.imagen;
-      }
-    }
     this.formularioEditar = this.fb.group({
       nombre: [this.bien?.nombre || ''],
       marca: [this.bien?.marca || ''],
       codigo: [this.bien?.codigo || ''],
       cantidadTotal: [this.bien?.cantidadTotal || 0],
       unidad: [this.bien?.unidad || ''],
-      fecha: [this.toYMD(this.bien?.fecha) || ''],
+      fecha: [this.bien?.fecha ? new Date(this.bien.fecha) : null],
       tipoMovimiento: [this.bien?.tipoMovimiento || ''],
       idCategoria: [this.bien?.idCategoria || null],
       descripcion: [{ value: this.bien?.descripcion || '', disabled: !this.bien?.descripcion }],
-      imagenBase64: [imagenBase64],
+      imagen: [this._RecepcionBiensrvice.getImagenCompleta(this.bien?.imagen) || ''],
       idAlmacen: [this.bien?.idAlmacen || 1],
     });
-
-    this.cargarCategorias();
+    console.log('datos:', this.bien);
 
     setTimeout(() => {
       this.formularioEditar.markAsPristine();
       this.formularioEditar.markAsUntouched();
     });
+
+    this.cargarCategorias();
   }
 
-   ngAfterViewInit(): void {
-      this.fpInstance = flatpickr(this.fechaInput.nativeElement, {
-        allowInput: true,
-        static: true,
-        dateFormat: 'd/m/Y',
-        locale: Spanish,
-      });
-    }
-  
-    abrirCalendario(): void {
-      this.fpInstance.open();
-    }
+  ngAfterViewInit(): void {
+    this.fpInstance = flatpickr(this.fechaInput.nativeElement, {
+      allowInput: true,
+      static: true,
+      dateFormat: 'd/m/Y',
+      locale: Spanish,
+      defaultDate: this.bien?.fecha ? new Date(this.bien.fecha) : undefined,
+      onChange: (selectedDates: Date[]) => {
+        if (selectedDates.length > 0) {
+          this.formularioEditar.patchValue({ fecha: selectedDates[0] });
+          this.cdr.detectChanges();
+        }
+      },
+    });
+  }
+
+  abrirCalendario(): void {
+    this.fpInstance.open();
+  }
 
   cargarCategorias(): void {
     this._categoriasservice.getList().subscribe({
@@ -109,18 +106,24 @@ export class ModalEditar {
 
   onFileSelected(event: any): void {
     const file = event.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        this.formularioEditar.patchValue({
-          imagenBase64: reader.result as string,
-        });
-        this.formularioEditar.get('imagenBase64')?.markAsDirty();
-        this.formularioEditar.markAsDirty(); // <- activa botón guardar
-        this.cdr.detectChanges(); // <- fuerza actualización de la vista
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      this._mensajeService.error('Solo se permiten archivos de imagen');
+      return;
     }
+
+    this.archivoSeleccionado = file; // ✅ archivo listo para subir
+    console.log('Imagen seleccionada:', file);
+
+    // Base64 para vista previa
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.formularioEditar.patchValue({ imagen: reader.result as string });
+      this.formularioEditar.markAsDirty(); // activa botón Guardar
+      this.cdr.detectChanges(); // fuerza actualización de la vista
+    };
+    reader.readAsDataURL(file);
   }
 
   toggleDescripcion(event: any): void {
@@ -149,65 +152,90 @@ export class ModalEditar {
     }
   }
 
-  // Envía cambios al backend
-  // Envía cambios al backend
- guardar(): void {
-  if (this.formularioEditar.invalid) return;
+  limpiarImagen(): void {
+    this.formularioEditar.patchValue({ imagen: null });
+    this.archivoSeleccionado = null;
+    if (this.fileInput) this.fileInput.nativeElement.value = '';
+    this.cdr.detectChanges();
+  }
 
-  const dto: UpdateRecepcionBinesDto = this.formularioEditar.getRawValue();
+  guardar(): void {
+    if (this.formularioEditar.invalid) return;
 
-  // Si hay un archivo seleccionado, primero subimos la foto
-  if (this.archivoSeleccionado) {
-    this._RecepcionBiensrvice
-      .uploadFoto(this.bien.id_Bienes, this.archivoSeleccionado)
-      .subscribe({
-        next: (urlImagen) => {
-          // Actualizamos la propiedad imagen del DTO con la URL retornada
-          dto.imagen = urlImagen;
+    const formValues = this.formularioEditar.getRawValue();
 
-          // Ahora sí actualizamos el bien
-          this.actualizarBien(dto);
-        },
-        error: (err) => {
-          console.error('Error al subir la foto', err);
-          this._mensajeService.error('Error al subir la foto ❌');
-        },
+    // Construir DTO
+    const dto: UpdateRecepcionBinesDto = {
+      nombre: formValues.nombre,
+      marca: formValues.marca,
+      codigo: formValues.codigo,
+      cantidadTotal: formValues.cantidadTotal,
+      unidad: formValues.unidad,
+      fecha: formValues.fecha ? new Date(formValues.fecha).toISOString() : '',
+      tipoMovimiento: formValues.tipoMovimiento,
+      idCategoria: formValues.idCategoria,
+      idAlmacen: formValues.idAlmacen,
+      descripcion: this.formularioEditar.get('descripcion')?.enabled
+        ? formValues.descripcion
+        : null,
+      imagen: this.bien?.imagen, // se ajusta más abajo
+      categoriaNombre:
+        this.listaCategorias.find((c) => c.id_Categoria === formValues.idCategoria)?.nombre || '',
+    };
+
+    const actualizar = () => {
+      const query = { idCategoria: dto.idCategoria ?? 0, idAlmacen: dto.idAlmacen ?? 1 };
+      this._RecepcionBiensrvice.update(this.bien.id_Bienes, dto, query).subscribe({
+        next: () => this.activeModal.close('guardado'),
+        error: () => this._mensajeService.error('Error al actualizar bien ❌'),
       });
-  } else {
-    // No hay imagen nueva, solo actualizamos los demás datos
-    this.actualizarBien(dto);
+    };
+
+    if (this.archivoSeleccionado) {
+      // Subir nueva imagen
+      this._RecepcionBiensrvice
+        .uploadFoto(this.bien.id_Bienes, this.archivoSeleccionado)
+        .subscribe({
+          next: (urlImagen) => {
+            dto.imagen = urlImagen;
+            actualizar();
+          },
+          error: () => this._mensajeService.error('Error al subir imagen ❌'),
+        });
+    } else {
+      // Si no hay archivo, aseguramos que lleve /uploadsBien/
+      if (this.bien?.imagen && !this.bien.imagen.startsWith('/uploadsBien/')) {
+        dto.imagen = `/uploadsBien/ImagenBien/${this.bien.imagen}`;
+      }
+      actualizar();
+    }
+  }
+
+  // Método que llama al servicio de actualización
+  private actualizarBien(dto: UpdateRecepcionBinesDto) {
+    const query = {
+      idCategoria: dto.idCategoria ?? this.bien.idCategoria ?? 0,
+      idAlmacen: dto.idAlmacen ?? this.bien.idAlmacen ?? 1,
+    };
+
+    this._RecepcionBiensrvice.update(this.bien.id_Bienes, dto, query).subscribe({
+      next: (actualizado) => {
+        // Cierra el modal y notifica al componente padre
+        this.activeModal.close('guardado');
+      },
+      error: (err) => {
+        console.error('Error al actualizar bien:', err);
+        this._mensajeService.error('Error al actualizar bien ❌');
+      },
+    });
+  }
+
+  get imagenVistaPrevia(): string | null {
+    const formValue = this.formularioEditar.get('imagen')?.value;
+    if (formValue) return formValue; // base64 o URL temporal
+    return this.bien?.imagen ? `${this._RecepcionBiensrvice.uploadFoto}/${this.bien.imagen}` : null;
   }
 }
-
-private actualizarBien(dto: UpdateRecepcionBinesDto) {
-  const query = {
-    idCategoria: dto.idCategoria ?? 0,
-    idAlmacen: dto.idAlmacen,
-  };
-
-  this._RecepcionBiensrvice.update(this.bien.id_Bienes, dto, query).subscribe({
-    next: (actualizado) => {
-      const lista = this._RecepcionBiensrvice._registros
-        .getValue()
-        .map((b) => (b.id_Bienes === this.bien.id_Bienes ? actualizado : b));
-      this._RecepcionBiensrvice._registros.next(lista);
-
-      this._mensajeService.exito('Bien actualizado correctamente ✅');
-      this._RecepcionBiensrvice.getStockBajo();
-      this.activeModal.close('guardado');
-    },
-    error: (err) => {
-      console.error('Error al actualizar bien', err);
-      this._mensajeService.error('Error al actualizar ❌');
-    },
-  });
-}
-
-
-}
-
-
-
 
 @Component({
   selector: 'app-ModalEliminar',
@@ -216,51 +244,51 @@ private actualizarBien(dto: UpdateRecepcionBinesDto) {
   templateUrl: './ModalEliminar.html',
 })
 export class ModalEliminar {
-@Input() bien!: RegistrarBienDto | any;  ///tiene que ir ani cuando viene de un componente padre 
+  @Input() bien!: RegistrarBienDto | any; ///tiene que ir ani cuando viene de un componente padre
   cargando: boolean = false;
   private _mensajeService = inject(MensajeService);
   private _RecepcionBiensrvice = inject(RecepcionBienesService);
   public activeModal = inject(NgbActiveModal);
   private cdr = inject(ChangeDetectorRef);
 
-ngOnInit() {
-  if (this.bien) {
-    console.log('Bien recibido en el modal:', this.bien);
-    
-    // Verifica si bien es un objeto (no un array)
-    if (Array.isArray(this.bien)) {
-      console.log('Bien es un array, accediendo al primer elemento:', this.bien[0].id_Bienes);
+  ngOnInit() {
+    if (this.bien) {
+      console.log('Bien recibido en el modal:', this.bien);
+
+      // Verifica si bien es un objeto (no un array)
+      if (Array.isArray(this.bien)) {
+        console.log('Bien es un array, accediendo al primer elemento:', this.bien[0].id_Bienes);
+      } else {
+        console.log('Bien es un objeto:', this.bien.id_Bienes);
+      }
     } else {
-      console.log('Bien es un objeto:', this.bien.id_Bienes);
+      console.log('El bien es undefined');
     }
-  } else {
-    console.log('El bien es undefined');
-  }
-}
-
-eliminar() {
-  // Verificar que el id_Bienes esté presente
-  console.log('bien.id_Bienes:', this.bien?.id_Bienes); // Cambié a id_Bienes para que coincida con la propiedad correcta
-  if (!this.bien?.id_Bienes) {
-    console.error('No se encontró id_Bienes');
-    return; // Si no tiene id_Bienes, no sigue con la eliminación
   }
 
-  console.log("ID del bien a eliminar:", this.bien.id_Bienes);
-  this.cargando = true;
-  this._RecepcionBiensrvice.delete(this.bien.id_Bienes).subscribe({
-    next: () => {
-      this.cargando = false;
-      this._mensajeService.exito('Bien eliminado correctamente 🗑️');
-      this.activeModal.close('eliminado');
-    },
-    error: (err) => {
-      this.cargando = false;
-      console.error('Error al eliminar bien', err);
-      this._mensajeService.error('No se pudo eliminar ❌');
-    },
-  });
-}
+  eliminar() {
+    // Verificar que el id_Bienes esté presente
+    console.log('bien.id_Bienes:', this.bien?.id_Bienes); // Cambié a id_Bienes para que coincida con la propiedad correcta
+    if (!this.bien?.id_Bienes) {
+      console.error('No se encontró id_Bienes');
+      return; // Si no tiene id_Bienes, no sigue con la eliminación
+    }
+
+    console.log('ID del bien a eliminar:', this.bien.id_Bienes);
+    this.cargando = true;
+    this._RecepcionBiensrvice.delete(this.bien.id_Bienes).subscribe({
+      next: () => {
+        this.cargando = false;
+        this._mensajeService.exito('Bien eliminado correctamente 🗑️');
+        this.activeModal.close('eliminado');
+      },
+      error: (err) => {
+        this.cargando = false;
+        console.error('Error al eliminar bien', err);
+        this._mensajeService.error('No se pudo eliminar ❌');
+      },
+    });
+  }
 
   cancelar() {
     this.activeModal.dismiss('cancelado');

@@ -2,7 +2,13 @@ import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
-import { NgbModule, NgbPaginationModule, NgbTypeaheadModule, NgbModal, NgbModalConfig } from '@ng-bootstrap/ng-bootstrap';
+import {
+  NgbModule,
+  NgbPaginationModule,
+  NgbTypeaheadModule,
+  NgbModal,
+  NgbModalConfig,
+} from '@ng-bootstrap/ng-bootstrap';
 import { RecargaService } from '../../services/Reload.service';
 import { ModalService } from '../../services/modal.service';
 import { AsignacionBien } from './asignacionBienes/ModalAsignacionSedePrincipal/asignacion-bien';
@@ -17,7 +23,6 @@ import { take } from 'rxjs';
 import { takeUntil } from 'rxjs';
 import { Subject } from 'rxjs';
 
-
 @Component({
   selector: 'app-areaBienes',
   standalone: true,
@@ -29,25 +34,22 @@ import { Subject } from 'rxjs';
     NgbTypeaheadModule,
     NgbPaginationModule,
     RouterLink,
-    RouterOutlet
+    RouterOutlet,
   ],
   templateUrl: './areaBienes.html',
   styleUrls: ['./areaBienes.css'],
   providers: [NgbModalConfig, NgbModal],
-  
 })
 export class AreaBines implements OnInit {
-
-  
   // Servicio
   private _RecepcionBienService = inject(RecepcionBienesService);
-private _mensajes=inject(MensajeService);
+  private _mensajes = inject(MensajeService);
   // Variables
   listaRegistros: RecepcionBinesDto[] = [];
   stockBajo: RecepcionBinesDto[] = [];
   mostrarAlerta = true;
 
-    private destroy$ = new Subject<void>();
+  private destroy$ = new Subject<void>();
   // Paginación
   pageAlmacen = 1;
   pageSizeAlmacen = 5;
@@ -73,29 +75,23 @@ private _mensajes=inject(MensajeService);
       this.abrirModalAsignacion();
     });
 
-     this._RecepcionBienService.stockBajo$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((bajos) => {
-        this.stockBajo = bajos;
-        // Mostramos alerta solo si hay stock bajo
-        this.mostrarAlerta = bajos.length > 0;
-        this.cdr.detectChanges();
-      });
-       // Cargar stock bajo inicialmente
+    this._RecepcionBienService.stockBajo$.pipe(takeUntil(this.destroy$)).subscribe((bajos) => {
+      this.stockBajo = bajos;
+      // Mostramos alerta solo si hay stock bajo
+      this.mostrarAlerta = bajos.length > 0;
+      this.cdr.detectChanges();
+    });
+    // Cargar stock bajo inicialmente
     this._RecepcionBienService.getStockBajo();
-
-
 
     // Cargar registros paginados
     this.cargarRegistrosPaginados();
   }
 
-ngOnDestroy() {
+  ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
   }
-
-  
 
   // ---------------- Modales ---------------- //
   abrirModalAsignacion() {
@@ -108,23 +104,24 @@ ngOnDestroy() {
       (resultado) => {
         if (resultado) console.log('✅ Bien asignado:', resultado);
       },
-      () => console.log('❌ Modal cerrado sin asignar')
+      () => console.log('❌ Modal cerrado sin asignar'),
     );
   }
 
-  AbrirRegistrarNuevo() {
-    const modalRef = this.modalService.open(RegistroBien, {
-      size: 'lg',
-      backdrop: 'static',
-    });
+ AbrirRegistrarNuevo() {
+  const modalRef = this.modalService.open(RegistroBien, {
+    size: 'lg',
+    centered: true,
+    scrollable: true,
+    windowClass: 'registroBienModal'
+  });
 
-    modalRef.result.then(
-      (resultado) => {
-        if (resultado) this.cargarRegistrosPaginados();
-      },
-      () => {}
-    );
-  }
+  modalRef.result.then(
+    (result) => console.log('Modal cerrado con:', result),
+    (reason) => console.log('Modal dismissed', reason)
+  );
+}
+
 
   AbrirActualizar() {
     const modalRef = this.modalService.open(Modalactualizarbien, {
@@ -136,7 +133,7 @@ ngOnDestroy() {
       (resultado) => {
         if (resultado) this.cargarRegistrosPaginados();
       },
-      () => {}
+      () => {},
     );
   }
 
@@ -150,7 +147,7 @@ ngOnDestroy() {
       (resultado) => {
         if (resultado) this.cargarRegistrosPaginados();
       },
-      () => {}
+      () => {},
     );
   }
 
@@ -195,29 +192,16 @@ ngOnDestroy() {
     this.cargarRegistrosPaginados();
   }
 
+  MostarBajoStock() {
+    if (!this.stockBajo || this.stockBajo.length === 0) {
+      this._mensajes.info('No hay productos con stock bajo');
+      return;
+    }
 
-
-MostarBajoStock() {
-  if (!this.stockBajo || this.stockBajo.length === 0) {
-    this._mensajes.info('No hay productos con stock bajo');
-    return;
+    const modalRef = this.modalService.open(ModalBajoStock, {
+      size: 'lg',
+      backdrop: 'static',
+    });
+    modalRef.componentInstance.bienesBajoStock = [...this.stockBajo]; // enviamos copia
   }
-
-  const modalRef = this.modalService.open(ModalBajoStock, {
-    size: 'lg',
-    backdrop: 'static',
-  });
-  modalRef.componentInstance.bienesBajoStock = [...this.stockBajo]; // enviamos copia
 }
-
-
-
-
-
-}
-
-
-
-
-
-

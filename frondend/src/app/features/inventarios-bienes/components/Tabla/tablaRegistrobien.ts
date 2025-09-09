@@ -34,6 +34,7 @@ import { JsonDatePipe } from './json-date.pipe';
 import { CalendarioService } from '../../services/calendario.service'; // Ruta correcta del servicio
 import { StockDto } from '../../Dto/StockDto';
 import { ModalBajoStock } from '../../pages/AreaBienes/ModalBajoStock';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-tabla-recepcion-bienes',
@@ -55,6 +56,8 @@ import { ModalBajoStock } from '../../pages/AreaBienes/ModalBajoStock';
   providers: [DatePipe, { provide: NgbDatepickerI18n, useClass: CalendarioService }],
 })
 export class TablaRegistrobienComponent {
+  @ViewChild('fileInputPreview') fileInputPreview!: ElementRef<HTMLInputElement>;
+
   fechaInicio!: NgbDateStruct; // Fecha de inicio seleccionada
   fechaFin!: NgbDateStruct; // Fecha de fin seleccionada
   formattedDate!: string;
@@ -62,11 +65,11 @@ export class TablaRegistrobienComponent {
   searchSubject = new Subject<string>();
 
   bienSeleccionado: RecepcionBinesDto | null = null;
-
+  private http = inject(HttpClient);
   imagenSeleccionada: string | null = null;
   stockBajo: RecepcionBinesDto[] = [];
   bienesPaginaActual: any[] = [];
-
+  archivoSeleccionado: File | null = null;
   // Inyecciones
   public serviceRecepcion = inject(RecepcionBienesService);
   private _mensajeService = inject(MensajeService);
@@ -96,12 +99,11 @@ export class TablaRegistrobienComponent {
       console.log('Datos de bienes:', bienes); // Verifica la estructura completa de los bienes
     });
 
-      this.serviceRecepcion.refrescarTabla$.subscribe(() => {
-    this.cargarDatos(); // Este método obtiene los registros paginados
-  });
+    this.serviceRecepcion.refrescarTabla$.subscribe(() => {
+      this.cargarDatos(); // Este método obtiene los registros paginados
+    });
 
     this.cargarDatos();
-
   }
 
   onSearchChange(term: string) {
@@ -262,11 +264,12 @@ export class TablaRegistrobienComponent {
       backdrop: 'static',
       keyboard: false,
     });
-    modalRef.componentInstance.bien = { ...bien };
+
+    modalRef.componentInstance.bien = { ...bien, imagen: bien.imagen || null };
 
     modalRef.result.then((resultado) => {
       if (resultado === 'guardado') {
-        this.cargarDatos(); //  refresca tabla después de editar
+        this.cargarDatos(); // 🔹 Refresca la tabla después de guardar
         this.serviceRecepcion.getStockBajo();
       }
     });
@@ -283,8 +286,10 @@ export class TablaRegistrobienComponent {
     });
   }
 
+  ////abrir prviw
   abrirPreview(imagen: string) {
     this.imagenSeleccionada = imagen;
+    this.cdr.detectChanges();
   }
 
   cerrarPreview() {
@@ -335,109 +340,278 @@ export class TablaRegistrobienComponent {
 
   ///////////////////////////////////
 
+  abrirModalBajoStock() {
+    const modalRef = this.modalService.open(ModalBajoStock, { size: 'lg', backdrop: 'static' });
+    modalRef.componentInstance.bienesBajoStock = this.stockBajo;
 
-abrirModalBajoStock() {
-  const modalRef = this.modalService.open(ModalBajoStock, { size: 'lg', backdrop: 'static' });
-  modalRef.componentInstance.bienesBajoStock = this.stockBajo;
+    modalRef.result.then(
+      (dto: StockDto) => {
+        if (!dto) return;
 
-  modalRef.result.then((dto: StockDto) => {
-    if (!dto) return;
+        // Actualiza la fila correspondiente en la tabla
+        const listaActualizada = this.serviceRecepcion._registros
+          .getValue()
+          .map((b) => (b.id_Bienes === dto.Id_Bienes ? { ...b, cantidadTotal: dto.Cantidad } : b));
+        this.serviceRecepcion._registros.next([...listaActualizada]);
 
-    // Actualiza la fila correspondiente en la tabla
-    const listaActualizada = this.serviceRecepcion._registros.getValue().map(b =>
-      b.id_Bienes === dto.Id_Bienes ? { ...b, cantidadTotal: dto.Cantidad } : b
+        // Actualizar stock bajo si lo necesitas
+        this.serviceRecepcion.getStockBajo();
+
+        // Forzar refresco de Angular
+        this.cdr.detectChanges();
+      },
+      () => {
+        // Se ejecuta si el modal se cierra sin cambios
+        console.log('Modal cerrado sin cambios');
+      },
     );
-    this.serviceRecepcion._registros.next([...listaActualizada]);
+  }
 
-    // Actualizar stock bajo si lo necesitas
-    this.serviceRecepcion.getStockBajo();
+  eliminarBien(bien: any) {
+    if (!bien?.id_Bienes) return;
 
-    // Forzar refresco de Angular
-    this.cdr.detectChanges();
-  }, () => {
-    // Se ejecuta si el modal se cierra sin cambios
-    console.log('Modal cerrado sin cambios');
-  });
-}
+    this.serviceRecepcion.delete(bien.id_Bienes).subscribe({
+      next: () => {
+        // ✅ el servicio ya actualiza la lista y lanza mensaje de éxito
+        console.log(`Bien eliminado: ${bien.nombre}`);
+      },
+      error: (err) => {
+        console.error('Error eliminando bien:', err);
+        // ❌ el servicio ya muestra el mensaje de error, aquí solo log
+      },
+    });
+  }
 
+  ////evento drag
+  draggedBien: any = null;
+  draggingBien = false;
+  hoverTrashBien = false;
 
+  onDragStartBien(bien: any, event: DragEvent) {
+    console.log('Arrastrando bien:', bien);
+    this.draggedBien = bien;
+    this.draggingBien = true;
 
-eliminarBien(bien: any) {
-  if (!bien?.id_Bienes) return;
-
-  this.serviceRecepcion.delete(bien.id_Bienes).subscribe({
-    next: () => {
-      // ✅ el servicio ya actualiza la lista y lanza mensaje de éxito
-      console.log(`Bien eliminado: ${bien.nombre}`);
-    },
-    error: (err) => {
-      console.error('Error eliminando bien:', err);
-      // ❌ el servicio ya muestra el mensaje de error, aquí solo log
+    if (event.dataTransfer) {
+      event.dataTransfer.setData('text', JSON.stringify(bien));
     }
-  });
-}
+  }
 
+  isShaking = false;
 
+  onDropTrashBien(event: DragEvent) {
+    event.preventDefault();
+    this.hoverTrashBien = false;
 
-////evento drag 
-draggedBien: any = null;
-draggingBien = false;
-hoverTrashBien = false;
+    let bien: any = this.draggedBien;
 
+    if (!bien && event.dataTransfer) {
+      const data = event.dataTransfer.getData('text');
+      if (data) bien = JSON.parse(data);
+    }
 
-onDragStartBien(bien: any, event: DragEvent) {
-  console.log('Arrastrando bien:', bien);
-  this.draggedBien = bien;
-  this.draggingBien = true;
+    if (bien?.id_Bienes) {
+      this.eliminarBien(bien); // tu método de eliminación
+    } else {
+      this._mensajeService.error('No se puede eliminar: bien no válido');
+    }
 
-  if (event.dataTransfer) {
-    event.dataTransfer.setData('text', JSON.stringify(bien));
+    this.draggedBien = null;
+    this.draggingBien = false;
+
+    // Activa el efecto shake
+    this.isShaking = true;
+    setTimeout(() => (this.isShaking = false), 400);
+  }
+
+  onDragOverTrashBien(event: DragEvent) {
+    event.preventDefault();
+    this.hoverTrashBien = true;
+  }
+
+  onDragEndBien() {
+    this.draggedBien = null;
+    this.draggingBien = false;
+    this.hoverTrashBien = false;
+  }
+
+  // Abre el input de archivo oculto
+  triggerFileInputPreview() {
+    this.fileInputPreview.nativeElement.click();
+  }
+
+  //////Busqueda internet
+
+  urlImagen: string = '';
+
+  cargarImagenDesdeURL() {
+    const codigo = this.urlImagen?.trim();
+
+    if (!codigo) {
+      this._mensajeService.error('Debe ingresar un código o referencia de imagen ❌');
+      return;
+    }
+
+    console.log('🔎 Buscando en backend con código:', codigo);
+
+    this.serviceRecepcion.getImagenPorCodigo(codigo).subscribe({
+      next: (url: string) => {
+        if (url) {
+          console.log('✅ Imagen encontrada en backend:', url);
+          this.imagenSeleccionada = url; // backend devuelve la URL completa
+        } else {
+          console.warn('⚠️ No encontrada en backend, probando Google...');
+          this.buscarEnGoogle(codigo);
+        }
+        this.urlImagen = ''; // limpiar input
+      },
+      error: (err) => {
+        console.warn('⚠️ Error en backend, probando Google...', err);
+        this.buscarEnGoogle(codigo);
+      },
+    });
+  }
+
+  private buscarEnGoogle(query: string) {
+    console.log('🌍 Buscando en Google con query:', query);
+    this.serviceRecepcion.buscarImagenGoogle(query).subscribe({
+      next: (urlGoogle: string) => {
+        if (urlGoogle) {
+          console.log('🌍 Imagen encontrada en Google:', urlGoogle);
+
+          this.imagenSeleccionada = urlGoogle;
+          this.setNuevaImagenDesdeUrl(urlGoogle);
+        } else {
+          this._mensajeService.error('No se encontró imagen ni en backend ni en Google ❌');
+        }
+        this.urlImagen = '';
+      },
+      error: (err) => {
+        console.error('❌ Error en búsqueda Google:', err);
+        this._mensajeService.error('Error al buscar imagen en Google ❌');
+      },
+    });
+  }
+
+  ///////guardar imagen busqueda url o codigo
+guardarImagen(idBienes: number) {
+  if (!idBienes) return;
+
+  // Caso 1: usuario seleccionó una imagen local
+  if (this.nuevaImagenFile) {
+    this.serviceRecepcion.uploadFoto(idBienes, this.nuevaImagenFile).subscribe({
+      next: (url) => {
+        this._mensajeService.exito("Se guardo con exito la imagen")
+        console.log("Imagen subida desde archivo:", url);
+        this.imagenSeleccionada = url;
+        this.nuevaImagenFile = null; // limpiar
+        this.cerrarPreview();
+
+          this.serviceRecepcion.getRegistrosPaginados().subscribe(() => {
+      this.cdr.detectChanges();
+    });
+      },
+      error: (err) => {
+        console.error("Error al subir archivo:", err);
+         this._mensajeService.error("eror al subir la imagen")
+      }
+    });
+  }
+  // Caso 2: viene de Google o URL externa
+  else if (this.urlImagen) {
+    this.serviceRecepcion.guardarImagenDesdeUrl(idBienes, this.urlImagen).subscribe({
+      next: (url) => {
+        console.log("Imagen guardada desde URL:", url);
+         this._mensajeService.exito("Se guardo con exito la imagen")
+        this.imagenSeleccionada = url;
+        this.urlImagen = "";
+        this.cerrarPreview();
+      },
+      error: (err) => {
+        console.error("Error al guardar desde URL:", err);
+         this._mensajeService.error("eror al subir la imagen")
+      }
+    });
   }
 }
 
-isShaking = false;
+    /////evento activacion btn cuando cargaimagen
+    
+    nuevaImagenFile: File | null = null;
 
-onDropTrashBien(event: DragEvent) {
-  event.preventDefault();
-  this.hoverTrashBien = false;
+  private async setNuevaImagenDesdeUrl(url: string) {
+    const response = await fetch(url);
+    const blob = await response.blob();
 
-  let bien: any = this.draggedBien;
+    // Crear un archivo en memoria con el blob
+    const file = new File([blob], 'imagen-descargada.jpg', { type: blob.type });
 
-  if (!bien && event.dataTransfer) {
-    const data = event.dataTransfer.getData('text');
-    if (data) bien = JSON.parse(data);
+    this.nuevaImagenFile = file; // ✅ Esto activará el botón
+    this.imagenSeleccionada = url; // Para mostrarla en el modal
   }
 
-  if (bien?.id_Bienes) {
-    this.eliminarBien(bien); // tu método de eliminación
-  } else {
-    this._mensajeService.error('No se puede eliminar: bien no válido');
+
+  onNuevaImagenSeleccionada(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    // Validación: solo imágenes
+    if (!file.type.startsWith('image/')) {
+      this._mensajeService.error('Solo se permiten archivos de imagen');
+      return;
+    }
+
+    // Leer imagen para mostrar preview
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.imagenSeleccionada = reader.result as string; // Preview
+      if (this.bienSeleccionado) {
+        this.bienSeleccionado.imagen = reader.result as string; // Actualiza bien
+      }
+    };
+    reader.readAsDataURL(file);
   }
 
-  this.draggedBien = null;
-  this.draggingBien = false;
+  // Limpia la imagen seleccionada
+  limpiarPreview() {
+    this.imagenSeleccionada = null;
+    if (this.fileInputPreview) this.fileInputPreview.nativeElement.value = '';
+  }
 
-  // Activa el efecto shake
-  this.isShaking = true;
-  setTimeout(() => (this.isShaking = false), 400); 
-}
+  ///////imagen preview zoom & arrastre
+  zoomLevel = 1;
+  position = { x: 0, y: 0 };
+  dragging = false;
+  startDrag = { x: 0, y: 0 };
 
+  onWheelPreview(event: WheelEvent) {
+    event.preventDefault();
+    if (event.deltaY < 0) {
+      this.zoomLevel += 0.1; // acercar
+    } else {
+      this.zoomLevel = Math.max(1, this.zoomLevel - 0.1); // alejar, mínimo 1x
+    }
+  }
 
+  // Cuando empieza a arrastrar
+  onMouseDown(event: MouseEvent) {
+    this.dragging = true;
+    this.startDrag = {
+      x: event.clientX - this.position.x,
+      y: event.clientY - this.position.y,
+    };
+  }
 
-onDragOverTrashBien(event: DragEvent) {
-  event.preventDefault();
-  this.hoverTrashBien = true; 
-}
+  // Cuando mueve el mouse
+  onMouseMove(event: MouseEvent) {
+    if (!this.dragging) return;
+    this.position.x = event.clientX - this.startDrag.x;
+    this.position.y = event.clientY - this.startDrag.y;
+  }
 
-
-
-onDragEndBien() {
-  this.draggedBien = null;
-  this.draggingBien = false;
-  this.hoverTrashBien = false; 
-}
-
-
-
-
+  // Cuando suelta el mouse
+  onMouseUp() {
+    this.dragging = false;
+  }
 }

@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microservicio_Inventarios_Bienes.Dtos;
+﻿using Microservicio_Inventarios_Bienes.Dtos;
 using Microservicio_Inventarios_Bienes.Service.IService;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json.Linq;
+using System.Text.Json;
 
 namespace Microservicio_Inventarios_Bienes.Controllers
 {
@@ -11,11 +13,21 @@ namespace Microservicio_Inventarios_Bienes.Controllers
     public class RecepcionBinesController : ControllerBase
     {
         private readonly IRecepcionBinesService _service;
+        private readonly IWebHostEnvironment _env;
+        private readonly IHttpClientFactory _httpFactory;
+        private readonly IConfiguration _config;
 
-        public RecepcionBinesController(IRecepcionBinesService service)
+        public RecepcionBinesController(IRecepcionBinesService service,
+                                        IWebHostEnvironment env,
+                                        IHttpClientFactory httpFactory,
+                                        IConfiguration config)
         {
             _service = service;
+            _env = env;
+            _httpFactory = httpFactory;
+            _config = config;
         }
+
 
         // GET: api/RecepcionBines
         [HttpGet]
@@ -58,6 +70,8 @@ namespace Microservicio_Inventarios_Bienes.Controllers
       [FromQuery] int idCategoria,
       [FromQuery] int idAlmacen)
         {
+
+
             if (dto == null)
                 return BadRequest("El objeto DTO no puede ser nulo");
             var usuario = User.Identity?.Name ?? "Desconocido";
@@ -174,7 +188,7 @@ namespace Microservicio_Inventarios_Bienes.Controllers
                 return BadRequest("La imagen es requerida.");
 
             var fileName = $"{Guid.NewGuid()}{Path.GetExtension(foto.FileName)}";
-            var filePath = Path.Combine("wwwroot/uploads/ImagenBien", fileName);
+            var filePath = Path.Combine("wwwroot/uploadsBien/ImagenBien", fileName);
             Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
 
             using (var stream = new FileStream(filePath, FileMode.Create))
@@ -182,13 +196,104 @@ namespace Microservicio_Inventarios_Bienes.Controllers
                 await foto.CopyToAsync(stream);
             }
 
-            var fotoUrl = $"/uploads/ImagenBien/{fileName}";
+            var fotoUrl = $"/uploadsBien/ImagenBien/{fileName}";
 
             // Llamada al nuevo método del service
             await _service.UpdateFotoAsync(id, fotoUrl);
 
             return Ok(new { message = "Foto subida correctamente", url = fotoUrl });
         }
+
+        [HttpGet("imagen/{codigo}")]
+        public IActionResult GetImagenPorCodigo(string codigo)
+        {
+            var carpeta = Path.Combine(_env.WebRootPath, "uploadsBien", "ImagenBien");
+
+            // busca cualquier extensión (jpg, png, jpeg, etc.)
+            var archivo = Directory.GetFiles(carpeta, $"{codigo}.*").FirstOrDefault();
+
+            if (archivo == null)
+                return NotFound(new { message = "Imagen no encontrada en servidor" });
+
+            var nombreArchivo = Path.GetFileName(archivo);
+            var url = $"{Request.Scheme}://{Request.Host}/uploadsBien/ImagenBien/{nombreArchivo}";
+
+            return Ok(url);
+        }
+
+
+        [HttpGet("buscar-imagen-google")]
+        public async Task<IActionResult> BuscarImagenGoogle([FromQuery] string query)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+                return BadRequest(new { message = "query requerido" });
+
+            var apiKey = _config["Google:ApiKey"];
+            var cx = _config["Google:SearchEngineId"];
+
+            if (string.IsNullOrEmpty(apiKey) || string.IsNullOrEmpty(cx))
+                return StatusCode(500, new { message = "Google API key / SearchEngineId no configurados" });
+
+            var client = _httpFactory.CreateClient();
+            var url =
+                $"https://www.googleapis.com/customsearch/v1?q={Uri.EscapeDataString(query)}&searchType=image&num=1&cx={cx}&key={apiKey}&safe=active";
+
+            var resp = await client.GetAsync(url);
+            if (!resp.IsSuccessStatusCode)
+            {
+                var body = await resp.Content.ReadAsStringAsync();
+                return StatusCode((int)resp.StatusCode, new { message = "Error API Google", detail = body });
+            }
+
+            var json = await resp.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(json);
+
+            var items = doc.RootElement.GetProperty("items");
+            if (items.GetArrayLength() == 0)
+                return NotFound(new { message = "No se encontró imagen en Google para ese query" });
+
+            var firstItem = items[0];
+
+            string? imageUrl =
+                firstItem.TryGetProperty("link", out var link) ? link.GetString() :
+                firstItem.TryGetProperty("image", out var image) && image.TryGetProperty("thumbnailLink", out var thumb) ? thumb.GetString() :
+                firstItem.TryGetProperty("image", out var image2) && image2.TryGetProperty("contextLink", out var context) ? context.GetString() :
+                null;
+
+            if (string.IsNullOrEmpty(imageUrl))
+                return NotFound(new { message = "No se encontró imagen válida en Google" });
+
+            return Ok(new { url = imageUrl });
+        }
+
+
+        ///guardar imagen desde URL externa
+
+        [HttpPost("upload-photo-from-url/{idBienes}")]
+        public async Task<IActionResult> UploadPhotoFromUrl(int idBienes, [FromBody] string imageUrl)
+        {
+            try
+            {
+                using var httpClient = new HttpClient();
+                var imageBytes = await httpClient.GetByteArrayAsync(imageUrl);
+
+                // Generar nombre único
+                var fileName = $"{Guid.NewGuid()}.jpg";
+                var filePath = Path.Combine("wwwroot/uploadsBien/ImagenBien", fileName);
+
+                await System.IO.File.WriteAllBytesAsync(filePath, imageBytes);
+
+                var url = $"{Request.Scheme}://{Request.Host}/uploadsBien/ImagenBien/{fileName}";
+
+                // TODO: actualizar el registro del bien en BD con la URL
+                return Ok(new { url });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
 
 
 

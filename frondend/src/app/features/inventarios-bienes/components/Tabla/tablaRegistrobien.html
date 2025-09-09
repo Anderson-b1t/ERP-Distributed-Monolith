@@ -139,12 +139,14 @@
               <td>
                 <img
                   *ngIf="bien.imagen"
-                  [src]="'data:image/png;base64,' + bien.imagen"
+                  [src]="serviceRecepcion.getImagenCompleta(bien.imagen)"
+                  alt="{{ bien.nombre }}"
                   class="img-thumbnail"
                   style="width: 50px; height: 50px; object-fit: cover; cursor: pointer"
-                  (click)="abrirPreview('data:image/png;base64,' + bien.imagen)"
+                  (click)="abrirPreview(serviceRecepcion.getImagenCompleta(bien.imagen)!)"
                 />
               </td>
+
               <td>
                 <i
                   class="bi bi-pencil-square text-primary me-3"
@@ -181,14 +183,83 @@
         *ngIf="imagenSeleccionada"
         style="display: block; background: rgba(0, 0, 0, 0.6)"
       >
-        <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-dialog modal-xxl modal-dialog-centered">
           <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title">Vista previa</h5>
+            <!-- Header -->
+            <div class="modal-header justify-content-between align-items-center">
+              <h5 class="modal-title mb-0 text-center flex-grow-1">Vista previa</h5>
               <button type="button" class="btn-close" (click)="cerrarPreview()"></button>
             </div>
-            <div class="modal-body text-center">
-              <img [src]="imagenSeleccionada" class="img-fluid rounded border" />
+
+            <!-- Body -->
+            <div class="modal-body">
+              <div class="input-group w-100">
+                <input
+                  type="text"
+                  class="form-control"
+                  name="urlImagen"
+                  placeholder="Pega URL o código de imagen"
+                  [(ngModel)]="urlImagen"
+                />
+                <button
+                  class="btn btn-outline-success"
+                  type="button"
+                  (click)="cargarImagenDesdeURL()"
+                  title="Cargar imagen desde URL"
+                >
+                  <i class="bi bi-search"></i> Cargar
+                </button>
+              </div>
+
+              <!-- Preview de imagen -->
+              <div
+                class="text-center border rounded p-2"
+                style="background-color: #f8f9fa; max-height: 700px; overflow: hidden"
+                (mousemove)="onMouseMove($event)"
+                (mouseup)="onMouseUp()"
+                (mouseleave)="onMouseUp()"
+              >
+                <img
+                  *ngIf="imagenSeleccionada"
+                  [src]="imagenSeleccionada"
+                  alt="Imagen del bien"
+                  class="preview-img"
+                  (mousedown)="onMouseDown($event)"
+                  (wheel)="onWheelPreview($event)"
+                  [style.transform]="
+                    'scale(' +
+                    zoomLevel +
+                    ') translate(' +
+                    position.x / zoomLevel +
+                    'px,' +
+                    position.y / zoomLevel +
+                    'px)'
+                  "
+                  [style.cursor]="zoomLevel > 1 ? 'grab' : 'default'"
+                  style="max-width: 100%; max-height: 100%"
+                />
+              </div>
+
+              <!-- Input de archivo oculto -->
+              <input
+                type="file"
+                #fileInputPreview
+                style="display: none"
+                (change)="onNuevaImagenSeleccionada($event)"
+                accept="image/*"
+              />
+
+              <div class="input-group mb-3">
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  [disabled]="!bienSeleccionado || !nuevaImagenFile"
+                  (click)="guardarImagen(bienSeleccionado?.id_Bienes!)"
+                  title="Guardar imagen"
+                >
+                  <i class="bi bi-floppy"></i> Guardar
+                </button>
+              </div>
             </div>
           </div>
         </div>

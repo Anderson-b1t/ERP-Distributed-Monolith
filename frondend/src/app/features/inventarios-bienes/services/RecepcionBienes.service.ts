@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
 import { Observable, BehaviorSubject, throwError, of } from 'rxjs';
-import { tap, catchError, map } from 'rxjs/operators';
+import { tap, catchError, map, switchMap } from 'rxjs/operators';
 import { MensajeService } from 'src/app/features/inventarios-bienes/services/eventos.service';
 import {
   RecepcionBinesDto,
@@ -16,7 +16,7 @@ import {
 export class RecepcionBienesService {
   private endpoint = environment.apiURL;
   private Urlbase = `${this.endpoint}RecepcionBines`;
-  private urlBase2 = 'https://localhost:7264/api/Imagenes';
+  private urlBase2 = 'https://localhost:7264/uploadsBien/ImagenBien/';
 
   // BehaviorSubjects para manejo de tabla y estados
   public _loading = new BehaviorSubject<boolean>(false);
@@ -40,6 +40,7 @@ export class RecepcionBienesService {
   filtrarStockBajo: boolean = false;
   fechaInicio: string | null = null; // formato: 'yyyy-MM-dd'
   fechaFin: string | null = null;
+  imagen: string | null = null;
 
   sortColumn: string = '';
   sortDirection: string = '';
@@ -49,10 +50,31 @@ export class RecepcionBienesService {
     private mensaje: MensajeService,
   ) {}
 
-
   emitirRecarga() {
     this.refrescarTabla$.next();
   }
+
+
+
+getImagenCompleta(nombreImagen: string | null): string | null {
+  return nombreImagen ? `${this.urlBase2}${nombreImagen}` : null;
+}
+
+getImagenPorCodigo(codigo: string): Observable<string> {
+  console.log("🔎 buscando en backend con codigo:", codigo);
+  return this.http.get(`${this.Urlbase}/imagen/${encodeURIComponent(codigo)}`, {
+    responseType: 'text'  
+  });
+}
+
+
+buscarImagenGoogle(query: string): Observable<string> {
+  console.log("🌍 buscando en Google con query:", query);
+  return this.http.get<{ url: string }>(`${this.Urlbase}/buscar-imagen-google?query=${encodeURIComponent(query)}`)
+    .pipe(map(r => r.url));
+}
+
+
 
   // ---------------------- CRUD ---------------------- //
   getAll(): Observable<RecepcionBinesDto[]> {
@@ -110,26 +132,53 @@ export class RecepcionBienesService {
     );
   }
 
-  // Servicio
-delete(id: number) {
-  return this.http.delete(`${this.Urlbase}/${id}`).pipe(
-    tap(() => {
-      const lista = this._registros.getValue().filter((b) => b.id_Bienes !== id);
-      this._registros.next(lista);
 
-      // 👇 recalcula el total y vuelve a pedir datos paginados
-      this._total.next(this._registros.getValue().length);
-      this.getRegistrosPaginados().subscribe();
 
-      this.mensaje.exito('Bien eliminado correctamente ✅');
-    }),
-    catchError((err) => {
-      this.mensaje.error('No se pudo eliminar ❌');
-      return throwError(() => err);
-    }),
+uploadFoto(idBienes: number, file: File) {
+  const formData = new FormData();
+  formData.append("foto", file);
+
+  return this.http.post<{ url: string }>(
+    `${this.Urlbase}/upload-photo/${idBienes}`,
+    formData
+  ).pipe(
+    map((response: any) => response.url) // URL devuelta por backend
   );
 }
 
+
+
+
+guardarImagenDesdeUrl(idBienes: number, url: string): Observable<string> {
+  return this.http.post<{ url: string }>(
+    `${this.Urlbase}/upload-photo-from-url/${idBienes}`,
+    JSON.stringify(url),
+    { headers: { 'Content-Type': 'application/json' } }
+  ).pipe(map(r => r.url));
+}
+
+
+
+
+  // Servicio
+  delete(id: number) {
+    return this.http.delete(`${this.Urlbase}/${id}`).pipe(
+      tap(() => {
+        const lista = this._registros.getValue().filter((b) => b.id_Bienes !== id);
+        this._registros.next(lista);
+
+        // 👇 recalcula el total y vuelve a pedir datos paginados
+        this._total.next(this._registros.getValue().length);
+        this.getRegistrosPaginados().subscribe();
+
+        this.mensaje.exito('Bien eliminado correctamente ✅');
+      }),
+      catchError((err) => {
+        this.mensaje.error('No se pudo eliminar ❌');
+        return throwError(() => err);
+      }),
+    );
+  }
 
   // ---------------------- Registro masivo ---------------------- //
   registrarMasivo(archivo: File) {
@@ -178,27 +227,33 @@ delete(id: number) {
 
   // ---------------------- Paginación ---------------------- //
 
-  getRegistrosPaginados() {
-    this._loading.next(true);
+ getRegistrosPaginados() {
+  this._loading.next(true);
 
-    return this.http
-      .get<{
-        registros: RecepcionBinesDto[];
-        total: number;
-      }>(`${this.Urlbase}/paginado?page=${this.page}&pageSize=${this.pageSize}&searchTerm=${encodeURIComponent(this.searchTerm)}&filtrarStockBajo=${this.filtrarStockBajo}&fechaInicio=${this.fechaInicio ?? ''}&fechaFin=${this.fechaFin ?? ''}`)
-      .pipe(
-        tap((res) => {
-          this._registros.next(res.registros);
-          this._total.next(res.total);
-          this._loading.next(false);
-        }),
-        catchError((err) => {
-          this._loading.next(false);
-          this.mensaje.error('Error al cargar registros');
-          return throwError(() => err);
-        }),
-      );
-  }
+  return this.http
+    .get<{ registros: RecepcionBinesDto[]; total: number }>(
+      `${this.Urlbase}/paginado?page=${this.page}&pageSize=${this.pageSize}&searchTerm=${encodeURIComponent(this.searchTerm)}&filtrarStockBajo=${this.filtrarStockBajo}&fechaInicio=${this.fechaInicio ?? ''}&fechaFin=${this.fechaFin ?? ''}`
+    )
+    .pipe(
+      tap((res) => {
+        // Extraemos solo el nombre de la imagen
+        const registrosTransformados: RecepcionBinesDto[] = res.registros.map(registro => ({
+          ...registro,
+          imagen: registro.imagen ? registro.imagen.split('/').pop() || null : null
+        }));
+
+        this._registros.next(registrosTransformados);
+        this._total.next(res.total);
+        this._loading.next(false);
+      }),
+      catchError((err) => {
+        this._loading.next(false);
+        this.mensaje.error('Error al cargar registros');
+        return throwError(() => err);
+      }),
+    );
+}
+
 
   // ---------------------- Actualizar Stock ---------------------- //
   updateStock(id: number, cantidad: number) {
@@ -219,18 +274,7 @@ delete(id: number) {
       );
   }
 
-  uploadFoto(idBienes: number, file: File): Observable<string> {
-    const formData = new FormData();
-    formData.append('foto', file);
+
+
   
-    return this.http.post<{ message: string; url: string }>(
-      `${this.urlBase2}/upload-photo/${idBienes}`,
-      formData
-    ).pipe(
-      map(response => response.url) // Retornar la ruta completa: /uploads/empleados/abc123.jpg
-    );
-  }
-
-
-
 }

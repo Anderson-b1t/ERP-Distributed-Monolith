@@ -164,3 +164,13 @@ button.btn-secondary.mt-2 {
   transform: translateY(-4px);
   box-shadow: 0 6px 20px rgba(0,0,0,0.15);
 }
+/* Corrige inputs dentro de input-group */
+.input-group .form-control {
+  margin-bottom: 0 !important; /* elimina el espacio extra */
+  border-radius: 0.375rem 0 0 0.375rem !important; /* esquinas izq. redondeadas */
+}
+
+.input-group .btn {
+  margin-bottom: 0 !important;
+  border-radius: 0 0.375rem 0.375rem 0 !important; /* esquinas der. redondeadas */
+}
