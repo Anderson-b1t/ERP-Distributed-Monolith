@@ -37,14 +37,9 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
                         Marca = bien.marca,
                         Codigo = bien.codigo,
                         Descripcion = bien.descripcion,
+                        Imagen=bien.imagen,
                         
                     };
-
-                    if (bien.imagen != null )
-                    {
-                        maquina.Imagen = Convert.ToBase64String(bien.imagen);
-                    }
-
                     listaMaquinas.Add(maquina);
                 }
 

@@ -9,7 +9,7 @@ public class Bienes
     public string? unidad { get; set; }
     public int? id_categoria { get; set; }
     public string? descripcion { get; set; }
-    public byte[]? imagen { get; set; }
+    public string? imagen { get; set; }
 
      
 }
