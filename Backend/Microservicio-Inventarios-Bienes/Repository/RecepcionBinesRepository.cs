@@ -141,8 +141,7 @@ namespace Microservicio_Inventarios_Bienes.Repository
         {
             using var conn = _context.CreateConnection();
 
-            // ⚡ Ya no necesitamos convertir Base64 a byte[]
-            // dto.Imagen ya es string (URL o texto)
+          
 
             await conn.ExecuteAsync(
                 "sp_ActualizarRecepcionBien", // asegúrate de que el SP acepte NVARCHAR(MAX) para Imagen
@@ -329,7 +328,7 @@ namespace Microservicio_Inventarios_Bienes.Repository
                         dto.Codigo,
                         dto.CantidadTotal,
                         dto.Unidad,
-                        Fecha = dto.Fecha.ToString("dd/MM/yyyy"),
+                        Fecha = dto.Fecha?.ToString("dd/MM/yyyy"),
                         NombreCategoria = dto.CategoriaNombre,
                         dto.Imagen,
                         IdTipoBienPorDefecto = idTipoBienPorDefecto

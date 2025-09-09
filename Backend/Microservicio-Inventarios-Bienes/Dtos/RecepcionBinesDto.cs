@@ -10,7 +10,7 @@ namespace Microservicio_Inventarios_Bienes.Dtos
         public string? Codigo { get; set; }
         public int? CantidadTotal { get; set; }
         public string? Unidad { get; set; }
-        public DateTime Fecha { get; set; }   // viene de la tabla stock
+        public DateTime? Fecha { get; set; }   // viene de la tabla stock
         public string? TipoMovimiento { get; set; } // viene de la tabla Stock
         public string? CategoriaNombre { get; set; } // viene de la tabla categorias
         public string? Descripcion { get; set; }
@@ -31,11 +31,12 @@ namespace Microservicio_Inventarios_Bienes.Dtos
         public string? Codigo { get; set; }
         public int? CantidadTotal { get; set; }
         public string? Unidad { get; set; }
-        public DateTime Fecha { get; set; }   // viene de la tabla stock
+        public DateTime? Fecha { get; set; }   // viene de la tabla stock
         public string? TipoMovimiento { get; set; } //viene de la tabla Stock
         public string? CategoriaNombre { get; set; } //viene de la tabla categorias
         public string? Descripcion { get; set; }
-        public string? Imagen { get; set; }
+        public IFormFile? Foto { get; set; } // Archivo que se subirá
+        public string? Imagen { get; set; }  // URL/ruta anterior (si no se sube nueva)
         public int IdCategoria { get; set; }
         public int IdAlmacen { get; set; }
 

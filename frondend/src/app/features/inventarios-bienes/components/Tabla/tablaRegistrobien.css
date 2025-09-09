@@ -75,15 +75,18 @@
   cursor: pointer;
 }
 
-/* Botones más separados y uniformes */
-.btn, .btn-warning, .btn-secondary {
+/* Botones más separados y uniformes SOLO dentro de tablas */
+.table td .btn, 
+.table td .btn-warning, 
+.table td .btn-secondary {
   min-width: 120px;
   border-radius: 0.25rem;
   font-weight: 500;
   transition: transform 0.2s ease;
 }
 
-.btn-warning:hover, .btn-secondary:hover {
+.btn-warning:hover, 
+.btn-secondary:hover {
   transform: scale(1.05);
 }
 
@@ -162,13 +165,6 @@ ngb-pagination {
   max-height: 80vh;
 }
 
-
-
-
-
-
-
-
 /* Estilo para el datepicker */
 .ngb-datepicker {
   margin-bottom: 20px;
@@ -198,8 +194,6 @@ ngb-pagination {
   background-color: #ddd;
 }
 
-
-
 .datepicker-container {
   display: flex;
   justify-content: center;
@@ -212,8 +206,6 @@ button.custom-date-class {
 .calendar-container {
   overflow: visible; /* permite que el popup se muestre completo */
 }
-
-
 
 .range-selected {
   background-color: #007bff;  /* Azul */
@@ -228,7 +220,6 @@ button.custom-date-class {
   background-color: #f0f4ff; /* azul suave */
   border: 1px solid #d0d7e2;
 }
-
 
 .trash-bin {
   background: #f8d7da;
@@ -248,7 +239,6 @@ button.custom-date-class {
   color: #fff !important;
 }
 
-
 @keyframes shake {
   0% { transform: translateX(0); }
   20% { transform: translateX(-5px); }
@@ -261,3 +251,51 @@ button.custom-date-class {
 .trash-bin.shake {
   animation: shake 0.4s ease-in-out;
 }
+
+.preview-img {
+  max-height: 80vh;   /* Ocupa 80% de la altura de la pantalla */
+  width: auto;
+  object-fit: contain; /* Ajusta sin recortar */
+  image-rendering: auto; /* mantiene suavidad y nitidez */
+}
+
+.preview-img:hover {
+  transform: scale(1.5); /* aumenta 1.5x al pasar mouse */
+  cursor: zoom-in;
+}
+
+/* Fuerza al input-group a comportarse como flex fila */
+.input-group {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;  
+  width: 100%;
+}
+
+.input-group .form-control {
+  flex: 1 1 auto !important;   /* el input crece y ocupa todo el espacio */
+}
+
+.input-group .btn {
+  flex: 0 0 auto !important;   /* el botón solo lo que necesite */
+  min-width: auto !important;  /* 👈 anula el min-width global */
+}
+
+.modal-xxl {
+  max-width: 60% !important; /* ancho personalizado */
+  width: 70% !important;
+  height: 40%  !important;
+}
+.modal-content {
+  height: 90%;
+}
+
+.modal-xxl img {
+  width: 600px;      /* ancho fijo */
+  height: 300px;     /* alto fijo */
+  object-fit: contain; /* mantiene la proporción dentro del cuadro */
+  display: block;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+

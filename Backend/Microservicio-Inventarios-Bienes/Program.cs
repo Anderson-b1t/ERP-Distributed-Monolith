@@ -61,12 +61,34 @@ builder.Services.AddScoped<IAsignarBienService, AsignarBienService>();
 builder.Services.AddScoped<IHistorialBienesService, HistorialBienesService>();
 builder.Services.AddScoped<IRecepcionBinesService, RecepcionBinesService>();
 
+builder.Services.AddHttpClient();
+
 // Configuración de controladores y JSON
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
     });
+
+
+
+
+
+// ---------------------
+// 2. CORS - Permitir origen Angular
+// ---------------------
+var origenesPermitidos = builder.Configuration["OrigenesPermitidos"];
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("PermitirFrontend", policy =>
+    {
+        policy.WithOrigins(origenesPermitidos!) // ← desde appsettings.json
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
 
 // ---------------------
 // 3. Configuración de Swagger con OpenAPI 3.x
@@ -134,13 +156,6 @@ app.UseHttpsRedirection();
 
 // Configuración de archivos estáticos
 app.UseStaticFiles(); // Archivos wwwroot
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(
-        Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads")),
-    RequestPath = "/uploads"
-});
-
 // ---------------------
 // 7. Swagger UI
 // ---------------------
