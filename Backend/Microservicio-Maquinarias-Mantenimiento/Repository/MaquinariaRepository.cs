@@ -57,14 +57,6 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
         {
             using var connection = _context.CreateConnection();
 
-            string? fotoUrl = null;
-
-            // Procesar la imagen si existe (ahora es base64 string)
-            if (!string.IsNullOrEmpty(dto.Imagen))
-            {
-                // Convertir base64 a archivo físico
-                fotoUrl = await GuardarImagenDesdeBase64(dto.Imagen);
-            }
 
             var parameters = new
             {
@@ -74,10 +66,10 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
                 dto.Unidad,
                 IdCategoria = 2,
                 dto.Descripcion,
-                Imagen = fotoUrl ?? (object)DBNull.Value, // ← Manejo de null para SQL
+                Imagen = dto.Imagen ?? (object)DBNull.Value, // ← Manejo de null para SQL
                 dto.IdAlmacen,
                 Fecha = DateTime.Now,
-                Usuario = "Mecanico" 
+                Usuario = "Mecanico"
             };
 
             return await connection.ExecuteScalarAsync<int>(
@@ -87,55 +79,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
             );
         }
 
-        // Método auxiliar para guardar imagen desde base64
-        private async Task<string?> GuardarImagenDesdeBase64(string base64String)
-        {
-            if (string.IsNullOrEmpty(base64String))
-                return null;
-
-            try
-            {
-                // Extraer el contenido base64
-                var base64Data = base64String.Contains(",")
-                    ? base64String.Split(',')[1]
-                    : base64String;
-
-                if (string.IsNullOrEmpty(base64Data))
-                    return null;
-
-                // Detectar formato
-                var format = base64String.StartsWith("data:image/jpeg") ? ".jpg" :
-                             base64String.StartsWith("data:image/png") ? ".png" :
-                             base64String.StartsWith("data:image/gif") ? ".gif" : ".jpg";
-
-                // Generar nombre único
-                var fileName = $"{Guid.NewGuid()}{format}";
-                var filePath = Path.Combine("wwwroot", "uploadsBien", "ImagenBien", fileName);
-
-                // Crear directorio de forma segura
-                var directoryPath = Path.GetDirectoryName(filePath);
-                if (!string.IsNullOrEmpty(directoryPath))
-                {
-                    Directory.CreateDirectory(directoryPath);
-                }
-
-                // Convertir y guardar
-                var imageBytes = Convert.FromBase64String(base64Data);
-
-                if (imageBytes == null || imageBytes.Length == 0)
-                    return null;
-
-                await File.WriteAllBytesAsync(filePath, imageBytes);
-
-                return $"/uploadsBien/ImagenBien/{fileName}";
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error guardando imagen: {ex.Message}");
-                return null;
-            }
-        }
-
+  
 
     }
 }

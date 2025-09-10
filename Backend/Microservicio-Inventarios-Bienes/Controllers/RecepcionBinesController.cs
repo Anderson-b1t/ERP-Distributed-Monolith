@@ -365,6 +365,5 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 
 
 
-
     }
 }

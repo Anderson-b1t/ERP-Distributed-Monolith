@@ -50,10 +50,6 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
                 .Take(pageSize)
                 .ToList();
 
-            // URL hardcodeada del API de imágenes
-            const string imagenesBaseUrl = "https://localhost:7264";
-
-      
 
             // Mapeo a DTO
             var registros = pagina.Select(entidad => new MaquinariaDto
@@ -65,10 +61,8 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
                 
                 Descripcion = entidad.Descripcion,
 
-                Imagen = !string.IsNullOrEmpty(entidad.Imagen)
-            ? $"{imagenesBaseUrl}{entidad.Imagen}"  // ← URL absoluta
-            : $"{imagenesBaseUrl}/uploadsBien/ImagenBien/7d939c78-3164-4102-be82-80af1d98b4b9.jpg"  // ← Placeholder absoluto
-
+                Imagen = entidad.Imagen
+        
 
             }).ToList();
 

@@ -1,7 +1,7 @@
 import { environment } from '@/src/environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, catchError, tap, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, of, switchMap, tap, throwError } from 'rxjs';
 
 import { MensajeService } from './eventos.service';
 import { MaquinariaDto } from '../Dto/MaquinariaDto';
@@ -23,6 +23,8 @@ export class ServicioMaquinaria {
   private endpoint: string = environment.apiURL;
   private Urlbase: string = `${this.endpoint}Maquinaria`;//apunta al controaldor
   //private urlBase2 = 'https://localhost:7264/api/Imagenes';
+  private urlBase2 = 'https://localhost:7264/api/RecepcionBines';
+
 
   //constructor
   constructor(private http: HttpClient, private mensaje: MensajeService) {}
@@ -81,17 +83,69 @@ export class ServicioMaquinaria {
     //   );
     // }
 
-    createBienMaquina(dto: CreateRecepcionBinesDto) {
-      return this.http.post<number>(this.Urlbase, dto).pipe(
-        tap((id) => {
-          this.mensaje.exito('Bien creado correctamente');
-          console.log('Nuevo ID:', id);
-        }),
-        catchError((err) => {
-          this.mensaje.error('Error al crear bien');
-          return throwError(() => err);
-        })
-      );
-    }
+    // createBienMaquina(dto: CreateRecepcionBinesDto) {
+
+    //   return this.http.post<number>(this.Urlbase, dto).pipe(
+    //     tap((id) => {
+    //       this.mensaje.exito('Bien creado correctamente');
+    //       console.log('Nuevo ID:', id);
+    //     }),
+    //     catchError((err) => {
+    //       this.mensaje.error('Error al crear bien');
+    //       return throwError(() => err);
+    //     })
+    //   );
+
+    //   //añadimos 
+
+
+    // }
+createBienMaquina(dto: CreateRecepcionBinesDto) {
+  return this.http.post<number>(this.Urlbase, dto).pipe(
+    switchMap((id) => {
+      this.mensaje.exito('Bien creado correctamente');
+      console.log('Nuevo ID:', id);
+
+      // 🔹 Si no hay imagen, terminamos aquí
+      if (!dto.imagen) {
+        return of(id); // devolvemos solo el id
+      }
+
+      try {
+        // 🔹 convertimos base64 a archivo
+        const base64 = dto.imagen.split(',')[1];
+        const byteCharacters = atob(base64);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const file = new File([byteArray], 'foto.png', { type: 'image/png' });
+
+        const formData = new FormData();
+        formData.append('foto', file);
+
+        // 🔹 Subimos la foto a API1
+        return this.http.post(`${this.urlBase2}/upload-photo/${id}`, formData).pipe(
+          tap((res) => {
+            console.log('Foto subida correctamente', res);
+          }),
+          catchError((err) => {
+            this.mensaje.error('Error al subir la foto');
+            return throwError(() => err);
+          })
+        );
+      } catch (error) {
+        this.mensaje.error('Error procesando la imagen');
+        return throwError(() => error);
+      }
+    }),
+    catchError((err) => {
+      this.mensaje.error('Error al crear bien');
+      return throwError(() => err);
+    })
+  );
+}
+
 
 }
