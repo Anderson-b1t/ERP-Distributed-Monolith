@@ -140,7 +140,7 @@ private _mensajeService = inject(MensajeService);
       );
       
   }
-  // En tu componente
+  // OPTIMIZAR 
 
 getImagenUrl(path: string | null | undefined): string {
   if (!path || path.trim() === '') {
