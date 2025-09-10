@@ -40,6 +40,11 @@ namespace Microservicio_Inventarios_Bienes.Service
             return await _repository.DeleteBienAsync(id , usuario);
         }
 
+        public async Task<bool> DeleteBienesAsync(List<int> ids, string usuario)
+        {
+            return await _repository.DeleteBienesAsync(ids, usuario);
+        }
+
         public async Task<IEnumerable<RecepcionBinesDto>> BuscarBienAsync(string filtro)
         {
             return await _repository.BuscarBienSPAsync(filtro); 
@@ -62,37 +67,20 @@ namespace Microservicio_Inventarios_Bienes.Service
             // Llamamos al repositorio que tiene la lógica de registrar masivo
             return await _repository.RegistrarMasivoAsync(file, idTipoBienPorDefecto);
         }
-
         public async Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
-           int page,
-           int pageSize,
-           string? searchTerm,
-           bool filtrarStockBajo,
-           string? fechaInicio,
-           string? fechaFin)
+       int page,
+       int pageSize,
+       string? searchTerm,
+       bool filtrarStockBajo,
+       DateTime? fechaInicio,
+       DateTime? fechaFin
+   )
         {
-            DateTime? inicio = null, fin = null;
-
-            if (!string.IsNullOrEmpty(fechaInicio) &&
-                DateTime.TryParseExact(fechaInicio, "dd/MM/yyyy",
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    System.Globalization.DateTimeStyles.None,
-                    out var fi))
-            {
-                inicio = fi;
-            }
-
-            if (!string.IsNullOrEmpty(fechaFin) &&
-                DateTime.TryParseExact(fechaFin, "dd/MM/yyyy",
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    System.Globalization.DateTimeStyles.None,
-                    out var ff))
-            {
-                fin = ff;
-            }
-
-            return await _repository.GetRegistrosPaginadosAsync(page, pageSize, searchTerm, filtrarStockBajo, inicio, fin);
+            return await _repository.GetRegistrosPaginadosAsync(
+                page, pageSize, searchTerm, filtrarStockBajo, fechaInicio, fechaFin
+            );
         }
+
 
 
 

@@ -3,6 +3,7 @@ using Microservicio_Inventarios_Bienes.Service.IService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
+using System.Globalization;
 using System.Text.Json;
 
 namespace Microservicio_Inventarios_Bienes.Controllers
@@ -56,11 +57,30 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 
             var usuario = User.Identity?.Name ?? "Desconocido";
 
-
+            // Crear el bien y obtener el ID generado
             var newId = await _service.CreateAsync(dto, dto.IdCategoria, dto.IdAlmacen, usuario);
 
-            return CreatedAtAction(nameof(GetById), new { id = newId }, dto);
+            // Retornamos un objeto que incluya el ID
+            var response = new
+            {
+                id = newId,
+                nombre = dto.Nombre,
+                marca = dto.Marca,
+                codigo = dto.Codigo,
+                cantidadTotal = dto.CantidadTotal,
+                unidad = dto.Unidad,
+                fecha = dto.Fecha,
+                tipoMovimiento = dto.TipoMovimiento,
+                descripcion = dto.Descripcion,
+                idCategoria = dto.IdCategoria,
+                idAlmacen = dto.IdAlmacen
+            };
+
+            return CreatedAtAction(nameof(GetById), new { id = newId }, response);
         }
+
+
+
 
 
         [HttpPut("{idBien}")]
@@ -100,6 +120,29 @@ namespace Microservicio_Inventarios_Bienes.Controllers
                 return NotFound(new { message = "No se pudo eliminar el bien, no existe." });
             }
         }
+
+
+
+
+        // DELETE: api/RecepcionBines/multiple
+        [HttpDelete("multiple")]
+        public async Task<IActionResult> DeleteVarios([FromBody] List<int> ids)
+        {
+            if (ids == null || ids.Count == 0)
+                return BadRequest(new { message = "Debe enviar al menos un ID" });
+
+            var usuario = HttpContext.User.Identity?.Name ?? "Desconocido";
+
+            var deleted = await _service.DeleteBienesAsync(ids, usuario);
+
+            if (deleted)
+                return Ok(new { message = "Bienes eliminados con éxito" });
+            else
+                return StatusCode(500, new { message = "Error eliminando bienes" });
+        }
+
+
+
 
 
 
@@ -165,19 +208,44 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         }
 
 
-
         [HttpGet("paginado")]
         public async Task<IActionResult> GetPaginado(
-          int page = 1,
-          int pageSize = 10,
-          string? searchTerm = "",
-          bool filtrarStockBajo = false,
-          string? fechaInicio = null,
-          string? fechaFin = null)
+         int page = 1,
+         int pageSize = 10,
+         string? searchTerm = "",
+         bool filtrarStockBajo = false,
+         string? fechaInicio = null,
+         string? fechaFin = null
+     )
         {
-            var (registros, total) = await _service.GetRegistrosPaginadosAsync(page, pageSize, searchTerm, filtrarStockBajo, fechaInicio, fechaFin);
+            DateTime? fechaInicioDt = null;
+            DateTime? fechaFinDt = null;
+
+            if (!string.IsNullOrEmpty(fechaInicio) &&
+                DateTime.TryParseExact(fechaInicio, "dd/MM/yyyy",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out var fi))
+            {
+                fechaInicioDt = fi;
+            }
+
+            if (!string.IsNullOrEmpty(fechaFin) &&
+                DateTime.TryParseExact(fechaFin, "dd/MM/yyyy",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out var ff))
+            {
+                fechaFinDt = ff;
+            }
+
+            var (registros, total) = await _service.GetRegistrosPaginadosAsync(
+                page, pageSize, searchTerm, filtrarStockBajo, fechaInicioDt, fechaFinDt
+            );
+
             return Ok(new { registros, total });
         }
+
 
 
 

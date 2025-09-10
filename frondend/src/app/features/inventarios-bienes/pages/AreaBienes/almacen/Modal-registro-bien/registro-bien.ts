@@ -8,6 +8,8 @@ import {
   ChangeDetectorRef,
   ElementRef,
   ViewEncapsulation,
+  ViewChildren,
+  QueryList,
 } from '@angular/core';
 import {
   FormBuilder,
@@ -62,7 +64,7 @@ export class RegistroBien implements OnInit {
   @Input() bienEncontrado: any;
   @ViewChild('modalCategoria') modalCategoria!: TemplateRef<any>;
   @ViewChild('fileInput') fileInput!: any;
-  @ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef;
+  @ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef>;
 
   fpInstance: any;
 
@@ -74,6 +76,9 @@ export class RegistroBien implements OnInit {
   listaCategorias: { idCategoria: number; nombre: string }[] = [];
   listaRegistros: RecepcionBinesDto[] = [];
   botonActivo: boolean = false;
+  fechaActual: Date = new Date();
+  fpInstances: flatpickr.Instance[] = [];
+
   constructor(
     public activeModal: NgbActiveModal,
     config: NgbModalConfig,
@@ -94,24 +99,75 @@ export class RegistroBien implements OnInit {
       tipoMovimiento: ['Ingreso Stock'],
       descripcion: [{ value: null, disabled: true }],
       agregarCategoriaBtn: [{ value: null, disabled: true }],
-      imagenBase64: [null], // ✅ aquí guardamos la imagen seleccionada
+      imagen: [null],
       idAlmacen: [1, Validators.required],
       idCategoria: ['', Validators.required],
     });
   }
 
+  ////////configuracion fecha
+
   ngAfterViewInit(): void {
-    this.fpInstance = flatpickr(this.fechaInput.nativeElement, {
-      allowInput: true,
-      static: true,
-      dateFormat: 'd/m/Y',
-      locale: Spanish,
+    this.fechaInputs.forEach((input, index) => {
+      const fp = flatpickr(input.nativeElement, {
+        allowInput: true,
+        static: true,
+        dateFormat: 'd/m/Y',
+        locale: Spanish,
+        defaultDate: this.fechaActual,
+        onChange: (selectedDates: Date[]) => {
+          if (selectedDates.length > 0) {
+            this.fechaActual = selectedDates[0];
+            this.formularioRegistro.patchValue({ fecha: this.formatDDMMYYYY(this.fechaActual) });
+            this.cdr.detectChanges();
+          }
+        },
+        onMonthChange: () => this.actualizarInputParcial(fp),
+        onYearChange: () => this.actualizarInputParcial(fp),
+      });
+
+      this.fpInstances[index] = fp;
     });
   }
 
-  abrirCalendario(): void {
-    this.fpInstance.open();
+  /** Actualiza el input si cambia solo mes o año */
+  /** Actualiza el input si cambia solo mes o año */
+  private actualizarInputParcial(fp: any): void {
+    // Tomamos el día actual, si no hay fecha usamos 1
+    const day = this.fechaActual ? this.fechaActual.getDate() : 1;
+
+    // Creamos nueva fecha con mes/año seleccionados y día actual
+    const fechaParcial = new Date(fp.currentYear, fp.currentMonth, day);
+
+    // Actualizamos this.fechaActual
+    this.fechaActual = fechaParcial;
+
+    // Actualizamos el formulario en dd/mm/yyyy
+    this.formularioRegistro.patchValue({ fecha: this.formatDDMMYYYY(fechaParcial) });
+
+    // Opcional: actualizar visualmente Flatpickr sin triggerChange infinito
+    if (!fp.selectedDates.length) {
+      fp.setDate(fechaParcial, false); // false = no dispara onChange de nuevo
+    }
+
+    this.cdr.detectChanges();
   }
+
+  /** Convierte Date a dd/mm/yyyy */
+  private formatDDMMYYYY(fecha: Date): string {
+    const dd = String(fecha.getDate()).padStart(2, '0');
+    const mm = String(fecha.getMonth() + 1).padStart(2, '0');
+    const yyyy = fecha.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  abrirCalendario(index = 0): void {
+    if (this.fpInstances[index]) {
+      this.fpInstances[index].open();
+    }
+  }
+
+  ///////////////////////
 
   ngOnInit() {
     this.cargarCategorias();
@@ -124,17 +180,19 @@ export class RegistroBien implements OnInit {
   }
 
   // --------------------- REGISTRO ---------------------
-  registrarBien() {
+  registrarBienManual() {
     const idCategoria = this.formularioRegistro.value.idCategoria;
-    console.log('📌 idCategoria del formulario:', idCategoria);
-
     if (!idCategoria) {
       this._mensaje.error('Debe seleccionar una categoría');
       return;
     }
 
     const selectedCat = this.listaCategorias.find((c) => c.idCategoria === Number(idCategoria));
-    console.log('📌 selectedCat:', selectedCat);
+
+    // Convertimos la fecha a ISO
+    const fechaStr = this.formularioRegistro.value.fecha;
+    const [dd, mm, yyyy] = fechaStr.split('/').map(Number);
+    const fechaISO = new Date(yyyy, mm - 1, dd).toISOString();
 
     const request: CreateRecepcionBinesDto = {
       nombre: this.formularioRegistro.value.nombre,
@@ -142,33 +200,70 @@ export class RegistroBien implements OnInit {
       codigo: this.formularioRegistro.value.codigo || null,
       cantidadTotal: this.formularioRegistro.value.cantidadTotal ?? 0,
       unidad: this.formularioRegistro.value.unidad || null,
-      fecha: new Date(this.formularioRegistro.value.fecha).toISOString(),
+      fecha: fechaISO,
       tipoMovimiento: this.formularioRegistro.value.tipoMovimiento || 'Ingreso Stock',
       descripcion: this.formularioRegistro.value.descripcion || null,
-      imagen: this.formularioRegistro.value.imagenBase64 ?? null, // ✅ importante
       idCategoria: selectedCat ? selectedCat.idCategoria : Number(idCategoria),
       categoriaNombre: selectedCat ? selectedCat.nombre : '',
       idAlmacen: this.formularioRegistro.value.idAlmacen ?? 1,
+      imagen: null, // Solo subimos el archivo
     };
 
-    console.log(' Datos enviados al backend:', request);
-
+    // 1️⃣ Crear el bien
     this._recepcionBienService.create(request).subscribe({
-      next: () => {
-        this.formularioRegistro.reset({
-          idCategoria: null,
-          idAlmacen: 1,
-          tipoMovimiento: 'Ingreso Stock',
-        });
-        this.cargarCategorias();
-        this.recargaService.dispararRecarga();
+      next: (nuevoBien: any) => {
+        const idBienes = nuevoBien.id; // ahora sí tiene valor
+        console.log('✅ Bien creado con ID:', idBienes);
 
-        if (this.fileInput) this.fileInput.nativeElement.value = '';
-        this._recepcionBienService.getStockBajo();
-        this.activeModal.close('guardar');
+        if (this.selectedFile) {
+          this._recepcionBienService.uploadFoto(idBienes, this.selectedFile).subscribe({
+            next: (urlFoto) => {
+              console.log('Foto subida correctamente:', urlFoto);
+              this.limpiarDespuesRegistro();
+                this._recepcionBienService.dispararRefresco();
+            },
+            error: (err) => console.error('❌ Error al subir foto:', err),
+          });
+        } else {
+          this.limpiarDespuesRegistro();
+           this._recepcionBienService.dispararRefresco(); 
+        }
       },
-      error: (err) => console.error('Error al registrar bien:', err),
+      error: (err) => console.error('❌ Error al registrar bien:', err),
     });
+  }
+
+  // --------------------- LIMPIEZA POST-REGISTRO ---------------------
+  private limpiarDespuesRegistro() {
+    this.formularioRegistro.reset({
+      nombre: '',
+      marca: '',
+      codigo: '',
+      cantidadTotal: 0,
+      unidad: '',
+      fecha: this.formatDDMMYYYY(new Date()),
+      tipoMovimiento: 'Ingreso Stock',
+      descripcion: null,
+      agregarCategoriaBtn: null,
+      imagen: null,
+      idAlmacen: 1,
+      idCategoria: null,
+    });
+
+    this.formularioRegistro.get('descripcion')?.disable();
+    this.formularioRegistro.markAsPristine();
+    this.formularioRegistro.markAsUntouched();
+    this.formularioRegistro.updateValueAndValidity();
+
+    if (this.fileInput) this.fileInput.nativeElement.value = '';
+    this.selectedFile = null;
+
+    this.cargarCategorias();
+    this.recargaService.dispararRecarga();
+    this._recepcionBienService.getStockBajo();
+
+    this.cdr.detectChanges();
+    this.activeModal.close('guardar');
   }
 
   // --------------------- OBTENER CATEGORIA ---------------------
@@ -191,28 +286,37 @@ export class RegistroBien implements OnInit {
   }
 
   // --------------------- IMAGEN ---------------------
-  onFileSelected(event: any): void {
-    const file = event.target.files[0];
-    if (file) {
-      if (!file.type.startsWith('image/')) {
-        this._mensaje.error('Solo se permiten archivos de imagen');
-        return;
-      }
+  selectedFile: File | null = null;
 
-      const reader = new FileReader();
-      reader.onload = () => {
-        this.formularioRegistro.patchValue({ imagenBase64: reader.result as string });
-        this.formularioRegistro.get('imagenBase64')?.markAsDirty();
-        this.formularioRegistro.markAsDirty();
-        this.cdr.detectChanges();
-      };
-      reader.readAsDataURL(file);
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      this._mensaje.error('Solo se permiten archivos de imagen');
+      return;
     }
+
+    this.selectedFile = file;
+
+    // Vista previa en base64
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.formularioRegistro.patchValue({ imagen: reader.result as string });
+      this.cdr.detectChanges();
+    };
+    reader.readAsDataURL(file);
+  }
+  ////vista previw
+
+  get imagenVistaPrevia(): string | null {
+    // Prioriza archivo local (base64), luego URL
+    return this.formularioRegistro.get('imagen')?.value || null;
   }
 
   // ✅ Método para limpiar imagen
   limpiarImagen(): void {
-    this.formularioRegistro.patchValue({ imagenBase64: null });
+    this.formularioRegistro.patchValue({ imagen: null });
     if (this.fileInput) this.fileInput.nativeElement.value = '';
     this.cdr.detectChanges();
   }
@@ -299,26 +403,75 @@ export class RegistroBien implements OnInit {
     }
   }
 
-/////////////buscar automatico 
+  ////////registro automatico
 
-buscarBien() {
-  const query = this.formularioRegistro.get('nombre')?.value;
-  if (!query) return;
+  registrarBienAutomatico() {
+    const idCategoria = this.formularioRegistro.value.idCategoria;
+    if (!idCategoria) {
+      this._mensaje.error('Debe seleccionar una categoría');
+      return;
+    }
 
-  this._recepcionBienService.buscarImagenGoogle(query).subscribe({
-    next: (data: any) => {
-      this.formularioRegistro.patchValue({
-        nombre: data.nombre,
-        marca: data.marca,
-        codigo: data.codigo,
-        fecha: data.fecha,
-        imagenBase64: data.imagenBase64
-      });
-    },
-    error: () => this._mensaje.error('No se encontró el bien'),
-  });
-}
+    const selectedCat = this.listaCategorias.find((c) => c.idCategoria === Number(idCategoria));
 
+    const fechaStr = this.formularioRegistro.value.fecha;
+    const [dd, mm, yyyy] = fechaStr.split('/').map(Number);
+    const fechaISO = new Date(yyyy, mm - 1, dd).toISOString();
 
+    const request: CreateRecepcionBinesDto = {
+      nombre: this.formularioRegistro.value.nombre,
+      marca: this.formularioRegistro.value.marca || null,
+      codigo: this.formularioRegistro.value.codigo || null,
+      cantidadTotal: this.formularioRegistro.value.cantidadTotal ?? 0,
+      unidad: this.formularioRegistro.value.unidad || null,
+      fecha: fechaISO,
+      tipoMovimiento: this.formularioRegistro.value.tipoMovimiento || 'Ingreso Stock',
+      descripcion: this.formularioRegistro.value.descripcion || null,
+      idCategoria: selectedCat ? selectedCat.idCategoria : Number(idCategoria),
+      categoriaNombre: selectedCat ? selectedCat.nombre : '',
+      idAlmacen: this.formularioRegistro.value.idAlmacen ?? 1,
+      imagen: null, // Aquí no enviamos la URL al crear
+    };
 
+    this._recepcionBienService.create(request).subscribe({
+      next: (nuevoBien: any) => {
+        const idBienes = nuevoBien.id;
+
+        // Subimos la imagen desde URL si existe
+        const urlImagen = this.formularioRegistro.value.imagen;
+        if (urlImagen) {
+          this._recepcionBienService.guardarImagenDesdeUrl(idBienes, urlImagen).subscribe({
+            next: (urlFoto) => {
+              console.log('Imagen desde URL guardada correctamente:', urlFoto);
+              this.limpiarDespuesRegistro();
+            },
+            error: (err) => console.error('Error al guardar imagen desde URL:', err),
+          });
+        } else {
+          this.limpiarDespuesRegistro();
+        }
+      },
+      error: (err) => console.error('Error al registrar bien automático:', err),
+    });
+  }
+
+  /////////////buscar automatico
+
+  buscarBien() {
+    const query = this.formularioRegistro.get('nombre')?.value;
+    if (!query) return;
+
+    this._recepcionBienService.buscarImagenGoogle(query).subscribe({
+      next: (data: any) => {
+        this.formularioRegistro.patchValue({
+          nombre: data.nombre,
+          marca: data.marca,
+          codigo: data.codigo,
+          fecha: data.fecha,
+          imagen: data.imagen,
+        });
+      },
+      error: () => this._mensaje.error('No se encontró el bien'),
+    });
+  }
 }

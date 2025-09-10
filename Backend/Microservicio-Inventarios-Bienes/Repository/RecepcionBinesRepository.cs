@@ -188,6 +188,25 @@ namespace Microservicio_Inventarios_Bienes.Repository
             return result == 1;
         }
 
+        public async Task<bool> DeleteBienesAsync(List<int> ids, string usuario)
+        {
+            using var conn = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+            parameters.Add("Ids", string.Join(",", ids)); // enviamos lista como "1,2,3"
+            parameters.Add("Usuario", usuario);
+            parameters.Add("ReturnVal", dbType: DbType.Int32, direction: ParameterDirection.ReturnValue);
+
+            await conn.ExecuteAsync(
+                "sp_EliminarRecepcionBienes",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            var result = parameters.Get<int>("ReturnVal");
+            return result == 1;
+        }
+
 
         //busqueda 
         public async Task<IEnumerable<RecepcionBinesDto>> BuscarBienSPAsync(string filtro)
@@ -203,8 +222,13 @@ namespace Microservicio_Inventarios_Bienes.Repository
 
         // Paginado para la tabla bienes con stock y último movimiento
         public async Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
-    int page, int pageSize, string? searchTerm = "", bool filtrarStockBajo = false,
-    DateTime? fechaInicio = null, DateTime? fechaFin = null)
+      int page,
+      int pageSize,
+      string? searchTerm,
+      bool filtrarStockBajo,
+      DateTime? fechaInicio,
+      DateTime? fechaFin
+  )
         {
             using var conn = _context.CreateConnection();
 
@@ -218,11 +242,9 @@ namespace Microservicio_Inventarios_Bienes.Repository
                 FechaFin = fechaFin
             };
 
-            // Ejecutar SP
-            var multi = await conn.QueryMultipleAsync("Sp_GetRegistrosPaginados", parameters, commandType: System.Data.CommandType.StoredProcedure);
-
-            var total = multi.ReadFirst<int>();  // total registros
-            var registros = multi.Read<RecepcionBinesDto>().ToList(); // datos paginados
+            var multi = await conn.QueryMultipleAsync("Sp_GetRegistrosPaginados", parameters, commandType: CommandType.StoredProcedure);
+            var total = multi.ReadFirst<int>();
+            var registros = multi.Read<RecepcionBinesDto>().ToList();
 
             return (registros, total);
         }
