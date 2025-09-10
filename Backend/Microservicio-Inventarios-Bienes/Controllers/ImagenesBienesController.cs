@@ -7,11 +7,11 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ImagenesController : ControllerBase
+    public class ImagenesBienesController : ControllerBase
     {
         private readonly string _uploadsPath;
 
-        public ImagenesController(IWebHostEnvironment env)
+        public ImagenesBienesController(IWebHostEnvironment env)
         {
             // Ruta física donde se guardan las fotos
             _uploadsPath = Path.Combine(env.ContentRootPath, "wwwroot", "uploadsBien", "ImagenBien");

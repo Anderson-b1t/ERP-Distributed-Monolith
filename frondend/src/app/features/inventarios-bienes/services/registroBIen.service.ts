@@ -22,7 +22,7 @@ export class RegistroBienService {
   public filtrarStockBajo: boolean = false;
 
   private endpoint = environment.apiURL;
-  private Urlbase = `${this.endpoint}inventarios-bienes`;
+  private Urlbase = `${this.endpoint}Bienes`;
 
   // BehaviorSubjects para tabla y estados
   private _loading = new BehaviorSubject<boolean>(false);
@@ -184,31 +184,5 @@ export class RegistroBienService {
       .subscribe((data) => this.stockBajoSubject.next(data));
   }
 
-  // Registros paginados
-  getRegistrosPaginados(
-    page: number,
-    pageSize: number,
-    searchTerm: string = '',
-    filtrarStockBajo: boolean = false,
-  ) {
-    this._loading.next(true);
 
-    return this.http
-      .get<{
-        registros: RegistrarBienDto[];
-        total: number;
-      }>(`${this.Urlbase}/paginado?page=${page}&pageSize=${pageSize}&searchTerm=${encodeURIComponent(searchTerm)}&filtrarStockBajo=${filtrarStockBajo}`)
-      .pipe(
-        tap((res) => {
-          this._registros.next(res.registros);
-          this._total.next(res.total);
-          this._loading.next(false);
-        }),
-        catchError((err) => {
-          this._loading.next(false);
- 
-          return throwError(() => err);
-        }),
-      );
-  }
 }

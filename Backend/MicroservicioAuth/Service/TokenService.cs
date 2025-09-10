@@ -12,22 +12,28 @@ namespace MicroservicioAuth.Service
         private static string Audience = "ERP-IndustriaMadRichar&Dominick";
         private static int ExpirationMinutes = 50;
 
-        public static string GenerateToken(int idUsuario, string nombreUsuario, string rol)
+        public static string GenerateToken(int idUsuario, string nombreUsuario, string rol, int idEmpleado, int? idArea)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(SecretKey);
 
+            var claims = new List<Claim>
+    {
+        new Claim(ClaimTypes.NameIdentifier, idUsuario.ToString()),
+        new Claim(ClaimTypes.Name, nombreUsuario),
+        new Claim(ClaimTypes.Role, rol),
+        new Claim("id_empleado", idEmpleado.ToString())
+    };
+
+            if (idArea.HasValue)
+                claims.Add(new Claim("id_area", idArea.Value.ToString()));
+
             var tokenDescriptor = new SecurityTokenDescriptor
             {
-                Subject = new ClaimsIdentity(new[]
-                {
-                    new Claim(ClaimTypes.NameIdentifier, idUsuario.ToString()),
-                    new Claim(ClaimTypes.Name, nombreUsuario),
-                    new Claim(ClaimTypes.Role, rol)
-                }),
+                Subject = new ClaimsIdentity(claims),
                 Expires = DateTime.UtcNow.AddMinutes(ExpirationMinutes),
-                Issuer = Issuer,   // Se configura aquí
-                Audience = Audience,   // Se configura aquí
+                Issuer = Issuer,
+                Audience = Audience,
                 SigningCredentials = new SigningCredentials(
                     new SymmetricSecurityKey(key),
                     SecurityAlgorithms.HmacSha256Signature
@@ -37,5 +43,6 @@ namespace MicroservicioAuth.Service
             var token = tokenHandler.CreateToken(tokenDescriptor);
             return tokenHandler.WriteToken(token);
         }
+
     }
 }

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
 using System.Globalization;
+using System.Security.Claims;
 using System.Text.Json;
 
 namespace Microservicio_Inventarios_Bienes.Controllers
@@ -101,48 +102,34 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         }
 
 
-        // DELETE: api/RecepcionBines/{id}
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {
-            // Obtener el usuario logueado desde el contexto
-            var usuario = HttpContext.User.Identity?.Name ?? "Desconocido";
+            var usuario = User.Identity?.Name ?? "Desconocido";
 
-            // Llamamos al servicio para eliminar
             var deleted = await _service.DeleteAsync(id, usuario);
 
-            if (deleted)  // Si se eliminó correctamente
-            {
-                return Ok(new { message = "Eliminado con éxito" });
-            }
-            else  // Si no se pudo eliminar
-            {
-                return NotFound(new { message = "No se pudo eliminar el bien, no existe." });
-            }
+            if (deleted)
+                return Ok(new { message = "Bien eliminado con éxito" });
+
+            return NotFound(new { message = "No se pudo eliminar el bien, no existe o hubo un error." });
         }
 
-
-
-
-        // DELETE: api/RecepcionBines/multiple
         [HttpDelete("multiple")]
         public async Task<IActionResult> DeleteVarios([FromBody] List<int> ids)
         {
             if (ids == null || ids.Count == 0)
                 return BadRequest(new { message = "Debe enviar al menos un ID" });
 
-            var usuario = HttpContext.User.Identity?.Name ?? "Desconocido";
+            var usuario = User.Identity?.Name ?? "Desconocido";
 
             var deleted = await _service.DeleteBienesAsync(ids, usuario);
 
             if (deleted)
                 return Ok(new { message = "Bienes eliminados con éxito" });
-            else
-                return StatusCode(500, new { message = "Error eliminando bienes" });
+
+            return StatusCode(500, new { message = "Error eliminando bienes" });
         }
-
-
-
 
 
 
@@ -160,17 +147,17 @@ namespace Microservicio_Inventarios_Bienes.Controllers
             return Ok(resultado);
         }
 
-
         [HttpGet("stock-bajo")]
         public async Task<IActionResult> StockBajo()
         {
             var resultado = await _service.ObtenerStockBajoAsync();
 
-            if (!resultado.Any())
-                return NotFound("No hay bienes con stock bajo.");
-
+            
             return Ok(resultado);
         }
+
+
+
 
         [HttpGet("buscar-global")]
         public async Task<IActionResult> BuscarGlobal([FromQuery] string searchTerm, [FromQuery] bool filtrarStockBajo = false)
@@ -363,6 +350,109 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         }
 
 
+        [HttpGet("buscar-google")]
+        public async Task<IActionResult> BuscarGoogle([FromQuery] string query)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+                return BadRequest(new { message = "query requerido" });
+
+            var apiKey = _config["Google:ApiKey"];
+            var cx = _config["Google:SearchEngineId"];
+
+            if (string.IsNullOrEmpty(apiKey) || string.IsNullOrEmpty(cx))
+                return StatusCode(500, new { message = "Google API key / SearchEngineId no configurados" });
+
+            var client = _httpFactory.CreateClient();
+            var url =
+                $"https://www.googleapis.com/customsearch/v1?q={Uri.EscapeDataString(query)}&searchType=image&num=1&cx={cx}&key={apiKey}&safe=active";
+
+            var resp = await client.GetAsync(url);
+            if (!resp.IsSuccessStatusCode)
+            {
+                var body = await resp.Content.ReadAsStringAsync();
+                return StatusCode((int)resp.StatusCode, new { message = "Error API Google", detail = body });
+            }
+
+            var json = await resp.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(json);
+
+            if (!doc.RootElement.TryGetProperty("items", out var items) || items.GetArrayLength() == 0)
+                return NotFound(new { message = "No se encontró imagen en Google para ese query" });
+
+            var firstItem = items[0];
+
+            // Nombre y descripción desde Google
+            string? nombre = firstItem.TryGetProperty("title", out var title) ? title.GetString() : query;
+            string? descripcion = firstItem.TryGetProperty("snippet", out var snippet) ? snippet.GetString() : "";
+
+            // 🔹 Detección mejorada de marca
+            string marca = "Desconocida";
+            if (!string.IsNullOrEmpty(nombre))
+            {
+                var palabras = nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+                if (palabras.Length >= 2)
+                {
+                    var posibleMarca = $"{palabras[0]} {palabras[1]}";
+
+                    // Palabras que no deben considerarse parte de la marca
+                    var blacklist = new[] { "Co.", "Inc.", "Ltd.", "LLC", "|", "-", "The" };
+
+                    if (blacklist.Contains(palabras[1]))
+                    {
+                        marca = palabras[0]; // Solo la primera palabra
+                    }
+                    else
+                    {
+                        marca = posibleMarca; // Dos palabras
+                    }
+                }
+                else
+                {
+                    marca = palabras[0];
+                }
+            }
+
+            // URL de la imagen
+            string? imageUrl =
+                firstItem.TryGetProperty("link", out var link) ? link.GetString() :
+                firstItem.TryGetProperty("image", out var image) && image.TryGetProperty("thumbnailLink", out var thumb) ? thumb.GetString() :
+                null;
+
+            if (string.IsNullOrEmpty(imageUrl))
+                return NotFound(new { message = "No se encontró imagen válida en Google" });
+
+            // 📥 Descargar la imagen desde Google
+            var imageResp = await client.GetAsync(imageUrl);
+            if (!imageResp.IsSuccessStatusCode)
+                return StatusCode(500, new { message = "Error descargando imagen desde Google" });
+
+            var imageBytes = await imageResp.Content.ReadAsByteArrayAsync();
+
+            // 📂 Guardar en wwwroot/uploadsBien/ImagenBien/
+            var uploadsPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploadsBien", "ImagenBien");
+            if (!Directory.Exists(uploadsPath))
+                Directory.CreateDirectory(uploadsPath);
+
+            var fileName = $"{Guid.NewGuid()}.jpg";
+            var filePath = Path.Combine(uploadsPath, fileName);
+            await System.IO.File.WriteAllBytesAsync(filePath, imageBytes);
+
+            // Ruta relativa para devolver al frontend
+            var relativePath = $"/uploadsBien/ImagenBien/{fileName}";
+
+            return Ok(new
+            {
+                codigo = query,
+                nombre,
+                descripcion,
+                marca,
+                fecha = DateTime.Now.ToString("dd/MM/yyyy"),
+                unidad = "Unidad",
+                cantidad = 1,
+                imagen = relativePath
+            });
+        }
 
 
 

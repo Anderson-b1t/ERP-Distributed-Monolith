@@ -1,7 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { RegistroBienService } from '../app/features/inventarios-bienes/services/registroBIen.service';
-
+import { RecepcionBienesService } from './features/inventarios-bienes/services/RecepcionBienes.service';
 
 @Component({
   selector: 'app-root',
@@ -10,14 +9,8 @@ import { RegistroBienService } from '../app/features/inventarios-bienes/services
   styleUrl: './app.css',
 })
 export class App {
-  constructor(private registroBienService: RegistroBienService) {}
+  constructor(private registroBienService: RecepcionBienesService) {}
     ngOnInit() {
-    // 🚀 Precargo los bienes al iniciar la aplicación
-    this.registroBienService.getRegistrosPaginados(
-      1,                      // página inicial
-      10,                     // tamaño de página
-      '',                     // sin filtro
-      false                   // no filtrar stock bajo
-    ).subscribe();
-  }
+ 
+}
 }

@@ -16,12 +16,12 @@ namespace MicroservicioAuth.Repository
         {
             _context = context;
         }
-
         public async Task<LoguinResponseDto?> AuthenticateAsync(LoguinRequestDto dto)
         {
-            var sql = @"SELECT id_usuario AS IdUsuario, nombre_usuario AS NombreUsuario, rol AS Rol, contrasena
-                        FROM usuarios
-                        WHERE nombre_usuario = @NombreUsuario";
+            var sql = @"SELECT id_usuario AS IdUsuario, nombre_usuario AS NombreUsuario, rol AS Rol, contrasena,
+               id_empleado AS IdEmpleado, id_area AS IdArea
+        FROM usuarios
+        WHERE nombre_usuario = @NombreUsuario";
 
             using var connection = _context.CreateConnection();
             var usuario = await connection.QueryFirstOrDefaultAsync<dynamic>(sql, new { dto.NombreUsuario });
@@ -34,20 +34,32 @@ namespace MicroservicioAuth.Repository
             if (!validPassword)
                 return null;
 
+            // Convertir tipos para GenerateToken
+            int idEmpleado = (int)usuario.IdEmpleado;
+            int? idArea = usuario.IdArea == null ? (int?)null : (int)usuario.IdArea;
+
             // 🚨 Generar JWT
-            string token = TokenService.GenerateToken(usuario.IdUsuario, usuario.NombreUsuario, usuario.Rol);
+            string token = TokenService.GenerateToken(
+                usuario.IdUsuario,
+                usuario.NombreUsuario,
+                usuario.Rol,
+                idEmpleado,
+                idArea
+            );
 
             return new LoguinResponseDto
             {
                 IdUsuario = usuario.IdUsuario,
                 NombreUsuario = usuario.NombreUsuario,
                 Rol = usuario.Rol,
+                IdEmpleado = idEmpleado,
+                IdArea = idArea,
                 Token = token
             };
         }
-    
-    
-    
-    
+
+
+
+
     }
 }

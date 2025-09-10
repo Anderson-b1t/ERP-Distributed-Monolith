@@ -78,6 +78,7 @@ export class RegistroBien implements OnInit {
   botonActivo: boolean = false;
   fechaActual: Date = new Date();
   fpInstances: flatpickr.Instance[] = [];
+  imagenVistaPrevia2: string | null = null;
 
   constructor(
     public activeModal: NgbActiveModal,
@@ -220,13 +221,13 @@ export class RegistroBien implements OnInit {
             next: (urlFoto) => {
               console.log('Foto subida correctamente:', urlFoto);
               this.limpiarDespuesRegistro();
-                this._recepcionBienService.dispararRefresco();
+              this._recepcionBienService.dispararRefresco();
             },
             error: (err) => console.error('❌ Error al subir foto:', err),
           });
         } else {
           this.limpiarDespuesRegistro();
-           this._recepcionBienService.dispararRefresco(); 
+          this._recepcionBienService.dispararRefresco();
         }
       },
       error: (err) => console.error('❌ Error al registrar bien:', err),
@@ -405,6 +406,34 @@ export class RegistroBien implements OnInit {
 
   ////////registro automatico
 
+  /////////////buscar automatico
+
+  buscarBien() {
+    const query = this.formularioRegistro.get('nombre')?.value;
+    if (!query) return;
+
+    this._recepcionBienService.buscarGoogle(query).subscribe({
+      next: (data: any) => {
+        console.log('✅ Respuesta del backend:', data);
+        this.formularioRegistro.patchValue({
+          nombre: data.nombre,
+          marca: data.marca,
+          codigo: data.codigo,
+          fecha: data.fecha,
+          unidad: data.unidad,
+          cantidadTotal: data.cantidad,
+          descripcion: data.descripcion,
+          imagen: data.imagen,
+        });
+
+        // Usamos el servicio para generar la URL completa
+        this.imagenVistaPrevia2 = `https://localhost:7264${data.imagen}`;
+        console.log('imagen:', this.imagenVistaPrevia2);
+      },
+      error: () => this._mensaje.error('No se encontró el bien'),
+    });
+  }
+
   registrarBienAutomatico() {
     const idCategoria = this.formularioRegistro.value.idCategoria;
     if (!idCategoria) {
@@ -430,48 +459,16 @@ export class RegistroBien implements OnInit {
       idCategoria: selectedCat ? selectedCat.idCategoria : Number(idCategoria),
       categoriaNombre: selectedCat ? selectedCat.nombre : '',
       idAlmacen: this.formularioRegistro.value.idAlmacen ?? 1,
-      imagen: null, // Aquí no enviamos la URL al crear
+      imagen: this.formularioRegistro.value.imagen || null,
     };
 
     this._recepcionBienService.create(request).subscribe({
       next: (nuevoBien: any) => {
-        const idBienes = nuevoBien.id;
-
-        // Subimos la imagen desde URL si existe
-        const urlImagen = this.formularioRegistro.value.imagen;
-        if (urlImagen) {
-          this._recepcionBienService.guardarImagenDesdeUrl(idBienes, urlImagen).subscribe({
-            next: (urlFoto) => {
-              console.log('Imagen desde URL guardada correctamente:', urlFoto);
-              this.limpiarDespuesRegistro();
-            },
-            error: (err) => console.error('Error al guardar imagen desde URL:', err),
-          });
-        } else {
-          this.limpiarDespuesRegistro();
-        }
+        console.log('Bien registrado correctamente:', nuevoBien);
+        this.limpiarDespuesRegistro();
+        this._recepcionBienService.dispararRefresco();
       },
       error: (err) => console.error('Error al registrar bien automático:', err),
-    });
-  }
-
-  /////////////buscar automatico
-
-  buscarBien() {
-    const query = this.formularioRegistro.get('nombre')?.value;
-    if (!query) return;
-
-    this._recepcionBienService.buscarImagenGoogle(query).subscribe({
-      next: (data: any) => {
-        this.formularioRegistro.patchValue({
-          nombre: data.nombre,
-          marca: data.marca,
-          codigo: data.codigo,
-          fecha: data.fecha,
-          imagen: data.imagen,
-        });
-      },
-      error: () => this._mensaje.error('No se encontró el bien'),
     });
   }
 }

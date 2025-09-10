@@ -3,6 +3,7 @@ using Microservicio_RecursosHumanos.Dtos;
 using Microservicio_RecursosHumanos.Service.IService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Microservicio_RecursosHumanos.Controllers
 {
@@ -73,5 +74,26 @@ namespace Microservicio_RecursosHumanos.Controllers
 
             return Ok(response);
         }
+        [HttpGet("me")]
+        [Authorize]
+        public async Task<ActionResult<UsuariosDto>> Me()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userIdClaim))
+                return Unauthorized(new { message = "Token inválido o sin ID de usuario" });
+
+            if (!int.TryParse(userIdClaim, out var userId))
+                return Unauthorized(new { message = "ID de usuario inválido" });
+
+            var usuario = await _service.GetByIdAsync(userId);
+            if (usuario == null)
+                return NotFound(new { message = "Usuario no encontrado" });
+
+            return Ok(usuario);
+        }
+
+
+
     }
 }
