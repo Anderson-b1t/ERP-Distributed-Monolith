@@ -22,7 +22,7 @@ export class ServicioMaquinaria {
   //endpoints
   private endpoint: string = environment.apiURL;
   private Urlbase: string = `${this.endpoint}Maquinaria`;//apunta al controaldor
-  private urlBase2 = 'https://localhost:7264/api/Imagenes';
+  //private urlBase2 = 'https://localhost:7264/api/Imagenes';
 
   //constructor
   constructor(private http: HttpClient, private mensaje: MensajeService) {}

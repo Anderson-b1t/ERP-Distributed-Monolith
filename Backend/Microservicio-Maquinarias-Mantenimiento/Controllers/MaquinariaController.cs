@@ -56,9 +56,29 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
         }
 
 
+
+        //[HttpGet("imagen/{codigo}")]
+        //public IActionResult GetImagenPorCodigo(string codigo)
+        //{
+        //    var carpeta = Path.Combine(_env.WebRootPath, "uploadsBien", "ImagenBien");
+
+        //    // busca cualquier extensión (jpg, png, jpeg, etc.)
+        //    var archivo = Directory.GetFiles(carpeta, $"{codigo}.*").FirstOrDefault();
+
+        //    if (archivo == null)
+        //        return NotFound(new { message = "Imagen no encontrada en servidor" });
+
+        //    var nombreArchivo = Path.GetFileName(archivo);
+        //    var url = $"{Request.Scheme}://{Request.Host}/uploadsBien/ImagenBien/{nombreArchivo}";
+
+        //    return Ok(url);
+        //}
+
+
+
     }
 
 
 
-    
+
 }

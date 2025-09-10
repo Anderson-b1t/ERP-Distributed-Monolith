@@ -19,6 +19,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
         }
 
         // ✅ Servicio paginado y filtrado
+        
         public async Task<PaginacionRespuesta<MaquinariaDto>> PaginadoMaquinariasAsync(
             int page = 1,
             int pageSize = 10,
@@ -39,13 +40,6 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
                     .ToList();
             }
 
-            //Filtro por stock bajo
-            //if (filtrarStockBajo)
-            //{
-            //    listMaquinas = listMaquinas
-            //        .Where(r => r.CantidadTotal < 10)
-            //        .ToList();
-            //}
 
             // Total antes de la paginación
             var total = listMaquinas.Count();
@@ -56,6 +50,11 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
                 .Take(pageSize)
                 .ToList();
 
+            // URL hardcodeada del API de imágenes
+            const string imagenesBaseUrl = "https://localhost:7264";
+
+      
+
             // Mapeo a DTO
             var registros = pagina.Select(entidad => new MaquinariaDto
             {
@@ -65,7 +64,13 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
                 Codigo = entidad.Codigo,
                 
                 Descripcion = entidad.Descripcion,
-                Imagen = entidad.Imagen,}).ToList();
+
+                Imagen = !string.IsNullOrEmpty(entidad.Imagen)
+            ? $"{imagenesBaseUrl}{entidad.Imagen}"  // ← URL absoluta
+            : $"{imagenesBaseUrl}/uploadsBien/ImagenBien/7d939c78-3164-4102-be82-80af1d98b4b9.jpg"  // ← Placeholder absoluto
+
+
+            }).ToList();
 
             // Respuesta estándar
             return new PaginacionRespuesta<MaquinariaDto>
@@ -80,5 +85,6 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
             // Aquí podrías agregar validaciones adicionales
             return await _repository.CreateNuevaMaquinaria(dto);
         }
+
     }
 }
