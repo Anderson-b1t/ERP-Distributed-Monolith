@@ -7,12 +7,24 @@
     aria-expanded="false"
   >
     <img
+      *ngIf="usuarioData?.foto; else defaultFoto"
       [src]="usuarioData.foto"
       alt="Foto del usuario"
       width="32"
       height="32"
       class="rounded-circle me-2"
     />
+
+    <ng-template #defaultFoto>
+      <img
+        src="assets/img/default-user.png"
+        alt="Foto del usuario"
+        width="32"
+        height="32"
+        class="rounded-circle me-2"
+      />
+    </ng-template>
+
     <span>{{ usuarioData.usuario.nombre_Usuario }}</span>
   </a>
 

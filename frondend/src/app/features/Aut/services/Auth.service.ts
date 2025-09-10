@@ -20,6 +20,9 @@ export class AuthService {
   private readonly TOKEN_KEY = 'token';
   private readonly API_URL = `${environment.apiURL}auth/login`;
 
+  private readonly url = `${environment.apiURL}Usuarios`;
+
+
   private roleSubject = new BehaviorSubject<string>(''); // Inicial vacío
   public role$ = this.roleSubject.asObservable();
 
@@ -36,11 +39,13 @@ export class AuthService {
     if (token && !this.isTokenExpired(token)) {
       const role = this.formatRole(this.getRoleFromToken());
       this.roleSubject.next(role);
+      this.cargarUsuario();
     }
   }
 
+  
   cargarUsuario() {
-    this.http.get<UsuariosDto>(`${environment.apiURL}usuario/me`).subscribe({
+    this.http.get<UsuariosDto>(`${environment.apiURL}usuarios/me`).subscribe({
       next: (user) => this.usuarioSubject.next(user),
       error: (err) => {
         console.error('Error cargando usuario:', err);

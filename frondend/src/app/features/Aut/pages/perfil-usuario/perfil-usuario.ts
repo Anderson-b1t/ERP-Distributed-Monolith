@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
 import { AuthService } from '@/src/app/features/Aut/services/Auth.service';
 import {
   PerfilUsuarioService,
@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { modalPerfilUsuario } from '../../components/Modal/ModalPerfilUsuario';
 import { ModalConfiguracionUsuario } from '../../components/Modal/ModalConfiguracion';
-import { UsuariosDto } from '../../Dto/UsuariosDto';
+
 
 declare var bootstrap: any;
 @Component({
@@ -21,7 +21,7 @@ declare var bootstrap: any;
 })
 export class PerfilUsuario implements OnInit {
   usuario$: Observable<UsuarioCompleto> | undefined;
-
+ @Input() usuario: UsuarioCompleto | null = null;
   constructor(
     private perfilService: PerfilUsuarioService,
     private authService: AuthService,

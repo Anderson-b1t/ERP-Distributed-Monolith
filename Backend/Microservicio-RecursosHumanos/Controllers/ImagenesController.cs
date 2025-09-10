@@ -17,6 +17,7 @@ namespace Microservicio_RecursosHumanos.Controllers
             _uploadsPath = Path.Combine(env.ContentRootPath, "wwwroot", "uploads", "empleados");
         }
 
+
         [HttpGet("{size}/{fileName}")]
         public IActionResult GetImage(string size, string fileName)
         {

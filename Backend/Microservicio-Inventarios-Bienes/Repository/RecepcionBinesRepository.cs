@@ -165,26 +165,22 @@ namespace Microservicio_Inventarios_Bienes.Repository
             );
         }
 
-
-
         public async Task<bool> DeleteBienAsync(int id, string usuario)
         {
             using var conn = _context.CreateConnection();
 
             var parameters = new DynamicParameters();
-            parameters.Add("IdBien", id);
+            parameters.Add("Ids", id.ToString()); // enviamos un solo ID como string
             parameters.Add("Usuario", usuario);
-
             parameters.Add("ReturnVal", dbType: DbType.Int32, direction: ParameterDirection.ReturnValue);
 
             await conn.ExecuteAsync(
-                "sp_EliminarRecepcionBien",
+                "sp_EliminarBienesConHistorial",
                 parameters,
                 commandType: CommandType.StoredProcedure
             );
 
             var result = parameters.Get<int>("ReturnVal");
-
             return result == 1;
         }
 
@@ -198,7 +194,7 @@ namespace Microservicio_Inventarios_Bienes.Repository
             parameters.Add("ReturnVal", dbType: DbType.Int32, direction: ParameterDirection.ReturnValue);
 
             await conn.ExecuteAsync(
-                "sp_EliminarRecepcionBienes",
+                "sp_EliminarBienesConHistorial",
                 parameters,
                 commandType: CommandType.StoredProcedure
             );
@@ -206,7 +202,6 @@ namespace Microservicio_Inventarios_Bienes.Repository
             var result = parameters.Get<int>("ReturnVal");
             return result == 1;
         }
-
 
         //busqueda 
         public async Task<IEnumerable<RecepcionBinesDto>> BuscarBienSPAsync(string filtro)

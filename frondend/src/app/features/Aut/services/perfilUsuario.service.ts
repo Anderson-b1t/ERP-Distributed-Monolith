@@ -87,6 +87,41 @@ getUsuarioCompleto(idUsuario: number): Observable<UsuarioCompleto> {
 }
 
 
+getUsuarioCompleto2(idUsuario: number): Observable<UsuarioCompleto> {
+  return this.getUsuarios().pipe(
+    map((usuarios: UsuariosDto[]) => {
+      const usuario = usuarios.find(u => u.id_Usuario === idUsuario);
+      if (!usuario) throw new Error('Usuario no encontrado');
+      return usuario;
+    }),
+    switchMap((usuario: UsuariosDto) => {
+      return this.getEmpleadoById(usuario.id_Empleado).pipe(
+        map((empleado: EmpleadosDto) => {
+          let nuevaRutaFoto = '';
+          if (empleado.fotoUrl) {
+            const partesRuta = empleado.fotoUrl.split('/');
+            nuevaRutaFoto = partesRuta[partesRuta.length - 1];
+          }
+
+          // URL real del backend para la foto
+          const fotoURL = nuevaRutaFoto 
+            ? `${this.urlBase3}/small/${nuevaRutaFoto}` 
+            : 'assets/img/default-user.png';
+
+          return {
+            usuario,
+            empleado,
+            nuevaRutaFoto,
+            foto: fotoURL,
+          } as UsuarioCompleto;
+        })
+      );
+    })
+  );
+}
+
+
+
 getEmpleadoConFoto(idEmpleado: number): Observable<EmpleadosDto & { fotoUrl: string }> {
   return this.getEmpleadoById(idEmpleado).pipe(
     switchMap((empleado) => {
@@ -125,7 +160,7 @@ uploadFotoEmpleado(idEmpleado: number, file: File): Observable<string> {
     `${this.urlBase2}/upload-photo/${idEmpleado}`,
     formData
   ).pipe(
-    map(response => response.url) // Retornar la ruta completa: /uploads/empleados/abc123.jpg
+    map(response => response.url) 
   );
 }
 

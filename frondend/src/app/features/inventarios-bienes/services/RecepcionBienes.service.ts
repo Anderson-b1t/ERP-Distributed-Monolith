@@ -82,6 +82,13 @@ export class RecepcionBienesService {
       .pipe(map((r) => r.url));
   }
 
+  
+   buscarGoogle(query: string): Observable<RecepcionBinesDto> {
+    return this.http.get<RecepcionBinesDto>(`${this.Urlbase}/buscar-google`, {
+      params: { query }
+    });
+  }
+
   // ---------------------- CRUD ---------------------- //
   getAll(): Observable<RecepcionBinesDto[]> {
     return this.http.get<RecepcionBinesDto[]>(this.Urlbase).pipe(

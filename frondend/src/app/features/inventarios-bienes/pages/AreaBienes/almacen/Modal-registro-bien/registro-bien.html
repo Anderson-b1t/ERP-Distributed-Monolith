@@ -2,19 +2,28 @@
   <!-- NAV TABS para Registro -->
   <ul class="nav nav-tabs nav-fill shadow-sm rounded-3 overflow-hidden mb-3">
     <li class="nav-item">
-      <a class="nav-link py-2 fw-semibold" [class.active]="modoRegistro === 'manual'" (click)="modoRegistro = 'manual'" style="cursor: pointer">
+      <a
+        class="nav-link py-2 fw-semibold"
+        [class.active]="modoRegistro === 'manual'"
+        (click)="modoRegistro = 'manual'"
+        style="cursor: pointer"
+      >
         <i class="bi bi-pencil-square me-1"></i>Manual
       </a>
     </li>
     <li class="nav-item">
-      <a class="nav-link py-2 fw-semibold" [class.active]="modoRegistro === 'automatico'" (click)="modoRegistro = 'automatico'" style="cursor: pointer">
+      <a
+        class="nav-link py-2 fw-semibold"
+        [class.active]="modoRegistro === 'automatico'"
+        (click)="modoRegistro = 'automatico'"
+        style="cursor: pointer"
+      >
         <i class="bi bi-magic me-1"></i>Automático
       </a>
     </li>
   </ul>
 
   <div class="tab-content">
-
     <!-- REGISTRO MANUAL -->
     <div *ngIf="modoRegistro === 'manual'">
       <div class="modal-header">
@@ -28,19 +37,25 @@
           <div class="mb-2">
             <label>Nombre:</label>
             <input type="text" formControlName="nombre" list="listaNombres" class="form-control" />
-            <datalist id="listaNombres"><option *ngFor="let n of nombresUnicos" [value]="n"></option></datalist>
+            <datalist id="listaNombres">
+              <option *ngFor="let n of nombresUnicos" [value]="n"></option>
+            </datalist>
           </div>
 
           <div class="mb-2">
             <label>Marca:</label>
             <input type="text" formControlName="marca" list="listaMarca" class="form-control" />
-            <datalist id="listaMarca"><option *ngFor="let m of marcasUnicas" [value]="m"></option></datalist>
+            <datalist id="listaMarca">
+              <option *ngFor="let m of marcasUnicas" [value]="m"></option>
+            </datalist>
           </div>
 
           <div class="mb-2">
             <label>Código:</label>
             <input type="text" formControlName="codigo" list="listaCodigo" class="form-control" />
-            <datalist id="listaCodigo"><option *ngFor="let c of codigosUnicos" [value]="c"></option></datalist>
+            <datalist id="listaCodigo">
+              <option *ngFor="let c of codigosUnicos" [value]="c"></option>
+            </datalist>
           </div>
 
           <div class="mb-2">
@@ -57,47 +72,88 @@
           <div class="mb-2">
             <label>Fecha:</label>
             <div class="input-group">
-              <input type="text" formControlName="fecha" #fechaInput class="form-control" placeholder="Seleccione una fecha" />
-              <span class="input-group-text" style="cursor: pointer" (click)="abrirCalendario(0)"><i class="fas fa-calendar"></i></span>
+              <input
+                type="text"
+                formControlName="fecha"
+                #fechaInput
+                class="form-control"
+                placeholder="Seleccione una fecha"
+              />
+              <span class="input-group-text" style="cursor: pointer" (click)="abrirCalendario(0)"
+                ><i class="fas fa-calendar"></i
+              ></span>
             </div>
           </div>
 
           <!-- Imagen -->
           <div class="mb-2">
             <label>Imagen:</label>
-            <input type="file" #fileInput class="form-control" accept="image/*" (change)="onFileSelected($event)" />
+            <input
+              type="file"
+              #fileInput
+              class="form-control"
+              accept="image/*"
+              (change)="onFileSelected($event)"
+            />
           </div>
 
           <!-- Vista previa -->
           <div class="mb-2" *ngIf="imagenVistaPrevia">
             <label>Vista previa:</label>
-            <img [src]="imagenVistaPrevia" class="img-fluid rounded border" style="max-height: 150px" />
+            <img
+              [src]="imagenVistaPrevia"
+              class="img-fluid rounded border"
+              style="max-height: 150px"
+            />
           </div>
 
           <!-- Categoría -->
           <div class="mb-2">
             <label>Categoría:</label>
-            <select formControlName="idCategoria" (change)="onCategoriaChange($event)" class="form-control">
+            <select
+              formControlName="idCategoria"
+              (change)="onCategoriaChange($event)"
+              class="form-control"
+            >
               <option value="" disabled>-- Seleccione una categoría --</option>
-              <option *ngFor="let cat of listaCategorias" [value]="cat.idCategoria">{{ cat.nombre }}</option>
+              <option *ngFor="let cat of listaCategorias" [value]="cat.idCategoria">
+                {{ cat.nombre }}
+              </option>
             </select>
           </div>
 
           <!-- Descripción opcional -->
           <div class="mb-2 form-check">
-            <input type="checkbox" class="form-check-input" id="activarDescripcion" (change)="toggleDescripcion($event)" />
+            <input
+              type="checkbox"
+              class="form-check-input"
+              id="activarDescripcion"
+              (change)="toggleDescripcion($event)"
+            />
             <label class="form-check-label" for="activarDescripcion">Agregar descripción</label>
           </div>
           <div class="mb-2">
             <label>Descripción:</label>
-            <textarea formControlName="descripcion" class="form-control" [disabled]="!!formularioRegistro.get('descripcion')?.disabled"></textarea>
+            <textarea
+              formControlName="descripcion"
+              class="form-control"
+              [disabled]="!!formularioRegistro.get('descripcion')?.disabled"
+            ></textarea>
           </div>
 
           <input type="hidden" formControlName="tipoMovimiento" />
 
           <div class="modal-footer">
-            <button type="submit" class="btn btn-primary" [disabled]="formularioRegistro.invalid">Registrar</button>
-            <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss('cancelar')">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="formularioRegistro.invalid">
+              Registrar
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="activeModal.dismiss('cancelar')"
+            >
+              Cancelar
+            </button>
           </div>
         </form>
       </div>
@@ -116,8 +172,16 @@
           <div class="mb-2">
             <label>Buscar bien en internet:</label>
             <div class="input-group">
-              <input type="text" class="form-control" placeholder="Escribe nombre o código..." formControlName="nombre" (input)="buscarBien()" />
-              <span class="input-group-text" style="cursor: pointer" (click)="buscarBien()"><i class="fas fa-search"></i></span>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Escribe nombre o código..."
+                formControlName="nombre"
+                (input)="buscarBien()"
+              />
+              <span class="input-group-text" style="cursor: pointer" (click)="buscarBien()"
+                ><i class="fas fa-search"></i
+              ></span>
             </div>
           </div>
 
@@ -138,9 +202,10 @@
             <label>Fecha:</label>
             <input type="text" formControlName="fecha" class="form-control" readonly />
           </div>
-          <div class="mb-2" *ngIf="imagenVistaPrevia">
+         
+          <div class="mb-2" *ngIf="imagenVistaPrevia2">
             <label>Imagen:</label>
-            <img [src]="imagenVistaPrevia" class="img-fluid rounded border" style="max-height: 150px" />
+               <img [src]="imagenVistaPrevia2" alt="Imagen del bien" class="preview-img" />
           </div>
 
           <!-- Campos manuales dentro automático -->
@@ -156,17 +221,26 @@
             <label>Categoría:</label>
             <select formControlName="idCategoria" class="form-control">
               <option value="" disabled>-- Seleccione una categoría --</option>
-              <option *ngFor="let cat of listaCategorias" [value]="cat.idCategoria">{{ cat.nombre }}</option>
+              <option *ngFor="let cat of listaCategorias" [value]="cat.idCategoria">
+                {{ cat.nombre }}
+              </option>
             </select>
           </div>
 
           <div class="modal-footer">
-            <button type="submit" class="btn btn-primary" [disabled]="formularioRegistro.invalid">Registrar</button>
-            <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss('cancelar')">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="formularioRegistro.invalid">
+              Registrar
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              (click)="activeModal.dismiss('cancelar')"
+            >
+              Cancelar
+            </button>
           </div>
         </form>
       </div>
     </div>
-
   </div>
 </div>

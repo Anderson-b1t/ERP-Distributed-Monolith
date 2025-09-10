@@ -195,3 +195,11 @@
   padding: 6px 10px;
 }
 
+
+.preview-img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover; /* mantiene la proporción sin deformar */
+  border-radius: 4px; /* opcional: esquinas redondeadas */
+  border: 1px solid #ddd; /* opcional: un borde suave */
+}

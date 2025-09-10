@@ -32,7 +32,7 @@
 
     constructor(private http: HttpClient, private mensaje: MensajeService) {}
 
-    // 🔹 Listado completo (sin paginar, opcional)
+    
     getList() {
         return this.http.get<HistorialBienDto[]>(this.Urlbase).pipe(
         tap((data) => this._historial.next(data)),
