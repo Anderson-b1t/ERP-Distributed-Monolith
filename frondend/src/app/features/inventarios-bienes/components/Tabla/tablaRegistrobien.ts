@@ -51,15 +51,19 @@ import { HttpClient } from '@angular/common/http';
     NgbPaginationModule,
     NgbDropdownModule,
     NgbDatepickerModule,
-    JsonDatePipe,
+
   ],
   providers: [DatePipe, { provide: NgbDatepickerI18n, useClass: CalendarioService }],
 })
-export class TablaRegistrobienComponent {
+export class TablaRegistrobienComponent implements AfterViewInit{
   @ViewChild('fileInputPreview') fileInputPreview!: ElementRef<HTMLInputElement>;
 
-  fechaInicio!: NgbDateStruct; // Fecha de inicio seleccionada
-  fechaFin!: NgbDateStruct; // Fecha de fin seleccionada
+  @ViewChild('dpInicio', { static: false }) dpInicio!: ElementRef<HTMLInputElement>;
+  @ViewChild('dpFin', { static: false }) dpFin!: ElementRef<HTMLInputElement>;
+
+  
+  
+
   formattedDate!: string;
 
   searchSubject = new Subject<string>();
@@ -70,6 +74,9 @@ export class TablaRegistrobienComponent {
   stockBajo: RecepcionBinesDto[] = [];
   bienesPaginaActual: any[] = [];
   archivoSeleccionado: File | null = null;
+  bienesSeleccionados: RecepcionBinesDto[] = [];
+  ultimoIndexSeleccionado: number | null = null;
+
   // Inyecciones
   public serviceRecepcion = inject(RecepcionBienesService);
   private _mensajeService = inject(MensajeService);
@@ -84,10 +91,16 @@ export class TablaRegistrobienComponent {
   @ViewChildren(NgbdSortableHeader) headers!: QueryList<NgbdSortableHeader>;
   @ViewChild('datepicker', { static: false }) datepicker?: ElementRef;
 
+
+  fechaInicio: NgbDateStruct | null = null;
+fechaFin: NgbDateStruct | null = null;
+
   constructor(
-    private datePipe: DatePipe,
+
     private cdr: ChangeDetectorRef,
+    private datePipe: DatePipe,
   ) {}
+
 
   ngOnInit() {
     this.searchSubject.pipe(debounceTime(300)).subscribe((term) => {
@@ -102,6 +115,11 @@ export class TablaRegistrobienComponent {
     this.serviceRecepcion.refrescarTabla$.subscribe(() => {
       this.cargarDatos(); // Este método obtiene los registros paginados
     });
+
+  this.serviceRecepcion.refrescarTa$.subscribe(() => {
+    this.cargarDatos();
+  });
+
 
     this.cargarDatos();
   }
@@ -131,6 +149,7 @@ export class TablaRegistrobienComponent {
 
   cargarDatos() {
     this.serviceRecepcion.getRegistrosPaginados().subscribe();
+    
   }
 
   ////aca seleciono
@@ -296,47 +315,124 @@ export class TablaRegistrobienComponent {
     this.imagenSeleccionada = null;
   }
 
-  formatDate(date: string | Date): string {
-    const fecha = typeof date === 'string' ? new Date(date) : date;
-    return this.datePipe.transform(fecha, 'dd-MM-yyyy')!;
+
+/////////////////
+ ngAfterViewInit() {
+    // Formatea las fechas si ya existen al iniciar
+    this.formatearFechasInputs();
   }
 
-  // Método para actualizar las fechas seleccionadas
-  onDateRangeChange() {
-    if (this.fechaInicio) {
-      const d = this.fechaInicio;
-      this.serviceRecepcion.fechaInicio = `${String(d.day).padStart(2, '0')}/${String(d.month).padStart(2, '0')}/${d.year}`;
-    } else {
-      this.serviceRecepcion.fechaInicio = null;
-    }
+formatDatePipe(date: NgbDateStruct | null): string {
+  if (!date) return '';
+  const jsDate = new Date(date.year, date.month - 1, date.day);
+  return this.datePipe.transform(jsDate, 'dd/MM/yyyy') || '';
+}
 
-    if (this.fechaFin) {
-      const d = this.fechaFin;
-      this.serviceRecepcion.fechaFin = `${String(d.day).padStart(2, '0')}/${String(d.month).padStart(2, '0')}/${d.year}`;
-    } else {
-      this.serviceRecepcion.fechaFin = null;
-    }
 
+  private formatearFechasInputs() {
+    if (this.fechaInicio && this.dpInicio) {
+      this.dpInicio.nativeElement.value = this.formatDate(this.fechaInicio);
+    }
+    if (this.fechaFin && this.dpFin) {
+      this.dpFin.nativeElement.value = this.formatDate(this.fechaFin);
+    }
+  }
+
+// En tu componente
+formatDate(date: NgbDateStruct | Date | string | null): string {
+  if (!date) return '';
+
+  // Si es string, convertir a Date
+  if (typeof date === 'string') {
+    date = new Date(date);
+  }
+
+  // Si es NgbDateStruct
+  if ('day' in date && 'month' in date && 'year' in date) {
+    const day = String(date.day).padStart(2, '0');
+    const month = String(date.month).padStart(2, '0');
+    return `${day}/${month}/${date.year}`;
+  }
+
+  // Si es Date
+  const day = date.getDate().toString().padStart(2, '0');
+  const month = (date.getMonth() + 1).toString().padStart(2, '0');
+  const year = date.getFullYear();
+  return `${day}/${month}/${year}`;
+}
+
+
+
+
+formatNgbDate(date: NgbDateStruct | null): string {
+  if (!date) return '';
+  const day = String(date.day).padStart(2, '0');
+  const month = String(date.month).padStart(2, '0');
+  return `${day}/${month}/${date.year}`;
+}
+
+
+
+// Método para actualizar las fechas seleccionadas
+onDateRangeChange() {
+  console.log('Fecha inicio:', this.fechaInicio, 'Fecha fin:', this.fechaFin);
+
+  // Detectamos si al menos un input tiene fecha
+  const hayFechaInicio = !!this.fechaInicio;
+  const hayFechaFin = !!this.fechaFin;
+
+  if (!hayFechaInicio && !hayFechaFin) {
+    // Ambos vacíos → recargamos todos los registros
+    console.log('Ambas fechas borradas → recargando tabla completa');
+    this.serviceRecepcion.fechaInicio = null;
+    this.serviceRecepcion.fechaFin = null;
+    this.serviceRecepcion.page = 1;
+    this.cargarDatos();
+    return;
+  }
+
+  // Si solo uno de los campos está vacío, usamos la fecha que hay
+  // o dejamos null para que el backend ignore ese filtro
+  this.serviceRecepcion.fechaInicio = hayFechaInicio ? this.fechaInicio : null;
+  this.serviceRecepcion.fechaFin = hayFechaFin ? this.fechaFin : null;
+
+  this.serviceRecepcion.page = 1;
+  this.cargarDatos();
+}
+
+onInputClear() {
+  // Si ambos campos están vacíos, recarga la tabla completa
+  if (!this.fechaInicio && !this.fechaFin) {
+    this.serviceRecepcion.fechaInicio = null;
+    this.serviceRecepcion.fechaFin = null;
     this.serviceRecepcion.page = 1;
     this.cargarDatos();
   }
+}
 
-  // Método para resaltar las fechas seleccionadas en el calendario
-  isDateInRange(date: NgbDateStruct): boolean {
-    if (!this.fechaInicio || !this.fechaFin) {
-      return false; // No resaltar fechas si no se selecciona un rango
-    }
 
-    const startDate = new Date(
-      this.fechaInicio.year,
-      this.fechaInicio.month - 1,
-      this.fechaInicio.day,
-    );
-    const endDate = new Date(this.fechaFin.year, this.fechaFin.month - 1, this.fechaFin.day);
-    const currentDate = new Date(date.year, date.month - 1, date.day);
 
-    return currentDate >= startDate && currentDate <= endDate; // Comparar si la fecha está dentro del rango
-  }
+
+
+private parseNgbDate(date: NgbDateStruct | null): Date | null {
+  return date ? new Date(date.year, date.month - 1, date.day) : null;
+}
+
+
+
+// Para resaltar las fechas en el calendario
+isDateInRange(date: NgbDateStruct): boolean {
+  if (!this.fechaInicio || !this.fechaFin) return false;
+
+  const startDate = new Date(this.fechaInicio.year, this.fechaInicio.month - 1, this.fechaInicio.day);
+  const endDate = new Date(this.fechaFin.year, this.fechaFin.month - 1, this.fechaFin.day);
+  const currentDate = new Date(date.year, date.month - 1, date.day);
+
+  return currentDate >= startDate && currentDate <= endDate;
+}
+
+// Método que carga los datos
+
 
   ///////////////////////////////////
 
@@ -387,42 +483,85 @@ export class TablaRegistrobienComponent {
   draggingBien = false;
   hoverTrashBien = false;
 
-  onDragStartBien(bien: any, event: DragEvent) {
-    console.log('Arrastrando bien:', bien);
-    this.draggedBien = bien;
-    this.draggingBien = true;
+ onDragStartBien(bien: any, event: DragEvent) {
+  console.log('Arrastrando bien:', bien);
+  this.draggedBien = bien;
+  this.draggingBien = true;
 
-    if (event.dataTransfer) {
-      event.dataTransfer.setData('text', JSON.stringify(bien));
-    }
+  if (event.dataTransfer) {
+    // Si el bien arrastrado está dentro de la selección, transferimos TODOS los ids seleccionados.
+    const seleccionIds = this.isBienSeleccionado(bien)
+      ? this.bienesSeleccionados.map(b => b.id_Bienes)
+      : [bien.id_Bienes];
+
+    event.dataTransfer.setData('application/json', JSON.stringify({ ids: seleccionIds }));
+    // opcional: efecto de ghost
+    try { event.dataTransfer.setDragImage((event.target as Element), 0, 0); } catch {}
   }
+}
 
   isShaking = false;
 
-  onDropTrashBien(event: DragEvent) {
-    event.preventDefault();
-    this.hoverTrashBien = false;
 
-    let bien: any = this.draggedBien;
+onDropTrashBien(event: DragEvent) {
+  event.preventDefault();
+  this.hoverTrashBien = false;
 
-    if (!bien && event.dataTransfer) {
-      const data = event.dataTransfer.getData('text');
-      if (data) bien = JSON.parse(data);
+  let idsToDelete: number[] = [];
+
+  if (event.dataTransfer) {
+    const data = event.dataTransfer.getData('application/json');
+    if (data) {
+      try {
+        const parsed = JSON.parse(data);
+        if (parsed?.ids && Array.isArray(parsed.ids)) {
+          idsToDelete = parsed.ids;
+        }
+      } catch (e) {
+        console.warn('No se pudo parsear dataTransfer:', e);
+      }
     }
-
-    if (bien?.id_Bienes) {
-      this.eliminarBien(bien); // tu método de eliminación
-    } else {
-      this._mensajeService.error('No se puede eliminar: bien no válido');
-    }
-
-    this.draggedBien = null;
-    this.draggingBien = false;
-
-    // Activa el efecto shake
-    this.isShaking = true;
-    setTimeout(() => (this.isShaking = false), 400);
   }
+
+  // fallback: si no hay dataTransfer válido, usamos draggedBien
+  if ((!idsToDelete || idsToDelete.length === 0) && this.draggedBien?.id_Bienes) {
+    idsToDelete = [this.draggedBien.id_Bienes];
+  }
+
+  if (idsToDelete.length > 0) {
+    //  aquí llamas a tu servicio de eliminación múltiple
+    this.serviceRecepcion.deleteMultiple(idsToDelete).subscribe({
+      next: () => {
+        // limpiamos los seleccionados eliminados
+        this.bienesSeleccionados = this.bienesSeleccionados.filter(
+          b => !idsToDelete.includes(b.id_Bienes)
+        );
+
+        this.cargarDatos();
+        this._mensajeService.exito(`Se eliminaron ${idsToDelete.length} bienes ✅`);
+      },
+      error: (err) => {
+        console.error('Error eliminando:', err);
+        this._mensajeService.error('Error eliminando ❌');
+      }
+    });
+  } else {
+    this._mensajeService.error('No se pudo determinar qué eliminar');
+  }
+
+  // reset estados de drag
+  this.draggedBien = null;
+  this.draggingBien = false;
+
+  // efecto shake
+  this.isShaking = true;
+  setTimeout(() => (this.isShaking = false), 400);
+}
+
+
+ 
+
+
 
   onDragOverTrashBien(event: DragEvent) {
     event.preventDefault();
@@ -435,10 +574,27 @@ export class TablaRegistrobienComponent {
     this.hoverTrashBien = false;
   }
 
+
+
+
+
+
+
   // Abre el input de archivo oculto
   triggerFileInputPreview() {
     this.fileInputPreview.nativeElement.click();
   }
+
+
+
+
+
+
+
+
+
+
+
 
   //////Busqueda internet
 
@@ -614,4 +770,101 @@ guardarImagen(idBienes: number) {
   onMouseUp() {
     this.dragging = false;
   }
+
+
+  // En tu componente
+
+// Verifica si un bien está seleccionado
+isBienSeleccionado(bien: RecepcionBinesDto): boolean {
+  return this.bienesSeleccionados.some(sel => sel.id_Bienes === bien.id_Bienes);
+}
+
+// selecciona/desselecciona individual (usado por checkbox normal)
+toggleSeleccion(bien: RecepcionBinesDto, event: Event | MouseEvent) {
+  const input = (event.target as HTMLInputElement);
+  const checked = !!input.checked;
+
+  if (checked) {
+    // evitar duplicados
+    if (!this.isBienSeleccionado(bien)) this.bienesSeleccionados.push(bien);
+  } else {
+    this.bienesSeleccionados = this.bienesSeleccionados.filter(b => b.id_Bienes !== bien.id_Bienes);
+  }
+}
+
+// seleccionar todos los visibles
+toggleSeleccionTodos(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const checked = !!input.checked;
+
+  if (checked) {
+    this.bienesSeleccionados = [...this.bienesPaginaActual];
+  } else {
+    this.bienesSeleccionados = [];
+  }
+}
+
+// saber si todos seleccionados (para checked del header)
+isTodosSeleccionados(): boolean {
+  return (
+    this.bienesPaginaActual &&
+    this.bienesPaginaActual.length > 0 &&
+    this.bienesSeleccionados.length === this.bienesPaginaActual.length
+  );
+}
+
+
+toggleSeleccionConShift(bien: RecepcionBinesDto, index: number, event: MouseEvent) {
+  const input = event.target as HTMLInputElement;
+  const checked = !!input.checked;
+
+  if (checked) {
+    if (event.shiftKey && this.ultimoIndexSeleccionado !== null) {
+      // seleccionar rango entre ultimoIndexSeleccionado y index
+      const start = Math.min(this.ultimoIndexSeleccionado, index);
+      const end = Math.max(this.ultimoIndexSeleccionado, index);
+
+      const rango = this.bienesPaginaActual.slice(start, end + 1);
+      rango.forEach(b => {
+        if (!this.isBienSeleccionado(b)) this.bienesSeleccionados.push(b);
+      });
+    } else {
+      // selección única
+      if (!this.isBienSeleccionado(bien)) this.bienesSeleccionados.push(bien);
+      this.ultimoIndexSeleccionado = index;
+    }
+  } else {
+    // deseleccionar
+    this.bienesSeleccionados = this.bienesSeleccionados.filter(sel => sel.id_Bienes !== bien.id_Bienes);
+    this.ultimoIndexSeleccionado = index;
+  }
+}
+
+
+eliminarSeleccionados() {
+  if (this.bienesSeleccionados.length === 0) {
+    this._mensajeService.info("Seleccione al menos un bien para eliminar");
+    return;
+  }
+
+  const ids = this.bienesSeleccionados.map(b => b.id_Bienes);
+
+  this.serviceRecepcion.deleteMultiple(ids).subscribe({
+    next: () => {
+      this._mensajeService.exito("Bienes eliminados correctamente ✅");
+      this.bienesSeleccionados = [];
+      this.cargarDatos();
+    },
+    error: (err) => {
+      console.error("Error eliminando en bloque:", err);
+      this._mensajeService.error("Error eliminando en bloque ❌");
+    }
+  });
+}
+
+
+
+
+
+
 }

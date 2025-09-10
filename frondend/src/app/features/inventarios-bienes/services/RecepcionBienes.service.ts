@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
-import { Observable, BehaviorSubject, throwError, of } from 'rxjs';
+import { Observable, BehaviorSubject, throwError, of, Subject } from 'rxjs';
 import { tap, catchError, map, switchMap } from 'rxjs/operators';
 import { MensajeService } from 'src/app/features/inventarios-bienes/services/eventos.service';
 import {
@@ -9,6 +9,7 @@ import {
   CreateRecepcionBinesDto,
   UpdateRecepcionBinesDto,
 } from 'src/app/features/inventarios-bienes/Dto/RecepcionBinesDto';
+import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
 @Injectable({
   providedIn: 'root',
@@ -33,13 +34,16 @@ export class RecepcionBienesService {
 
   public refrescarTabla$ = new BehaviorSubject<void>(undefined);
 
+  private _refrescarTabla = new Subject<void>();
+  refrescarTa$ = this._refrescarTabla.asObservable();
+
   // Variables de paginación y filtros
   page: number = 1;
   pageSize: number = 5;
   searchTerm: string = '';
   filtrarStockBajo: boolean = false;
-  fechaInicio: string | null = null; // formato: 'yyyy-MM-dd'
-  fechaFin: string | null = null;
+  fechaInicio: NgbDateStruct | null = null;
+  fechaFin: NgbDateStruct | null = null;
   imagen: string | null = null;
 
   sortColumn: string = '';
@@ -54,27 +58,29 @@ export class RecepcionBienesService {
     this.refrescarTabla$.next();
   }
 
+  dispararRefresco() {
+    this._refrescarTabla.next();
+  }
 
+  getImagenCompleta(nombreImagen: string | null): string | null {
+    return nombreImagen ? `${this.urlBase2}${nombreImagen}` : null;
+  }
 
-getImagenCompleta(nombreImagen: string | null): string | null {
-  return nombreImagen ? `${this.urlBase2}${nombreImagen}` : null;
-}
+  getImagenPorCodigo(codigo: string): Observable<string> {
+    console.log('🔎 buscando en backend con codigo:', codigo);
+    return this.http.get(`${this.Urlbase}/imagen/${encodeURIComponent(codigo)}`, {
+      responseType: 'text',
+    });
+  }
 
-getImagenPorCodigo(codigo: string): Observable<string> {
-  console.log("🔎 buscando en backend con codigo:", codigo);
-  return this.http.get(`${this.Urlbase}/imagen/${encodeURIComponent(codigo)}`, {
-    responseType: 'text'  
-  });
-}
-
-
-buscarImagenGoogle(query: string): Observable<string> {
-  console.log("🌍 buscando en Google con query:", query);
-  return this.http.get<{ url: string }>(`${this.Urlbase}/buscar-imagen-google?query=${encodeURIComponent(query)}`)
-    .pipe(map(r => r.url));
-}
-
-
+  buscarImagenGoogle(query: string): Observable<string> {
+    console.log('🌍 buscando en Google con query:', query);
+    return this.http
+      .get<{
+        url: string;
+      }>(`${this.Urlbase}/buscar-imagen-google?query=${encodeURIComponent(query)}`)
+      .pipe(map((r) => r.url));
+  }
 
   // ---------------------- CRUD ---------------------- //
   getAll(): Observable<RecepcionBinesDto[]> {
@@ -101,6 +107,7 @@ buscarImagenGoogle(query: string): Observable<string> {
       tap((nuevo) => {
         const lista = [nuevo, ...this._registros.getValue()];
         this._registros.next(lista);
+
         this.mensaje.exito('Bien creado correctamente');
       }),
       catchError((err) => {
@@ -132,35 +139,27 @@ buscarImagenGoogle(query: string): Observable<string> {
     );
   }
 
+  uploadFoto(idBienes: number, file: File) {
+    const formData = new FormData();
+    formData.append('foto', file);
 
+    return this.http
+      .post<{ url: string }>(`${this.Urlbase}/upload-photo/${idBienes}`, formData)
+      .pipe(
+        map((response: any) => response.url), // URL devuelta por backend
+      );
+  }
 
-uploadFoto(idBienes: number, file: File) {
-  const formData = new FormData();
-  formData.append("foto", file);
+  guardarImagenDesdeUrl(idBienes: number, url: string): Observable<string> {
+    return this.http
+      .post<{
+        url: string;
+      }>(`${this.Urlbase}/upload-photo-from-url/${idBienes}`, JSON.stringify(url), {
+        headers: { 'Content-Type': 'application/json' },
+      })
+      .pipe(map((r) => r.url));
+  }
 
-  return this.http.post<{ url: string }>(
-    `${this.Urlbase}/upload-photo/${idBienes}`,
-    formData
-  ).pipe(
-    map((response: any) => response.url) // URL devuelta por backend
-  );
-}
-
-
-
-
-guardarImagenDesdeUrl(idBienes: number, url: string): Observable<string> {
-  return this.http.post<{ url: string }>(
-    `${this.Urlbase}/upload-photo-from-url/${idBienes}`,
-    JSON.stringify(url),
-    { headers: { 'Content-Type': 'application/json' } }
-  ).pipe(map(r => r.url));
-}
-
-
-
-
-  // Servicio
   delete(id: number) {
     return this.http.delete(`${this.Urlbase}/${id}`).pipe(
       tap(() => {
@@ -175,6 +174,26 @@ guardarImagenDesdeUrl(idBienes: number, url: string): Observable<string> {
       }),
       catchError((err) => {
         this.mensaje.error('No se pudo eliminar ❌');
+        return throwError(() => err);
+      }),
+    );
+  }
+
+  deleteMultiple(ids: number[]) {
+    return this.http.delete(`${this.Urlbase}/multiple`, { body: ids }).pipe(
+      tap(() => {
+        //  Quitar los eliminados de la lista local
+        const lista = this._registros.getValue().filter((b) => !ids.includes(b.id_Bienes));
+        this._registros.next(lista);
+
+        //  Actualizar contador y recargar paginados
+        this._total.next(this._registros.getValue().length);
+        this.getRegistrosPaginados().subscribe();
+
+        this.mensaje.exito(`Se eliminaron ${ids.length} bienes`);
+      }),
+      catchError((err) => {
+        this.mensaje.error('No se pudieron eliminar');
         return throwError(() => err);
       }),
     );
@@ -227,33 +246,46 @@ guardarImagenDesdeUrl(idBienes: number, url: string): Observable<string> {
 
   // ---------------------- Paginación ---------------------- //
 
- getRegistrosPaginados() {
-  this._loading.next(true);
+  getRegistrosPaginados() {
+    this._loading.next(true);
 
-  return this.http
-    .get<{ registros: RecepcionBinesDto[]; total: number }>(
-      `${this.Urlbase}/paginado?page=${this.page}&pageSize=${this.pageSize}&searchTerm=${encodeURIComponent(this.searchTerm)}&filtrarStockBajo=${this.filtrarStockBajo}&fechaInicio=${this.fechaInicio ?? ''}&fechaFin=${this.fechaFin ?? ''}`
-    )
-    .pipe(
-      tap((res) => {
-        // Extraemos solo el nombre de la imagen
-        const registrosTransformados: RecepcionBinesDto[] = res.registros.map(registro => ({
-          ...registro,
-          imagen: registro.imagen ? registro.imagen.split('/').pop() || null : null
-        }));
+    // Convertimos NgbDateStruct a string DD/MM/YYYY
+    const fechaInicioParam = this.fechaInicio
+      ? `${String(this.fechaInicio.day).padStart(2, '0')}/${String(this.fechaInicio.month).padStart(2, '0')}/${this.fechaInicio.year}`
+      : '';
 
-        this._registros.next(registrosTransformados);
-        this._total.next(res.total);
-        this._loading.next(false);
-      }),
-      catchError((err) => {
-        this._loading.next(false);
-        this.mensaje.error('Error al cargar registros');
-        return throwError(() => err);
-      }),
-    );
-}
+    const fechaFinParam = this.fechaFin
+      ? `${String(this.fechaFin.day).padStart(2, '0')}/${String(this.fechaFin.month).padStart(2, '0')}/${this.fechaFin.year}`
+      : '';
 
+    console.log('Enviando al backend:', fechaInicioParam, fechaFinParam);
+
+    return this.http
+      .get<{
+        registros: RecepcionBinesDto[];
+        total: number;
+      }>(`${this.Urlbase}/paginado?page=${this.page}&pageSize=${this.pageSize}&searchTerm=${encodeURIComponent(this.searchTerm)}&filtrarStockBajo=${this.filtrarStockBajo}&fechaInicio=${fechaInicioParam}&fechaFin=${fechaFinParam}`)
+      .pipe(
+        tap((res) => {
+          // Extraemos solo el nombre de la imagen
+          const registrosTransformados: RecepcionBinesDto[] = res.registros.map((registro) => ({
+            ...registro,
+            imagen: registro.imagen ? registro.imagen.split('/').pop() || null : null,
+          }));
+
+          console.log('Respuesta backend:', res);
+         this._registros.next(registrosTransformados);
+
+          this._total.next(res.total);
+          this._loading.next(false);
+        }),
+        catchError((err) => {
+          this._loading.next(false);
+          this.mensaje.error('Error al cargar registros');
+          return throwError(() => err);
+        }),
+      );
+  }
 
   // ---------------------- Actualizar Stock ---------------------- //
   updateStock(id: number, cantidad: number) {
@@ -273,8 +305,4 @@ guardarImagenDesdeUrl(idBienes: number, url: string): Observable<string> {
         }),
       );
   }
-
-
-
-  
 }

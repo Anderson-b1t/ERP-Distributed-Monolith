@@ -10,6 +10,7 @@ namespace Microservicio_Inventarios_Bienes.Repository.IRepository
         Task<int> CreateAsync(CreateRecepcionBinesDto dto, int idCategoria, int idAlmacen, string usuario);
 
         Task<bool> DeleteBienAsync(int id, string usuario);
+        Task<bool> DeleteBienesAsync(List<int> ids, string usuario);
         Task<IEnumerable<RecepcionBinesDto>> BuscarBienSPAsync(string filtro);
         Task<List<RecepcionBinesDto>> GetStockBajoAsync();
         Task<List<RecepcionBinesDto>> BuscarBienGlobalAsync(string searchTerm, bool filtrarStockBajo);
@@ -18,13 +19,13 @@ namespace Microservicio_Inventarios_Bienes.Repository.IRepository
         Task UpdateAsync(int idBien, UpdateRecepcionBinesDto dto, int idCategoria, int idAlmacen, string usuario);
 
         Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
-          int page,
-          int pageSize,
-          string? searchTerm,
-          bool filtrarStockBajo,
-          DateTime? fechaInicio,
-          DateTime? fechaFin
-      );
+              int page,
+              int pageSize,
+              string? searchTerm = "",
+              bool filtrarStockBajo = false,
+              DateTime? fechaInicio = null,
+              DateTime? fechaFin = null
+          );
 
         Task<bool> UpdateFotoAsync(int id, string fotoUrl);
 

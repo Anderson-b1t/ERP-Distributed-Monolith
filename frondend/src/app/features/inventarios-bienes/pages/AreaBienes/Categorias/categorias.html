@@ -67,14 +67,11 @@
 
       <!-- ⬇️ Tachito aparece solo si dragging = true -->
       <div *ngIf="dragging" class="col-12 d-flex justify-content-center mt-4">
-        <div class="trash-bin"  (drop)="onDropTrash($event)"
-     (dragover)="onDragOverTrash($event)">
+        <div class="trash-bin" (drop)="onDropTrash($event)" (dragover)="onDragOverTrash($event)">
           <i class="bi bi-trash-fill fs-2"></i>
           <span>Arrastra aquí para eliminar</span>
         </div>
       </div>
-
-
     </div>
   </div>
 
@@ -108,13 +105,14 @@
       <!-- Tipo de bien -->
       <div class="mb-3">
         <label class="form-label">Tipo de Bien</label>
+
         <select
           class="form-select shadow-sm"
           [(ngModel)]="nuevaCategoriaDto.Id_tipoBien"
           name="tipoBien"
           required
         >
-          <option value="" disabled selected>Seleccione un tipo</option>
+          <option [value]="0" disabled selected>Seleccione un tipo</option>
           <option *ngFor="let tb of tiposBien" [value]="tb.Id_TipoBien">
             {{ tb.Nombre }}
           </option>
@@ -136,7 +134,10 @@
         <div class="card shadow-sm border-0 h-100 categoria-card">
           <div class="card-body">
             <!-- Nombre de la categoría -->
-            <h6 class="fw-bold text-primary"><i class="bi bi-lightbulb me-2"></i>{{ c.nombre }} -   <small class="text-muted">{{ getNombreTipoBien(c.Id_tipoBien) }}</small>  </h6>
+            <h6 class="fw-bold text-primary">
+              <i class="bi bi-lightbulb me-2"></i>{{ c.nombre }} -
+              <small class="text-muted">{{ getNombreTipoBien(c.Id_tipoBien) }}</small>
+            </h6>
 
             <!-- Descripción del tipo de bien asociado -->
             <p class="text-muted mb-0">

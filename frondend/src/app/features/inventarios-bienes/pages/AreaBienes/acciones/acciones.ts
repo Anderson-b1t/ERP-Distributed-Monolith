@@ -32,7 +32,9 @@ export class ModalEditar {
   public activeModal = inject(NgbActiveModal);
   private cdr = inject(ChangeDetectorRef);
   private _mensajeService = inject(MensajeService);
-  fpInstance: any;
+    fpInstance: any;
+  fechaActual: Date = new Date(); 
+
 
   ngOnInit() {
     this.formularioEditar = this.fb.group({
@@ -41,7 +43,7 @@ export class ModalEditar {
       codigo: [this.bien?.codigo || ''],
       cantidadTotal: [this.bien?.cantidadTotal || 0],
       unidad: [this.bien?.unidad || ''],
-      fecha: [this.bien?.fecha ? new Date(this.bien.fecha) : null],
+      fecha: [this.formatDDMMYYYY(this.fechaActual)],
       tipoMovimiento: [this.bien?.tipoMovimiento || ''],
       idCategoria: [this.bien?.idCategoria || null],
       descripcion: [{ value: this.bien?.descripcion || '', disabled: !this.bien?.descripcion }],
@@ -58,25 +60,59 @@ export class ModalEditar {
     this.cargarCategorias();
   }
 
-  ngAfterViewInit(): void {
+
+  ///configuracion fecha
+
+ ngAfterViewInit(): void {
     this.fpInstance = flatpickr(this.fechaInput.nativeElement, {
       allowInput: true,
       static: true,
       dateFormat: 'd/m/Y',
       locale: Spanish,
-      defaultDate: this.bien?.fecha ? new Date(this.bien.fecha) : undefined,
+      defaultDate: this.fechaActual,
+
+      // Cuando selecciona un día
       onChange: (selectedDates: Date[]) => {
         if (selectedDates.length > 0) {
-          this.formularioEditar.patchValue({ fecha: selectedDates[0] });
+          this.fechaActual = selectedDates[0];
+          this.formularioEditar.patchValue({ fecha: this.formatDDMMYYYY(this.fechaActual) });
           this.cdr.detectChanges();
         }
       },
+
+      onMonthChange: () => this.actualizarInputParcial(),
+      onYearChange: () => this.actualizarInputParcial(),
     });
+  }
+
+ /**
+ * Actualiza el input cuando se cambia solo mes o año
+ */
+  private actualizarInputParcial(): void {
+    if (!this.fpInstance) return;
+
+    const day = this.fechaActual.getDate(); // mantenemos día actual
+    this.fechaActual = new Date(this.fpInstance.currentYear, this.fpInstance.currentMonth, day);
+
+    this.formularioEditar.patchValue({ fecha: this.formatDDMMYYYY(this.fechaActual) });
+    this.cdr.detectChanges();
+  }
+
+  private formatDDMMYYYY(fecha: Date): string {
+    const dd = String(fecha.getDate()).padStart(2, '0');
+    const mm = String(fecha.getMonth() + 1).padStart(2, '0');
+    const yyyy = fecha.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
   }
 
   abrirCalendario(): void {
     this.fpInstance.open();
   }
+
+
+
+
+  //////carag categorias
 
   cargarCategorias(): void {
     this._categoriasservice.getList().subscribe({
@@ -96,12 +132,6 @@ export class ModalEditar {
       },
       error: (err) => console.error('Error al cargar categorías', err),
     });
-  }
-
-  toYMD(fechaStr: string | null): string {
-    if (!fechaStr) return '';
-    const d = new Date(fechaStr);
-    return `${d.getFullYear()}-${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getDate().toString().padStart(2, '0')}`;
   }
 
   onFileSelected(event: any): void {
@@ -171,7 +201,7 @@ export class ModalEditar {
       codigo: formValues.codigo,
       cantidadTotal: formValues.cantidadTotal,
       unidad: formValues.unidad,
-      fecha: formValues.fecha ? new Date(formValues.fecha).toISOString() : '',
+      fecha: this.fechaActual.toISOString(),
       tipoMovimiento: formValues.tipoMovimiento,
       idCategoria: formValues.idCategoria,
       idAlmacen: formValues.idAlmacen,
@@ -211,24 +241,7 @@ export class ModalEditar {
     }
   }
 
-  // Método que llama al servicio de actualización
-  private actualizarBien(dto: UpdateRecepcionBinesDto) {
-    const query = {
-      idCategoria: dto.idCategoria ?? this.bien.idCategoria ?? 0,
-      idAlmacen: dto.idAlmacen ?? this.bien.idAlmacen ?? 1,
-    };
 
-    this._RecepcionBiensrvice.update(this.bien.id_Bienes, dto, query).subscribe({
-      next: (actualizado) => {
-        // Cierra el modal y notifica al componente padre
-        this.activeModal.close('guardado');
-      },
-      error: (err) => {
-        console.error('Error al actualizar bien:', err);
-        this._mensajeService.error('Error al actualizar bien ❌');
-      },
-    });
-  }
 
   get imagenVistaPrevia(): string | null {
     const formValue = this.formularioEditar.get('imagen')?.value;

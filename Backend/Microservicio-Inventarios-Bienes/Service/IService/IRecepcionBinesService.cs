@@ -9,19 +9,20 @@ namespace Microservicio_Inventarios_Bienes.Service.IService
         Task<RecepcionBinesDto?> GetSingleByBienIdAsync(int id);
         Task<int> CreateAsync(CreateRecepcionBinesDto dto, int idCategoria, int idAlmacen, string usuario);
         Task<bool> DeleteAsync(int id, string usuario);
+        Task<bool> DeleteBienesAsync(List<int> ids, string usuario);
         Task<IEnumerable<RecepcionBinesDto>> BuscarBienAsync(string filtro);
         Task<List<RecepcionBinesDto>> ObtenerStockBajoAsync();
         Task<List<RecepcionBinesDto>> BuscarBienGlobalAsync(string searchTerm, bool filtrarStockBajo);
         Task<List<RecepcionBinesDto>> RegistrarMasivoAsync(IFormFile file, int idTipoBienPorDefecto = 1);
 
-        Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
-         int page,
-         int pageSize,
-         string? searchTerm,
-         bool filtrarStockBajo,
-         string? fechaInicio,   
-         string? fechaFin       
-     );
+         Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
+            int page,
+            int pageSize,
+            string? searchTerm,
+            bool filtrarStockBajo,
+            DateTime? fechaInicio,
+            DateTime? fechaFin
+        );
 
 
         Task UpdateAsync(int idBien, UpdateRecepcionBinesDto dto, int idCategoria, int idAlmacen, string usuario);
