@@ -34,8 +34,8 @@ export class ServicioMaquinaria {
   private ListPagMaquina = new BehaviorSubject<MaquinariaDto[]>([]);//envia el ultimo valro
   regMaquina$ = this.ListPagMaquina.asObservable();
 
-   public _registros = new BehaviorSubject<RecepcionBinesDto[]>([]);
-  registros$ = this._registros.asObservable();
+  //  public _registros = new BehaviorSubject<RecepcionBinesDto[]>([]);
+  // registros$ = this._registros.asObservable();
 
   private _total = new BehaviorSubject<number>(0);
   total$ = this._total.asObservable();
@@ -67,20 +67,31 @@ export class ServicioMaquinaria {
       );
   }
 
+    // createBienMaquina(dto: CreateRecepcionBinesDto) {
+    //   return this.http.post<RecepcionBinesDto>(this.Urlbase, dto).pipe(
+    //     tap((nuevo) => {
+    //       const lista = [nuevo, ...this._registros.getValue()];
+    //       this._registros.next(lista);
+    //       this.mensaje.exito('Bien creado correctamente');
+    //     }),
+    //     catchError((err) => {
+    //       this.mensaje.error('Error al crear bien');
+    //       return throwError(() => err);
+    //     }),
+    //   );
+    // }
+
     createBienMaquina(dto: CreateRecepcionBinesDto) {
-      return this.http.post<RecepcionBinesDto>(this.Urlbase, dto).pipe(
-        tap((nuevo) => {
-          const lista = [nuevo, ...this._registros.getValue()];
-          this._registros.next(lista);
+      return this.http.post<number>(this.Urlbase, dto).pipe(
+        tap((id) => {
           this.mensaje.exito('Bien creado correctamente');
+          console.log('Nuevo ID:', id);
         }),
         catchError((err) => {
           this.mensaje.error('Error al crear bien');
           return throwError(() => err);
-        }),
+        })
       );
     }
-
-
 
 }
