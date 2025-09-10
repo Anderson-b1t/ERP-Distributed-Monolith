@@ -57,22 +57,19 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
         {
             using var connection = _context.CreateConnection();
 
+
             var parameters = new
             {
                 dto.Nombre,
                 dto.Marca,
                 dto.Codigo,
                 dto.Unidad,
-                //IdCategoria = dto.Id_Categoria,
                 IdCategoria = 2,
                 dto.Descripcion,
-                dto.Imagen,
+                Imagen = dto.Imagen ?? (object)DBNull.Value, // ← Manejo de null para SQL
                 dto.IdAlmacen,
-                // No es necesario enviar Cantidad ni TipoMovimiento
-                // si quieres que se usen los valores por defecto del SP
                 Fecha = DateTime.Now,
                 Usuario = "Mecanico"
-                //Usuario = dto.Usuario
             };
 
             return await connection.ExecuteScalarAsync<int>(
@@ -81,5 +78,8 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
                 commandType: CommandType.StoredProcedure
             );
         }
+
+  
+
     }
 }

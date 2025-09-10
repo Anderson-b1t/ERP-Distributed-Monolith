@@ -48,6 +48,8 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
 
             return Ok(respuesta);
         }
+
+
         [HttpPost]
         public async Task<ActionResult<int>> CreateMaquinariaCTRL([FromBody] CreateBienesDto dto)
         {
@@ -56,9 +58,12 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
         }
 
 
+
+
+
     }
 
 
 
-    
+
 }

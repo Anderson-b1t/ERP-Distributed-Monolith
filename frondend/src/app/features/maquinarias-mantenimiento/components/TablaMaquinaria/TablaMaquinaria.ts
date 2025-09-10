@@ -142,5 +142,18 @@ private _mensajeService = inject(MensajeService);
   }
   // En tu componente
 
+getImagenUrl(path: string | null | undefined): string {
+  if (!path || path.trim() === '') {
+    // Imagen por defecto desde backend o desde assets
+    return 'https://localhost:7264/uploadsBien/ImagenBien/c46cd71a-4ade-43bd-b1c1-6b01fab928a6.png';
+  }
+  return `https://localhost:7264${path}`;
+}
+onImageError(event: Event) {
+  const element = event.target as HTMLImageElement;
+  element.src = 'https://localhost:7264/uploadsBien/ImagenBien/c46cd71a-4ade-43bd-b1c1-6b01fab928a6.png';
+
+
+}
 
 }

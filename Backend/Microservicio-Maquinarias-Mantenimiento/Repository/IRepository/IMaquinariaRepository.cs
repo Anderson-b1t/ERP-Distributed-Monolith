@@ -6,5 +6,6 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository.IRepository
     {
         Task<int> CreateNuevaMaquinaria(CreateBienesDto dto);
         Task<IEnumerable<MaquinariaDto>> ListadoMaquinaria();
+     
     }
 }

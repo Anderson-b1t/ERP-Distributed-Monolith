@@ -19,6 +19,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
         }
 
         // ✅ Servicio paginado y filtrado
+        
         public async Task<PaginacionRespuesta<MaquinariaDto>> PaginadoMaquinariasAsync(
             int page = 1,
             int pageSize = 10,
@@ -39,13 +40,6 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
                     .ToList();
             }
 
-            //Filtro por stock bajo
-            //if (filtrarStockBajo)
-            //{
-            //    listMaquinas = listMaquinas
-            //        .Where(r => r.CantidadTotal < 10)
-            //        .ToList();
-            //}
 
             // Total antes de la paginación
             var total = listMaquinas.Count();
@@ -56,6 +50,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
                 .Take(pageSize)
                 .ToList();
 
+
             // Mapeo a DTO
             var registros = pagina.Select(entidad => new MaquinariaDto
             {
@@ -65,7 +60,11 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
                 Codigo = entidad.Codigo,
                 
                 Descripcion = entidad.Descripcion,
-                Imagen = entidad.Imagen,}).ToList();
+
+                Imagen = entidad.Imagen
+        
+
+            }).ToList();
 
             // Respuesta estándar
             return new PaginacionRespuesta<MaquinariaDto>
@@ -80,5 +79,6 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
             // Aquí podrías agregar validaciones adicionales
             return await _repository.CreateNuevaMaquinaria(dto);
         }
+
     }
 }
