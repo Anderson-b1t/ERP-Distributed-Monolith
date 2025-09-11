@@ -37,7 +37,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
 
         public async Task<ActionResult<PaginacionRespuesta<MaquinariaDto>>> GetListadoMaquinaria(
             int page = 1,
-            int pageSize = 10,
+            int pageSize = 5,
             string searchTerm = "")
         {
             var respuesta = await _service.PaginadoMaquinariasAsync(page, pageSize, searchTerm);

@@ -4,38 +4,40 @@
     
     <!-- FORMULARIO CENTRAL -->
     <form>
-      <!-- Filtros -->
-      <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
-        <div class="d-flex align-items-center gap-2 flex-wrap">
-          <label class="fw-bold mb-0" for="table-complete-search">Buscar:</label>
-          <input
-            id="table-complete-search"
-            type="text"
-            class="form-control"
-            name="searchTerm"
-            [value]="currentSearchTerm"
-            (input)="onSearch($event)"
-            placeholder="Buscar por Nombre o código" />
-        </div>
-        
-        @if (loading$ | async) {
-          <span class="col col-form-label">Buscando...</span>
-        }
-        
-        <div class="d-flex gap-2 flex-wrap">
-          <button type="button" class="btn btn-warning" (click)="RegistrarNuvaMaquina()">
-            + Agregar Maquina
-          </button>
-          @if (currentSearchTerm) {
-            <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()">
-              <i class="bi bi-x-circle"></i> Limpiar
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <!-- Grupo de búsqueda (izquierda) -->
+          <div class="d-flex align-items-center gap-2">
+            <label class="fw-bold mb-0 me-2" for="table-complete-search">Buscar:</label>
+            <input
+              id="table-complete-search"
+              type="text"
+              class="form-control"
+              style="width: 300px;"
+              name="searchTerm"
+              [value]="_servicioMaquinaria.BusquedaPor"
+              (input)="onSearch($event)"
+              placeholder="Buscar por Nombre o código" />
+
+            <!-- Estados de búsqueda -->
+            @if (loading$ | async) {
+              <span class="ms-2 text-muted">Buscando...</span>
+            } @else if (_servicioMaquinaria.BusquedaPor !== "") {
+              <button type="button" class="btn btn-outline-secondary btn-sm ms-2" (click)="clearSearch()">
+                <i class="bi bi-x-circle"></i> Limpiar
+              </button>
+            }
+          </div>
+
+          <!-- Botones de acción (derecha) -->
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-warning" (click)="RegistrarNuvaMaquina()">
+              + Agregar Maquina
             </button>
-          }
-          <button type="button" class="btn btn-primary" (click)="recargarDatos()">
-            <i class="bi bi-arrow-clockwise"></i> Actualizar
-          </button>
+            <button type="button" class="btn btn-primary" (click)="recargarDatos()">
+              <i class="bi bi-arrow-clockwise"></i> Actualizar
+            </button>
+          </div>
         </div>
-      </div>
 
       <!-- Indicador de carga -->
       @if (loading$ | async) {
@@ -115,12 +117,6 @@
                   <td colspan="7" class="text-center py-4">
                     <i class="bi bi-inbox display-4 text-muted d-block mb-2"></i>
                     <span class="text-muted">No se encontraron maquinarias</span>
-                    <br>
-                    @if (currentSearchTerm) {
-                      <button class="btn btn-link btn-sm mt-2" (click)="clearSearch()">
-                        Limpiar búsqueda
-                      </button>
-                    }
                   </td>
                 </tr>
               }

@@ -25,7 +25,7 @@ export class TablaMaquinaria {
   bienSeleccionado: any = null; 
   searchSubject = new Subject<string>();
   imagenSeleccionada: string | null = null;
-   currentSearchTerm: string = '';
+  
   ///-------servicios de injectados----////
 public _servicioMaquinaria= inject(ServicioMaquinaria);
 private _mensajeService = inject(MensajeService);
@@ -82,7 +82,7 @@ private _mensajeService = inject(MensajeService);
 
   // Método para limpiar búsqueda
   clearSearch() {
-    this.currentSearchTerm = '';
+    
     this._servicioMaquinaria.BusquedaPor = '';
     this._servicioMaquinaria.NumPagina = 1;
     this.cargarDatos();

@@ -34,15 +34,15 @@ constructor(private fb: FormBuilder,
       nombre: ['', [Validators.required, Validators.maxLength(100)]],
       marca: ['', [Validators.maxLength(50)]],
       codigo: ['', [Validators.maxLength(50)]],
-      cantidadTotal: [0, [Validators.required, Validators.min(1)]],
+      // cantidadTotal: [0, [Validators.required, Validators.min(1)]],
       unidad: ['', Validators.required],
       fecha: ['', Validators.required],
       tipoMovimiento: ['Ingreso Stock'],
       descripcion: [{ value: null, disabled: true }],
-      agregarCategoriaBtn: [{ value: null, disabled: true }],
+      // agregarCategoriaBtn: [{ value: null, disabled: true }],
       imagenBase64: [null], // ✅ aquí guardamos la imagen seleccionada
       idAlmacen: [1, Validators.required],
-      idCategoria: [2, Validators.required],
+      // idCategoria: [2, Validators.required],
     });
 
 
@@ -68,7 +68,7 @@ constructor(private fb: FormBuilder,
 
     // --------------------- REGISTRO ---------------------
     registrarBien() {
-      const idCategoria = 2;
+
           // const idCategoria = this.formularioRegistro.value.idCategoria;
       // console.log('📌 idCategoria del formulario:', idCategoria);
   
@@ -76,7 +76,7 @@ constructor(private fb: FormBuilder,
       //   this._mensaje.error('Debe seleccionar una categoría');
       //   return;
       // }
-      const selectedCat = 'Maquinarias';
+      
       // const selectedCat = this.listaCategorias.find((c) => c.idCategoria === Number(idCategoria));
       // console.log('📌 selectedCat:', selectedCat);
   
@@ -84,15 +84,16 @@ constructor(private fb: FormBuilder,
         nombre: this.formularioRegistroMaq.value.nombre,
         marca: this.formularioRegistroMaq.value.marca || null,
         codigo: this.formularioRegistroMaq.value.codigo || null,
-        cantidadTotal: this.formularioRegistroMaq.value.cantidadTotal ?? 0,
+        // cantidadTotal: this.formularioRegistroMaq.value.cantidadTotal ?? 0,
         unidad: this.formularioRegistroMaq.value.unidad || null,
         fecha: new Date(this.formularioRegistroMaq.value.fecha).toISOString(),
-        tipoMovimiento: this.formularioRegistroMaq.value.tipoMovimiento || 'Ingreso Stock',
+        // tipoMovimiento: this.formularioRegistroMaq.value.tipoMovimiento || 'Ingreso Stock',
+        tipoMovimiento: 'Ingreso Stock',
         descripcion: this.formularioRegistroMaq.value.descripcion || null,
         imagen: this.formularioRegistroMaq.value.imagenBase64 ?? null, // ✅ importante
-        idCategoria : Number(idCategoria),
-        categoriaNombre: String(selectedCat),
-        idAlmacen: this.formularioRegistroMaq.value.idAlmacen ?? 1,
+        // idCategoria : Number(idCategoria),
+        // categoriaNombre: String(selectedCat),
+        idAlmacen: this.formularioRegistroMaq.value.idAlmacen ?? 1,//se deberia modificar
       };
   
       console.log(' Datos enviados al backend:', request);

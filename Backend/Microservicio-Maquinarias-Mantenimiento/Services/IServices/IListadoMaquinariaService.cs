@@ -8,7 +8,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services.IServices
         Task<IEnumerable<MaquinariaDto>> GetOnlylistMaquinarias();
         Task<PaginacionRespuesta<MaquinariaDto>> PaginadoMaquinariasAsync(
             int page = 1,
-            int pageSize = 10,
+            int pageSize = 5,
             string searchTerm = "");
         Task<int> CreateMaquinariaSER(CreateBienesDto dto, string user);
 

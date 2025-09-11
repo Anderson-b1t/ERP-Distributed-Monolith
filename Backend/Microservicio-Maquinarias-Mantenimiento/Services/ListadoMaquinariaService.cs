@@ -22,7 +22,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
         
         public async Task<PaginacionRespuesta<MaquinariaDto>> PaginadoMaquinariasAsync(
             int page = 1,
-            int pageSize = 10,
+            int pageSize = 5,
             string searchTerm = "")
         {
 
