@@ -45,20 +45,27 @@
             return await connection.ExecuteScalarAsync<int>(query, dto);
         }
 
-        public async Task<bool> UpdateAsync(int id, UpdateStockDto dto)
+        public async Task<bool> UpdateStockAsync(int idStock, UpdateStockDto dto, string usuario)
         {
-            var query = @"
-                UPDATE stock 
-                SET id_bienes = @Id_Bienes, 
-                    id_almacen = @Id_Almacen, 
-                    cantidad = cantidad + @Cantidad,
-                    tipo_movimiento = @Tipo_movimiento,
-                    fecha = Fecha
-                WHERE id_stock = @Id";
-
             using var connection = _context.CreateConnection();
-            var rows = await connection.ExecuteAsync(query,
-                new { dto.Id_Bienes, dto.Id_Almacen, dto.Cantidad, dto.Tipo_movimiento, dto.Fecha, Id = id });
+
+            var parameters = new
+            {
+                IdStock = idStock,
+                IdBien = dto.Id_Bienes,
+                IdAlmacen = dto.Id_Almacen,
+                Cantidad = dto.Cantidad,
+                TipoMovimiento = dto.Tipo_movimiento,
+                Fecha = dto.Fecha,
+                Usuario = usuario
+            };
+
+            // Ejecutar el SP
+            var rows = await connection.ExecuteAsync(
+                "sp_ActualizarStock",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
 
             return rows > 0;
         }

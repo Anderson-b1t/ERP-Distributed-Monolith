@@ -2,7 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
   name: 'operacionTraducida',
-  standalone: true, // ✅ permite usarlo sin declararlo en un módulo
+  standalone: true, //  permite usarlo sin declararlo en un módulo
 })
 export class OperacionTraducidaPipe implements PipeTransform {
   transform(value: string): string {
@@ -13,6 +13,8 @@ export class OperacionTraducidaPipe implements PipeTransform {
         return 'Actualización';
       case 'DELETE':
         return 'Eliminación';
+      case 'UPDATE_STOCK':
+        return 'Ingreso Stock';
       default:
         return value;
     }

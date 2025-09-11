@@ -223,6 +223,11 @@ export class RecepcionBienesService {
       }),
     );
   }
+ registrarMasivoDTO(registros: RecepcionBinesDto[]): Observable<any> {
+    return this.http.post(`${this.Urlbase}/registrar-masivo`, registros);
+  }
+
+
 
   // ---------------------- Búsqueda ---------------------- //
   buscarBien(filtro: string) {
@@ -312,4 +317,7 @@ export class RecepcionBienesService {
         }),
       );
   }
+
+
+  
 }

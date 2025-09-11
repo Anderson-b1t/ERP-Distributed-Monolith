@@ -48,9 +48,9 @@
             return await _repository.CreateAsync(dto);
         }
 
-        public async Task<bool> UpdateAsync(int id, UpdateStockDto dto)
+        public async Task<bool> UpdateStockAsync(int idStock, UpdateStockDto dto, string usuario)
         {
-            var actualizado = await _repository.UpdateAsync(id, dto);
+            var actualizado = await _repository.UpdateStockAsync(idStock, dto,usuario);
             if (!actualizado)
                 throw new KeyNotFoundException("El registro de stock que intentas actualizar no existe ❌");
 

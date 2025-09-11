@@ -10,7 +10,7 @@
         Task<StockDto?> GetByIdAsync(int id);
         Task<StockDto?> GetByBienIdAsync(int idBien);
         Task<int> CreateAsync(CreateStockDto dto);
-        Task<bool> UpdateAsync(int id, UpdateStockDto dto);
+        Task<bool> UpdateStockAsync(int idStock, UpdateStockDto dto, string usuario);
         Task<bool> DeleteAsync(int id);
        
     }

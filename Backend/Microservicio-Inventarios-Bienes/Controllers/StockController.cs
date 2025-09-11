@@ -51,7 +51,8 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateCantidad(int id, [FromBody] UpdateStockDto dto)
         {
-            var result = await _service.UpdateAsync(id, dto);
+            var usuario = User.Identity?.Name ?? "Desconocido";
+            var result = await _service.UpdateStockAsync(id, dto,usuario);
             if (!result)
                 return NotFound(new { message = "No se encontró el stock a actualizar" });
 

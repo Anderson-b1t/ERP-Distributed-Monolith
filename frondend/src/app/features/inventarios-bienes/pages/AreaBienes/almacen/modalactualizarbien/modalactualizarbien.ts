@@ -32,6 +32,8 @@ export class Modalactualizarbien {
   private _mesaje = inject(MensajeService);
   private cdr = inject(ChangeDetectorRef);
   private _RecepcionBiensrvice = inject(RecepcionBienesService);
+
+  
   constructor(
     public activeModal: NgbActiveModal,
     config: NgbModalConfig,

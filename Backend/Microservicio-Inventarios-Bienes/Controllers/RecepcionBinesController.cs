@@ -277,6 +277,8 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         }
 
 
+
+
         [HttpGet("buscar-imagen-google")]
         public async Task<IActionResult> BuscarImagenGoogle([FromQuery] string query)
         {

@@ -9,6 +9,14 @@
         Task<IEnumerable<HistorialBienesDto>> GetAllAsync();
         Task<IEnumerable<HistorialBienesDto>> GetByBienIdAsync(int idBien);
         Task<IEnumerable<HistorialBienesDto>> GetByFechaRangeAsync(DateTime fechaInicio, DateTime fechaFin);
+
+        Task<(IEnumerable<HistorialBienesDto> registros, int total)> GetPaginadoAsync(
+    int page, int pageSize,
+    string? searchTerm, string? operacion,
+    DateTime? fechaInicio, DateTime? fechaFin);
+
+
+
     }
 
 }

@@ -248,6 +248,7 @@ export class ModalEditar {
     if (formValue) return formValue; // base64 o URL temporal
     return this.bien?.imagen ? `${this._RecepcionBiensrvice.uploadFoto}/${this.bien.imagen}` : null;
   }
+  
 }
 
 @Component({

@@ -24,6 +24,16 @@
 
         public Task<IEnumerable<HistorialBienesDto>> GetByFechaRangeAsync(DateTime fechaInicio, DateTime fechaFin) =>
             _repository.GetByFechaRangeAsync(fechaInicio, fechaFin);
+
+        public async Task<(IEnumerable<HistorialBienesDto> registros, int total)> GetPaginadoAsync(
+                int page, int pageSize,
+                string? searchTerm, string? operacion,
+                DateTime? fechaInicio, DateTime? fechaFin)
+        {
+            return await _repository.GetPaginadoAsync(page, pageSize, searchTerm, operacion, fechaInicio, fechaFin);
+        }
+
+
     }
 
 }

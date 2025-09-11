@@ -62,7 +62,7 @@ export const routes: Routes = [
               {
                 path: 'historial-bienes',
                 loadComponent: () =>
-                  import('./features/inventarios-bienes/pages/AreaBienes/historial-bienes/historial-bienes')
+                  import('./features/inventarios-bienes/pages/AreaBienes/historial-bienes/HistorialBienes')
                     .then(m => m.HistorialBienes),
               },
               {

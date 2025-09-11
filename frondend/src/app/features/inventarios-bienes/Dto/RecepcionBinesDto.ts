@@ -31,4 +31,8 @@ export interface CreateRecepcionBinesDto {
   idAlmacen: number;
 }
 
+
+
+
+
 export interface UpdateRecepcionBinesDto extends CreateRecepcionBinesDto {}

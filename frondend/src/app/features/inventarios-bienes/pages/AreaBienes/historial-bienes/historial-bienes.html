@@ -8,10 +8,10 @@
         id="table-complete-search"
         type="text"
         class="form-control"
-        name="searchTerm"
-        [(ngModel)]="serviceHistorial.searchTerm"
+        [(ngModel)]="searchTermUsuario"
         (ngModelChange)="onSearchChange()"
         placeholder="Buscar por operación, usuario o campo"
+        name="searchTerm"
       />
     </div>
 
@@ -21,36 +21,59 @@
       <select
         id="filtroOperacion"
         class="form-select"
-        name="filtroOperacion"
-        [(ngModel)]="filtroOperacion"
+        [(ngModel)]="serviceHistorial.filtroOperacion"
         (ngModelChange)="onFilterChange()"
+        name="filtroOperacion"
       >
         <option value="">Todas</option>
-        <option value="INSERT">Inserto</option>
-        <option value="UPDATE">Modifico</option>
-        <option value="DELETE">Elimino</option>
+        <option value="INSERT">Ingreso</option>
+        <option value="UPDATE">Modificación</option>
+        <option value="DELETE">Eliminación</option>
+        <option value="UPDATE_STOCK">Actualización de Stock</option>
       </select>
     </div>
 
     <!-- Filtro por fechas -->
     <div class="col-md-5">
       <label class="form-label">Rango de fechas:</label>
-      <div class="input-group">
-        <input
-          type="date"
-          class="form-control"
-          name="fechaInicio"
-          [(ngModel)]="fechaInicio"
-          (ngModelChange)="onFilterChange()"
-        />
-        <span class="input-group-text">-</span>
-        <input
-          type="date"
-          class="form-control"
-          name="fechaFin"
-          [(ngModel)]="fechaFin"
-          (ngModelChange)="onFilterChange()"
-        />
+      <div class="calendar-container d-flex align-items-center gap-2">
+        <!-- Fecha inicio -->
+        <div class="input-group" style="width: 180px">
+          <input
+            class="form-control form-control-sm"
+            placeholder="Fecha de inicio"
+            ngbDatepicker
+            #dpInicio="ngbDatepicker"
+            [(ngModel)]="fechaInicio"
+            name="fechaInicio"
+            (ngModelChange)="onFilterChange()"
+            navigation="select"
+          />
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            type="button"
+            (click)="dpInicio.toggle()"
+          >
+            <i class="bi bi-calendar"></i>
+          </button>
+        </div>
+
+        <!-- Fecha fin -->
+        <div class="input-group" style="width: 180px">
+          <input
+            class="form-control form-control-sm"
+            placeholder="Fecha de fin"
+            ngbDatepicker
+            #dpFin="ngbDatepicker"
+            [(ngModel)]="fechaFin"
+            name="fechaFin"
+            (ngModelChange)="onFilterChange()"
+            navigation="select"
+          />
+          <button class="btn btn-outline-secondary btn-sm" type="button" (click)="dpFin.toggle()">
+            <i class="bi bi-calendar"></i>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -60,16 +83,14 @@
     <table class="table table-striped table-hover">
       <thead class="table-info">
         <tr>
-          <th scope="col">IdHistorial</th>
-          <th scope="col">IdBien</th>
-          <th scope="col">Operación</th>
-          <th scope="col">Campo</th>
-          <th scope="col">Valor Anterior</th>
-          <th scope="col">Valor Nuevo</th>
-          <th scope="col">Fecha</th>
-          <th scope="col">Usuario</th>
-          <th scope="col">Diferencia</th>
-          <th scope="col">Stock Actual</th>
+          <th># Historial</th>
+          <th>Operación</th>
+          <th>Valor Anterior</th>
+          <th>Valor Nuevo</th>
+          <th>Fecha</th>
+          <th>Usuario</th>
+          <th>Diferencia</th>
+          <th>Stock Actual</th>
         </tr>
       </thead>
       <tbody>
@@ -77,18 +98,74 @@
           *ngFor="let historial of historial$ | async; trackBy: trackByHistorial"
           (click)="seleccionarHistorial(historial)"
           [class.fila-seleccionada]="historialSeleccionado?.idHistorial === historial.idHistorial"
-          style="cursor: pointer"
         >
-          <td>{{ historial.idHistorial }}</td>
-          <td>{{ historial.idBien }}</td>
-          <td>{{ historial.operacion | operacionTraducida }}</td>
-          <td>{{ historial.campo }}</td>
-          <td>{{ historial.valorAnterior }}</td>
-          <td>{{ historial.valorNuevo }}</td>
-          <td>{{ historial.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
-          <td>{{ historial.usuario }}</td>
-          <td>{{ historial.diferencia }}</td>
-          <td>{{ historial.stockActual }}</td>
+          <td data-label="# Historial">{{ historial.idHistorial }}</td>
+
+          <td data-label="Operación">
+            <ng-container [ngSwitch]="historial.operacion.toUpperCase()">
+              <!-- INSERT -->
+              <span *ngSwitchCase="'INSERT'">
+                <i class="bi bi-plus-circle-fill text-success me-1"></i>
+                {{ historial.operacion | operacionTraducida }}
+              </span>
+
+              <!-- UPDATE -->
+              <span *ngSwitchCase="'UPDATE'">
+                <i class="bi bi-pencil-square text-primary me-1"></i>
+                {{ historial.operacion | operacionTraducida }}
+              </span>
+
+              <!-- DELETE -->
+              <span *ngSwitchCase="'DELETE'">
+                <i class="bi bi-trash-fill text-danger me-1"></i>
+                {{ historial.operacion | operacionTraducida }}
+              </span>
+
+              <!-- UPDATE_STOCK -->
+              <span *ngSwitchCase="'UPDATE_STOCK'">
+                <i class="bi bi-box-seam text-warning me-1"></i>
+                {{ historial.operacion | operacionTraducida }}
+              </span>
+
+              <!-- Default -->
+              <span *ngSwitchDefault>-</span>
+            </ng-container>
+          </td>
+
+          <!-- Valor Anterior -->
+          <td data-label="Valor Anterior">
+            <button
+              *ngIf="historial.operacion === 'UPDATE' || historial.operacion === 'DELETE'"
+              class="btn btn-sm btn-danger"
+              (click)="abrirModal(historial, 'anterior')"
+            >
+              <i class="bi bi-eye-fill"></i> Ver
+            </button>
+            <span *ngIf="historial.operacion !== 'UPDATE' && historial.operacion !== 'DELETE'">
+              {{ historial.valorAnterior }}
+            </span>
+          </td>
+
+          <!-- Valor Nuevo -->
+          <td data-label="Valor Nuevo">
+            <!-- UPDATE o INSERT muestran detalle nuevo -->
+            <button
+              *ngIf="historial.operacion === 'UPDATE' || historial.operacion === 'INSERT'"
+              class="btn btn-sm btn-primary d-flex align-items-center gap-1"
+              (click)="abrirModal(historial, 'nuevo')"
+            >
+              <i class="bi bi-eye-fill"></i> Ver
+            </button>
+
+            <span *ngIf="historial.operacion !== 'UPDATE' && historial.operacion !== 'INSERT'">
+              {{ historial.valorNuevo }}
+            </span>
+          </td>
+
+          <td data-label="Fecha">{{ historial.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+          <td data-label="Usuario">{{ historial.usuario }}</td>
+          <td data-label="Diferencia">{{ historial.diferencia }}</td>
+          <td data-label="Stock Actual">{{ historial.stockActual }}</td>
         </tr>
 
         <tr *ngIf="(historial$ | async)?.length === 0">
@@ -105,15 +182,14 @@
       [(page)]="serviceHistorial.page"
       [pageSize]="serviceHistorial.pageSize"
       (pageChange)="onPageChange($event)"
-    >
-    </ngb-pagination>
+    ></ngb-pagination>
 
     <select
       class="form-select"
       style="width: auto"
-      name="pageSize"
       [(ngModel)]="serviceHistorial.pageSize"
       (ngModelChange)="onPageSizeChange($event)"
+      name="pageSize"
     >
       <option [ngValue]="5">5 por página</option>
       <option [ngValue]="10">10 por página</option>

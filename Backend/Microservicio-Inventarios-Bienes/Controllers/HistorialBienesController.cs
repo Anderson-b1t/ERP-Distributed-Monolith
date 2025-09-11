@@ -1,5 +1,6 @@
 ﻿using Microservicio_Inventarios_Bienes.Dtos;
 using Microservicio_Inventarios_Bienes.DTOs;
+using Microservicio_Inventarios_Bienes.Service;
 using Microservicio_Inventarios_Bienes.Service.IService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -37,5 +38,23 @@ namespace Microservicio_Inventarios_Bienes.Controllers
             [FromQuery] DateTime fechaFin)
             => await _service.GetByFechaRangeAsync(fechaInicio, fechaFin);
         // ⚡ Si fechas son inválidas → el service lanza ArgumentException → middleware devuelve 400 JSON
+
+        [HttpGet("paginado")]
+        public async Task<IActionResult> GetPaginado(
+        int page = 1, int pageSize = 10,
+        string? searchTerm = null,
+        string? operacion = null,
+        DateTime? fechaInicio = null,
+        DateTime? fechaFin = null)
+        {
+            var (registros, total) = await _service.GetPaginadoAsync(
+                page, pageSize, searchTerm, operacion, fechaInicio, fechaFin
+            );
+
+            return Ok(new { registros, total });
+        }
+
+
+
     }
 }

@@ -1,0 +1,69 @@
+<div class="modal-header">
+  <h5 class="modal-title">Detalle ({{ historialSeleccionado?.operacion }})</h5>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+
+<div class="modal-body" *ngIf="historialSeleccionado">
+  <!-- 🔹 INSERT: Solo valor anterior -->
+  <ng-container *ngIf="tipoDetalle === 'anterior'">
+    <h6 class="fw-bold text-danger">Valor Anterior</h6>
+    <ul class="list-group">
+      <li
+        class="list-group-item"
+        *ngFor="let item of parseDetalle(historialSeleccionado?.valorAnterior || '') | keyvalue"
+      >
+        <ng-container *ngIf="item.key !== 'Imagen'; else imagenInsert">
+          <b>{{ item.key }}:</b> {{ item.value || '-' }}
+        </ng-container>
+
+        <ng-template #imagenInsert>
+          <div class="d-flex flex-column align-items-center">
+            <b>{{ item.key }}:</b>
+            <img
+              [src]="getImagenUrl(item.value)"
+              alt="Imagen insertada"
+              class="img-fluid rounded mt-2 shadow"
+              style="max-height: 200px; object-fit: contain"
+            />
+          </div>
+        </ng-template>
+      </li>
+    </ul>
+  </ng-container>
+
+  <!-- 🔹 INSERT: Solo valor nuevo -->
+  <ng-container *ngIf="tipoDetalle === 'nuevo'">
+    <h6 class="fw-bold text-success">Valor Nuevo (Agregado)</h6>
+    <ul class="list-group">
+      <li
+        class="list-group-item"
+        *ngFor="let item of parseDetalle(historialSeleccionado?.valorNuevo || '') | keyvalue"
+      >
+        <ng-container *ngIf="item.key !== 'Imagen'; else imagenInsert">
+          <b>{{ item.key }}:</b> {{ item.value || '-' }}
+        </ng-container>
+
+        <ng-template #imagenInsert>
+          <div class="d-flex flex-column align-items-center">
+            <b>{{ item.key }}:</b>
+            <img
+              [src]="getImagenUrl(item.value)"
+              alt="Imagen insertada"
+              class="img-fluid rounded mt-2 shadow"
+              style="max-height: 200px; object-fit: contain"
+            />
+          </div>
+        </ng-template>
+      </li>
+    </ul>
+  </ng-container>
+</div>
+
+<div class="modal-footer">
+  <button class="btn btn-secondary btn-sm" (click)="activeModal.close()">Cerrar</button>
+</div>
