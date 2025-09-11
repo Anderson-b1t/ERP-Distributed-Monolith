@@ -9,9 +9,8 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services.IServices
         Task<PaginacionRespuesta<MaquinariaDto>> PaginadoMaquinariasAsync(
             int page = 1,
             int pageSize = 10,
-            string searchTerm = "",
-            bool filtrarStockBajo = false);
-        Task<int> CreateMaquinariaSER(CreateBienesDto dto);
+            string searchTerm = "");
+        Task<int> CreateMaquinariaSER(CreateBienesDto dto, string user);
 
     }
     

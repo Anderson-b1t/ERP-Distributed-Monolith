@@ -1,154 +1,178 @@
-
-<div
-  _ngcontent-ng-c3688251657=""
-  class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes"
->
-  <div _ngcontent-ng-c3688251657="">
-    <h5 style="text-align: center" class="fw-bold mb-3">📋 Listado Maquinaria</h5> 
-<!-- FORMULARIO CENTRAL -->
-  <form>
-     <!-- Filtros -->
-    <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
-      <div class="d-flex align-items-center gap-2 flex-wrap">
-      <label class="fw-bold mb-0" for="table-complete-search">Buscar:</label>
-      
-        <input
-          id="table-complete-search"
-          type="text"
-          class="form-control"
-          name="searchTerm"
-          [(ngModel)]="_servicioMaquinaria.BusquedaPor"
-          (ngModelChange)="_servicioMaquinaria.NumPagina = 1; buscar()"
-          placeholder="Buscar por Nombre o código" />
-      </div>
-      @if(_servicioMaquinaria.loading$ | async){
-        <span class="col col-form-label">Buscando...</span>
-      }  
+<div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes">
+  <div>
+    <h5 style="text-align: center" class="fw-bold mb-3">📋 Listado Maquinaria</h5>
+    
+    <!-- FORMULARIO CENTRAL -->
+    <form>
+      <!-- Filtros -->
+      <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <label class="fw-bold mb-0" for="table-complete-search">Buscar:</label>
+          <input
+            id="table-complete-search"
+            type="text"
+            class="form-control"
+            name="searchTerm"
+            [value]="currentSearchTerm"
+            (input)="onSearch($event)"
+            placeholder="Buscar por Nombre o código" />
+        </div>
+        
+        @if (loading$ | async) {
+          <span class="col col-form-label">Buscando...</span>
+        }
+        
         <div class="d-flex gap-2 flex-wrap">
           <button type="button" class="btn btn-warning" (click)="RegistrarNuvaMaquina()">
             + Agregar Maquina
           </button>
-        </div>
-    </div>
-
-    <!-- Tabla -->
-    <div class="table-responsive">
-      <table class="table table-bordered table-hover">
-        <thead class="table-dark text-white">
-          <tr>
-            <th scope="col">#</th>
-            <th scope="col" sortable="nombre">Nombre</th>
-            <th scope="col" sortable="marca">Marca</th>
-            <th scope="col" sortable="codigo">Código</th>
-            <th scope="col" sortable="cantidadTotal">Descripcion</th>
-            <th scope="col">Imagen</th> 
-            <th scope="col">Opciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (maq of maquinarias$ | async; track maq.id_bienes;let i = $index) { 
-            <tr style="cursor: pointer">
-              <th scope="row">{{ i+1 }}</th>
-              <td>{{ maq.nombre}}</td>
-              <td>{{ maq.marca}}</td>
-              <td>{{ maq.codigo}}</td>
-              <td>{{ maq.descripcion }}</td>
-    
-              <td>
-                @if(maq.imagen){
- <img [src]="getImagenUrl(maq.imagen)" 
-     class="img-thumbnail"
-     style="width: 50px; height: 50px; object-fit: cover; cursor: pointer"
-     (error)="onImageError($event)"
-     (click)="abrirPreview(getImagenUrl(maq.imagen))" />
-
-                }
-              </td>
-    
-              <td>
-                <!-- DROPDOWN CORREGIDO -->
-                <div ngbDropdown (click)="$event.stopPropagation()" class="position-static">
-                  <button type="button" class="btn btn-outline-primary btn-sm btn-acciones-custom" ngbDropdownToggle>
-                    Acciones
-                  </button>
-                  <div ngbDropdownMenu class="dropdown-menu-custom">
-                    <button ngbDropdownItem (click)="AsignarCombustible(maq.id_bienes)" class="dropdown-item-custom">
-                      <i class="bi bi-pencil-square me-2"></i> A_Combustible
-                    </button>
-                    <div class="dropdown-divider"></div>
-                    <button ngbDropdownItem (click)="AsiganrRepuesto(maq.id_bienes)" class="dropdown-item-custom">
-                      <i class="bi bi-pencil-square me-2"></i> A_repuesto
-                    </button>
-                  </div>
-                </div>
-              </td>
-            </tr>
+          @if (currentSearchTerm) {
+            <button type="button" class="btn btn-outline-secondary" (click)="clearSearch()">
+              <i class="bi bi-x-circle"></i> Limpiar
+            </button>
           }
-          
-          @if ( (maquinarias$ | async)?.length === 0) {
-            <tr>
-              <td colspan="10" class="text-center">No se encontraron registros</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-
-      <!-- Modal Preview Imagen -->
-       @if(imagenSeleccionada){
-  <div
-    class="modal fade show"
-    tabindex="-1"
-   
-    style="display: block; background: rgba(0, 0, 0, 0.6)"
-  >
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Vista previa</h5>
-          <button type="button" class="btn-close" (click)="cerrarPreview()"></button>
-        </div>
-        <div class="modal-body text-center">
-          <img [src]="imagenSeleccionada" class="img-fluid rounded border" />
+          <button type="button" class="btn btn-primary" (click)="recargarDatos()">
+            <i class="bi bi-arrow-clockwise"></i> Actualizar
+          </button>
         </div>
       </div>
-    </div>
-  </div>}
-    <!-- paginacion -->
 
-    <div class="d-flex justify-content-between p-2">
-      <ngb-pagination
-        [collectionSize]="(_servicioMaquinaria.total$ | async) || 0"
-        [(page)]="_servicioMaquinaria.NumPagina"
-        [pageSize]="_servicioMaquinaria.TamPaginado"
-        (pageChange)="cargarDatos()">
-      </ngb-pagination>
+      <!-- Indicador de carga -->
+      @if (loading$ | async) {
+        <div class="text-center my-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+          <p class="mt-2">Cargando maquinarias...</p>
+        </div>
+      }
 
-       <tfoot>
-          <tr>
-            <td colspan="10" class="text-center">
-              <span
-                class="badge bg-light border text-dark py-1 px-2"
-                style="font-size: 0.875rem; min-width: 50px; display: inline-block"
-              >
-                Total Maquinas: {{ (total$ | async) ?? 0 }}
-              </span>
-            </td>
-          </tr>
-        </tfoot>
-      <!-- se seleciona el tamaño de pagina -->
-      <select
-        class="form-select"
-        style="width: auto"
-        name="pageSize"
-        [(ngModel)]="_servicioMaquinaria.TamPaginado"
-        (ngModelChange)="cargarDatos()">
-        <option [ngValue]="5">5 por página</option>
-        <option [ngValue]="10">10 por página</option>
-        <option [ngValue]="20">20 por página</option>
-      </select>
-    </div>
-  </form>
+      <!-- Tabla -->
+      @if (!(loading$ | async)) {
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead class="table-dark text-white">
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col" sortable="nombre">Nombre</th>
+                <th scope="col" sortable="marca">Marca</th>
+                <th scope="col" sortable="codigo">Código</th>
+                <th scope="col" sortable="cantidadTotal">Descripcion</th>
+                <th scope="col">Imagen</th> 
+                <th scope="col">Opciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (maq of maquinarias$ | async; track maq.id_bienes; let i = $index) { 
+                <tr style="cursor: pointer">
+                  <th scope="row">{{ i + 1 }}</th>
+                  <td>{{ maq.nombre }}</td>
+                  <td>{{ maq.marca }}</td>
+                  <td>{{ maq.codigo }}</td>
+                  <td>{{ maq.descripcion }}</td>
+        
+                  <td>
+                    @if (maq.imagen) {
+                      <img 
+                        [src]="getImagenUrl(maq.imagen)" 
+                        class="img-thumbnail"
+                        style="width: 50px; height: 50px; object-fit: cover; cursor: pointer"
+                        (error)="onImageError($event)"
+                        (click)="abrirPreview(getImagenUrl(maq.imagen))" 
+                      />
+                    } @else {
+                      <img 
+                        [src]="getImagenUrl(null)" 
+                        class="img-thumbnail"
+                        style="width: 50px; height: 50px; object-fit: cover; opacity: 0.5;"
+                      />
+                    }
+                  </td>
+        
+                  <td>
+                    <!-- DROPDOWN CORREGIDO -->
+                    <div ngbDropdown (click)="$event.stopPropagation()" class="position-static">
+                      <button type="button" class="btn btn-outline-primary btn-sm btn-acciones-custom" ngbDropdownToggle>
+                        Acciones
+                      </button>
+                      <div ngbDropdownMenu class="dropdown-menu-custom">
+                        <button ngbDropdownItem (click)="AsignarCombustible(maq.id_bienes)" class="dropdown-item-custom">
+                          <i class="bi bi-pencil-square me-2"></i> A_Combustible
+                        </button>
+                        <div class="dropdown-divider"></div>
+                        <button ngbDropdownItem (click)="AsiganrRepuesto(maq.id_bienes)" class="dropdown-item-custom">
+                          <i class="bi bi-pencil-square me-2"></i> A_repuesto
+                        </button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              }
+              
+              <!-- Mensaje cuando no hay registros -->
+              @if ((maquinarias$ | async)?.length === 0) {
+                <tr>
+                  <td colspan="7" class="text-center py-4">
+                    <i class="bi bi-inbox display-4 text-muted d-block mb-2"></i>
+                    <span class="text-muted">No se encontraron maquinarias</span>
+                    <br>
+                    @if (currentSearchTerm) {
+                      <button class="btn btn-link btn-sm mt-2" (click)="clearSearch()">
+                        Limpiar búsqueda
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
 
+        <!-- Paginación y contador -->
+        <div class="d-flex justify-content-between p-2">
+          <ngb-pagination
+            [collectionSize]="(total$ | async) || 0"
+            [(page)]="_servicioMaquinaria.NumPagina"
+            [pageSize]="_servicioMaquinaria.TamPaginado"
+            (pageChange)="cargarDatos()">
+          </ngb-pagination>
+
+          <!-- Contador de total -->
+          <span class="badge bg-light border text-dark py-1 px-2 align-self-center"
+                style="font-size: 0.875rem; min-width: 50px; display: inline-block">
+            Total Maquinas: {{ (total$ | async) ?? 0 }}
+          </span>
+
+          <!-- Selector de tamaño de página -->
+          <select
+            class="form-select"
+            style="width: auto"
+            name="pageSize"
+            [(ngModel)]="_servicioMaquinaria.TamPaginado"
+            (ngModelChange)="cargarDatos()">
+            <option [ngValue]="5">5 por página</option>
+            <option [ngValue]="10">10 por página</option>
+            <option [ngValue]="20">20 por página</option>
+          </select>
+        </div>
+      }
+    </form>
+
+    <!-- Modal Preview Imagen -->
+    @if (imagenSeleccionada) {
+      <div class="modal fade show" tabindex="-1" style="display: block; background: rgba(0, 0, 0, 0.6)">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Vista previa</h5>
+              <button type="button" class="btn-close" (click)="cerrarPreview()"></button>
+            </div>
+            <div class="modal-body text-center">
+              <img [src]="imagenSeleccionada" class="img-fluid rounded border" />
+            </div>
+          </div>
+        </div>
+      </div>
+    }
   </div>
 </div>

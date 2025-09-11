@@ -38,10 +38,9 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
         public async Task<ActionResult<PaginacionRespuesta<MaquinariaDto>>> GetListadoMaquinaria(
             int page = 1,
             int pageSize = 10,
-            string searchTerm = "",
-            bool filtrarStockBajo = false)
+            string searchTerm = "")
         {
-            var respuesta = await _service.PaginadoMaquinariasAsync(page, pageSize, searchTerm, filtrarStockBajo);
+            var respuesta = await _service.PaginadoMaquinariasAsync(page, pageSize, searchTerm);
 
             if (respuesta.Registros == null || !respuesta.Registros.Any())
                 return NotFound("No se encontraron resultados con los filtros aplicados.");
@@ -53,7 +52,8 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
         [HttpPost]
         public async Task<ActionResult<int>> CreateMaquinariaCTRL([FromBody] CreateBienesDto dto)
         {
-            var newId = await _service.CreateMaquinariaSER(dto);
+            var user = User.Identity?.Name ?? "Desconocido";
+            var newId = await _service.CreateMaquinariaSER(dto,user);
             return newId;
         }
 

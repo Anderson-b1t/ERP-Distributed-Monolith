@@ -166,4 +166,32 @@
   background-color: #f8f9fa !important;
   color: #16181b !important;
 }
+/* añadidos posterior verificar */
+.btn-acciones-custom {
+  min-width: 90px;
+}
 
+.dropdown-menu-custom {
+  min-width: 200px;
+}
+
+.dropdown-item-custom {
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+.dropdown-item-custom:hover {
+  background-color: #f8f9fa;
+}
+
+.img-thumbnail {
+  transition: transform 0.2s;
+}
+
+.img-thumbnail:hover {
+  transform: scale(1.05);
+}
+
+.text-muted {
+  color: #6c757d !important;
+}

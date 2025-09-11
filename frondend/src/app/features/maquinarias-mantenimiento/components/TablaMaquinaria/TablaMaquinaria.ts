@@ -4,7 +4,7 @@ import { Component, inject, QueryList, ViewChildren } from '@angular/core';
 import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 import { FormsModule } from '@angular/forms';
-import { debounceTime, Subject } from 'rxjs';
+import { debounceTime, Subject, take } from 'rxjs';
 import { ServicioMaquinaria } from '../../services/Maquinaria.service';
 import { MensajeService } from '../../services/eventos.service';
 import { NgbdSortableHeader, SortEvent } from './sortable.directive';
@@ -22,11 +22,10 @@ import { ModalRegistroMaquinaria } from '../ModalsAccion/modal-registro-maquinar
 export class TablaMaquinaria {
 
   //varaibles
-  filtrarStockBajo: boolean = false;
   bienSeleccionado: any = null; 
   searchSubject = new Subject<string>();
   imagenSeleccionada: string | null = null;
-
+   currentSearchTerm: string = '';
   ///-------servicios de injectados----////
 public _servicioMaquinaria= inject(ServicioMaquinaria);
 private _mensajeService = inject(MensajeService);
@@ -41,12 +40,12 @@ private _mensajeService = inject(MensajeService);
   constructor(private modalService: NgbModal) { }
 
    ngOnInit() {
-  //       // Escucha cambios de búsqueda con debounce
-  //       this.searchSubject.pipe(debounceTime(300)).subscribe((term) => {
-  //         this._servicioMaquinaria.BusquedaPor = term;
-  //         this._servicioMaquinaria.NumPagina = 1;
-  //         this.buscar();
-  //       });
+        // Escucha cambios de búsqueda con debounce para el proceso de busqueda
+        this.searchSubject.pipe(debounceTime(300)).subscribe((term) => {
+          this._servicioMaquinaria.BusquedaPor = term;
+          this._servicioMaquinaria.NumPagina = 1;
+          this.cargarDatos();
+        });
     
       this.cargarDatos();
     }
@@ -57,9 +56,10 @@ private _mensajeService = inject(MensajeService);
     getRegistrosPaginadosMaquina(
       this._servicioMaquinaria.NumPagina,
       this._servicioMaquinaria.TamPaginado,
-      this._servicioMaquinaria.BusquedaPor,
-      this._servicioMaquinaria.filtrarStockBajo
-    ).subscribe();
+      this._servicioMaquinaria.BusquedaPor
+
+    )   .pipe(take(1)) // Asegurar que se complete la suscripción
+      .subscribe();
     }
    // -------- Métodos para realizar ordenamiento-------- //
 
@@ -73,15 +73,24 @@ private _mensajeService = inject(MensajeService);
   //   this.buscar();
   //   }
 
-   buscar() {
-  //   this._servicioMaquinaria.getRegistrosPaginadosMaquina(
-  //   this._servicioMaquinaria.NumPagina,
-  //   this._servicioMaquinaria.TamPaginado,
-  //   this._servicioMaquinaria.BusquedaPor,
-  //   this._servicioMaquinaria.filtrarStockBajo
-   // ).subscribe();
+
+  // Método para buscar
+  onSearch(event: Event) {
+    const term = (event.target as HTMLInputElement).value;
+    this.searchSubject.next(term);
   }
 
+  // Método para limpiar búsqueda
+  clearSearch() {
+    this.currentSearchTerm = '';
+    this._servicioMaquinaria.BusquedaPor = '';
+    this._servicioMaquinaria.NumPagina = 1;
+    this.cargarDatos();
+  }
+  // Método para recargar datos
+  recargarDatos() {
+    this.cargarDatos();
+  }
 
   // seleccionarBien(bien: any) {
   //   if (this.bienSeleccionado?.idBienes === bien.idBienes) {
