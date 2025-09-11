@@ -66,7 +66,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
                 dto.Unidad,
                 IdCategoria = 2,
                 dto.Descripcion,
-                Imagen = dto.Imagen ?? (object)DBNull.Value, // ← Manejo de null para SQL
+                Imagen = "", // ← Manejo de null para SQL
                 dto.IdAlmacen,
                 Fecha = DateTime.Now,
                 Usuario = "Mecanico"
