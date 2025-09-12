@@ -55,7 +55,7 @@ onSubmit(): void {
       setTimeout(() => {
         if (role === 'Administrador') {
           this.router.navigate(['/dashboard']);
-        } else if (role === 'Trabajador') {
+        } else if (role === 'Almacenero') {
           this.router.navigate(['/dashboardAreaBienes']);
           console.log("ver"+role)
         } else {
