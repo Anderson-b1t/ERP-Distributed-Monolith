@@ -2,6 +2,7 @@
 using Microservicio_Inventarios_Bienes.Data;
 using Microservicio_Inventarios_Bienes.Dtos;
 using Microservicio_Inventarios_Bienes.Repository.IRepository;
+using Newtonsoft.Json;
 using OfficeOpenXml;
 using System.Data;
 
@@ -297,68 +298,7 @@ namespace Microservicio_Inventarios_Bienes.Repository
 
 
 
-        //Registro Masivo
-        public async Task<List<RecepcionBinesDto>> RegistrarMasivoAsync(IFormFile file, int idTipoBienPorDefecto = 1)
-        {
-            var lista = new List<RecepcionBinesDto>();
-            var extension = Path.GetExtension(file.FileName).ToLower();
-
-            using var stream = new MemoryStream();
-            await file.CopyToAsync(stream);
-            stream.Position = 0;
-
-            if (extension == ".xls" || extension == ".xlsx")
-            {
-                using var package = new ExcelPackage(stream);
-                var worksheet = package.Workbook.Worksheets[0];
-                var rowCount = worksheet.Dimension.Rows;
-                var colCount = worksheet.Dimension.Columns;
-
-                var headers = new Dictionary<string, int>();
-                for (int col = 1; col <= colCount; col++)
-                {
-                    var header = worksheet.Cells[1, col].Text?.Trim().ToLower();
-                    if (!string.IsNullOrEmpty(header))
-                        headers[header] = col;
-                }
-
-                for (int row = 2; row <= rowCount; row++)
-                {
-                    var dto = new RecepcionBinesDto
-                    {
-                        Nombre = headers.ContainsKey("nombre") ? worksheet.Cells[row, headers["nombre"]].Text?.Trim() : null,
-                        Marca = headers.ContainsKey("marca") ? worksheet.Cells[row, headers["marca"]].Text?.Trim() : null,
-                        Codigo = headers.ContainsKey("codigo") ? worksheet.Cells[row, headers["codigo"]].Text?.Trim() : null,
-                        CantidadTotal = headers.ContainsKey("cantidadtotal") && int.TryParse(worksheet.Cells[row, headers["cantidadtotal"]].Text, out var c) ? c : 0,
-                        Unidad = headers.ContainsKey("unidad") ? worksheet.Cells[row, headers["unidad"]].Text?.Trim() : null,
-                        Fecha = headers.ContainsKey("fecha") && DateTime.TryParseExact(worksheet.Cells[row, headers["fecha"]].Text, "dd/MM/yyyy", null, System.Globalization.DateTimeStyles.None, out var f) ? f : DateTime.Now,
-                        CategoriaNombre = headers.ContainsKey("nombrecategoria") ? worksheet.Cells[row, headers["nombrecategoria"]].Text?.Trim() : null,
-                        Imagen = null,
-                        TipoMovimiento = "Ingreso Stock" // ⚡ actualizado
-                    };
-
-                    using var conn = _context.CreateConnection();
-                    await conn.ExecuteAsync("sp_RegistrarMasivoBien", new
-                    {
-                        dto.Nombre,
-                        dto.Marca,
-                        dto.Codigo,
-                        dto.CantidadTotal,
-                        dto.Unidad,
-                        Fecha = dto.Fecha?.ToString("dd/MM/yyyy"),
-                        NombreCategoria = dto.CategoriaNombre,
-                        dto.Imagen,
-                        IdTipoBienPorDefecto = idTipoBienPorDefecto
-                    }, commandType: CommandType.StoredProcedure);
-
-                    lista.Add(dto);
-                }
-            }
-
-            return lista;
-        }
-
-
+      
 
         //registro masivo stock // filtrando primero por categoria y selecionando a todos categirias, luego buscar sus cantidades y sumarlas a la nueva que se ingresa
 
@@ -460,6 +400,106 @@ namespace Microservicio_Inventarios_Bienes.Repository
             var affectedRows = await connection.ExecuteAsync(query, new { Imagen = imagen, Id = id });
             return affectedRows > 0;
         }
+
+
+
+
+        // Registrar masivo con Excel y retorno de IdLote + bienes
+        public async Task<RecepcionBinesDto> RegistrarMasivoAsync(IFormFile file, string usuario)
+        {
+            if (file == null) throw new ArgumentNullException(nameof(file));
+
+            var lista = new List<CreateRecepcionBinesDto>();
+            var extension = Path.GetExtension(file.FileName).ToLower();
+
+            using var stream = new MemoryStream();
+            await file.CopyToAsync(stream);
+            stream.Position = 0;
+
+            if (extension == ".xlsx" || extension == ".xls")
+            {
+                using var package = new ExcelPackage(stream);
+                var worksheet = package.Workbook.Worksheets[0];
+                var rowCount = worksheet.Dimension.Rows;
+                var colCount = worksheet.Dimension.Columns;
+
+                var headers = new Dictionary<string, int>();
+                for (int col = 1; col <= colCount; col++)
+                {
+                    var header = worksheet.Cells[1, col].Text?.Trim().ToLower();
+                    if (!string.IsNullOrEmpty(header))
+                        headers[header] = col;
+                }
+
+                for (int row = 2; row <= rowCount; row++)
+                {
+                    lista.Add(new CreateRecepcionBinesDto
+                    {
+                        Nombre = headers.ContainsKey("nombre") ? worksheet.Cells[row, headers["nombre"]].Text?.Trim() : null,
+                        Marca = headers.ContainsKey("marca") ? worksheet.Cells[row, headers["marca"]].Text?.Trim() : null,
+                        Codigo = headers.ContainsKey("codigo") ? worksheet.Cells[row, headers["codigo"]].Text?.Trim() : null,
+                        Unidad = headers.ContainsKey("unidad") ? worksheet.Cells[row, headers["unidad"]].Text?.Trim() : null,
+                        IdCategoria = headers.ContainsKey("idcategoria") && int.TryParse(worksheet.Cells[row, headers["idcategoria"]].Text, out var cat) ? cat : 0,
+                        Descripcion = headers.ContainsKey("descripcion") ? worksheet.Cells[row, headers["descripcion"]].Text?.Trim() : null,
+                        Imagen = headers.ContainsKey("imagen") ? worksheet.Cells[row, headers["imagen"]].Text?.Trim() : null,
+                        CantidadTotal = headers.ContainsKey("cantidad") && int.TryParse(worksheet.Cells[row, headers["cantidad"]].Text, out var cantidad) ? cantidad : 0,
+                        TipoMovimiento = headers.ContainsKey("tipomovimiento") ? worksheet.Cells[row, headers["tipomovimiento"]].Text?.Trim() : "INGRESO",
+                        Fecha = headers.ContainsKey("fecha") && DateTime.TryParse(worksheet.Cells[row, headers["fecha"]].Text, out var f) ? f : DateTime.Now
+                    });
+
+                }
+            }
+            else
+            {
+                throw new NotSupportedException("Solo se soportan archivos Excel (.xls, .xlsx)");
+            }
+
+            using var conn = _context.CreateConnection();
+            var parameters = new DynamicParameters();
+            parameters.Add("@IdAlmacen", 1); //  agregado
+            parameters.Add("@Usuario", usuario);
+            parameters.Add("@BienesJSON", JsonConvert.SerializeObject(lista)); // 👈 ojo la mayúscula (SP espera BienesJSON)
+
+            using var multi = await conn.QueryMultipleAsync(
+                "sp_RegistrarMasivoBienes",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            var result = new RecepcionBinesDto
+            {
+                IdLote = multi.ReadFirst<Guid>(),
+                Bienes = multi.Read<RecepcionBinesDto>().ToList()
+            };
+
+            return result;
+        }
+
+
+        // Revertir lote
+        // Revertir lote
+        public async Task RevertirLoteAsync(Guid idLote, string usuario)
+        {
+            using var conn = _context.CreateConnection();
+            await conn.ExecuteAsync(
+                "sp_RevertirLote",
+                new { IdLote = idLote, Usuario = usuario }, 
+                commandType: CommandType.StoredProcedure
+            );
+        }
+
+        public async Task<IEnumerable<Guid>> ObtenerLotesAsync()
+        {
+            using var conn = _context.CreateConnection();
+            var sql = @"
+                SELECT DISTINCT IdLote
+                FROM HistorialBienes
+                WHERE IdLote IS NOT NULL
+                ORDER BY IdLote DESC;
+            ";
+            return await conn.QueryAsync<Guid>(sql);
+        }
+
 
 
 

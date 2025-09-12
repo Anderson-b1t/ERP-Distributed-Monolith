@@ -174,3 +174,113 @@ button.btn-secondary.mt-2 {
   margin-bottom: 0 !important;
   border-radius: 0 0.375rem 0.375rem 0 !important; /* esquinas der. redondeadas */
 }
+
+
+
+/* styles.css o componente específico subir excel */
+/* ========================== */
+/* Modal súper grande y adaptativo encima del header */
+/* ========================== */
+.modal-super-grande {
+  position: fixed !important;       /* asegurar que no quede dentro de contextos relativos */
+  top: 2rem;                        /* separa del header */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200 !important;         /* mayor que header z-index 1100 */
+
+  
+}
+
+.modal-super-grande .modal-dialog {
+  display: block !important;        /* evita centrado vertical */
+  width: 70% !important;            /* ancho adaptable */
+  max-width: 70% !important;
+  min-height: auto;
+    margin: 2rem auto 1rem auto; 
+}
+
+.modal-super-grande .modal-content {
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.modal-super-grande .modal-body {
+  max-height: 80vh;                 /* altura máxima del modal */
+  overflow-y: auto;                 /* scroll si hay mucho contenido */
+  padding: 1.5rem;
+}
+
+/* ========================== */
+/* Inputs, labels y botones dentro del modal */
+/* ========================== */
+.modal-super-grande .modal-body label,
+.modal-super-grande .form-check-label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.modal-super-grande .modal-body input.form-control,
+.modal-super-grande .modal-body select.form-control,
+.modal-super-grande .modal-body textarea.form-control {
+  width: 100%;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  border: 1px solid #ced4da;
+  border-radius: 5px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.modal-super-grande .modal-body textarea.form-control {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.modal-super-grande .form-check {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.modal-super-grande .modal-footer .btn {
+  margin-right: 8px;
+}
+
+/* ========================== */
+/* Responsive: tablets y móviles */
+/* ========================== */
+@media (max-width: 768px) {
+  .modal-super-grande {
+    top: 1rem;
+    width: 95% !important;
+  }
+
+  .modal-super-grande .modal-body {
+    max-height: 80vh;
+    padding: 1rem;
+  }
+
+  .modal-super-grande .modal-body input.form-control,
+  .modal-super-grande .modal-body select.form-control,
+  .modal-super-grande .modal-body textarea.form-control {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+
+  .modal-super-grande .modal-footer .btn {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 576px) {
+  .modal-super-grande {
+    top: 0.5rem;
+    width: 95% !important;
+  }
+
+  .modal-super-grande .modal-body {
+    max-height: 60vh;
+    padding: 0.75rem;
+  }
+}

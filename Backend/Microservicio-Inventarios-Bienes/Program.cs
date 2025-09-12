@@ -78,12 +78,11 @@ builder.Services.AddControllers()
 // 2. CORS - Permitir origen Angular
 // ---------------------
 var origenesPermitidos = builder.Configuration["OrigenesPermitidos"];
-
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("PermitirFrontend", policy =>
     {
-        policy.WithOrigins(origenesPermitidos!) // ← desde appsettings.json
+        policy.WithOrigins(origenesPermitidos!.Split(',')) // separa por coma si hay varios
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();

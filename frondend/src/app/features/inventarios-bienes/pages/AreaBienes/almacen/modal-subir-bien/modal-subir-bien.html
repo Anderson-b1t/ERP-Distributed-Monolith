@@ -1,86 +1,117 @@
+<!-- modal-subir-bien.html -->
+
 <div class="modal-header">
-  <h4 class="modal-title">Subir Registros</h4>
+  <h5 class="modal-title">Subir Bienes</h5>
   <button
     type="button"
     class="btn-close"
     aria-label="Close"
-    (click)="activeModal.dismiss('cerrar')"
+    (click)="activeModal.dismiss()"
   ></button>
 </div>
 
 <div class="modal-body">
-  <form [formGroup]="formularioRegistro" (ngSubmit)="subirRegistro()">
-    
-    <!-- Selección de archivo -->
-    <div class="mb-3">
-      <label class="form-label">Seleccione Archivo Excel:</label>
-      <input
-        type="file"
-        class="form-control"
-        (change)="onFileSelected($event)"
-        accept=".xlsx,.xls"
-      />
-    </div>
+  <!-- Selección de archivo -->
+  <div class="mb-3">
+    <label for="archivo" class="form-label">Archivo Excel/PDF</label>
+    <input type="file" id="archivo" class="form-control" (change)="onFileSelected($event)" />
+  </div>
 
-    <!-- Campos faltantes detectados -->
-    <div *ngIf="camposFaltantes.length > 0" class="alert alert-warning">
-      <strong>Campos faltantes detectados en el archivo:</strong>
-      Ingrese valores que se aplicarán a todos los registros.
-    </div>
+  <!-- Formulario para campos faltantes -->
+  <form [formGroup]="formularioRegistro" *ngIf="camposFaltantes.length > 0">
+    <div class="mb-3 p-3 border rounded bg-light">
+      <h6 class="mb-3">Complete los campos faltantes:</h6>
 
-    <div *ngFor="let campo of camposFaltantes" class="mb-2">
-      <label class="form-label text-capitalize">{{ campo }}</label>
-      <input
-        type="text"
-        class="form-control"
-        [formControlName]="campo"
-        placeholder="Ingrese {{ campo }}"
-      />
-    </div>
+      <div *ngFor="let campo of camposFaltantes" class="mb-3">
+        <ng-container [ngSwitch]="campo">
+          <!-- Select de categoría -->
+          <ng-container *ngSwitchCase="'categoriaNombre'">
+            <label for="categoriaNombre" class="form-label">Categoría</label>
+            <select
+              id="categoriaNombre"
+              class="form-select shadow-sm"
+              formControlName="categoriaNombre"
+              required
+            >
+              <option [ngValue]="null" disabled>Seleccione una categoría</option>
+              <option *ngFor="let cat of categoriasDisponibles" [ngValue]="cat">
+                {{ cat.nombre }}
+              </option>
+            </select>
+          </ng-container>
 
-    <!-- Vista previa de registros cargados -->
-    <div *ngIf="itemsCargados.length > 0" class="mt-3">
-      <h6>Vista previa de registros cargados:</h6>
-      <div class="table-responsive">
-        <table class="table table-sm table-bordered">
-          <thead class="table-light">
-            <tr>
-              <th>Nombre</th>
-              <th>Marca</th>
-              <th>Código</th>
-              <th>Cantidad</th>
-              <th>Unidad</th>
-              <th>Fecha</th>
-              <th>Tipo Movimiento</th>
-              <th>Categoría</th>
-              <th>Imagen</th>
-              <th>Descripción</th>
-              <th>Almacén</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let item of itemsCargados">
-              <td>{{ item.nombre }}</td>
-              <td>{{ item.marca }}</td>
-              <td>{{ item.codigo }}</td>
-              <td>{{ item.cantidadTotal }}</td>
-              <td>{{ item.unidad }}</td>
-              <td>{{ item.fecha | date:'shortDate' }}</td>
-              <td>{{ item.tipoMovimiento }}</td>
-              <td>{{ item.categoriaNombre }}</td>
-              <td>{{ item.imagen }}</td>
-              <td>{{ item.descripcion }}</td>
-              <td>{{ item.idAlmacen }}</td>
-            </tr>
-          </tbody>
-        </table>
+          <!-- Fecha con picker -->
+          <ng-container *ngSwitchCase="'fecha'">
+            <label for="fecha" class="form-label">Fecha</label>
+            <input type="date" id="fecha" class="form-control" formControlName="fecha" />
+          </ng-container>
+
+          <!-- Otros campos de texto -->
+          <ng-container *ngSwitchDefault>
+            <label [for]="campo" class="form-label">{{ campo | titlecase }}</label>
+            <input
+              type="text"
+              class="form-control"
+              [id]="campo"
+              [formControlName]="campo"
+              placeholder="Ingrese {{ campo | titlecase }}"
+            />
+          </ng-container>
+        </ng-container>
       </div>
     </div>
-
-    <!-- Botón de subir -->
-    <button type="submit" class="btn btn-success w-100 mt-3"
-            [disabled]="(formularioRegistro.invalid && camposFaltantes.length > 0) || itemsCargados.length === 0">
-      Subir Registro
-    </button>
   </form>
+
+
+  <!-- Tabla de items cargados -->
+<div *ngIf="itemsCargados.length > 0" class="table-responsive mt-3">
+  <table class="table table-bordered table-sm table-hover align-middle">
+    <thead class="table-light">
+      <tr>
+         <th>#</th>
+        <th>Nombre</th>
+        <th>Marca</th>
+        <th>Código</th>
+        <th>Cantidad</th>
+        <th>Unidad</th>
+        <th>Fecha</th>
+        <th>Tipo Movimiento</th>
+        <th>Categoría</th>
+         <th>Imagen</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of itemsCargados;let i = index;  trackBy: trackByIdBien">
+        <td>{{ i + 1 }}</td>
+        <td>{{ item.nombre }}</td>
+        <td>{{ item.marca }}</td>
+        <td>{{ item.codigo }}</td>
+        <td>{{ item.cantidadTotal }}</td>
+        <td>{{ item.unidad }}</td>
+        <td>{{ item.fecha | date: 'shortDate' }}</td>
+        <td>{{ item.tipoMovimiento }}</td>
+        <td>{{ item.categoriaNombre }}</td>
+          <td>
+          <ng-container *ngIf="item.imagen; else noImagen">
+            <img
+              [src]="item.imagen"
+              alt="Imagen bien"
+              class="img-thumbnail"
+              style="width: 50px; height: 50px; object-fit: cover"
+            />
+          </ng-container>
+          <ng-template #noImagen>
+            <span class="text-muted">Sin imagen</span>
+          </ng-template>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">Cancelar</button>
+  <button type="button" class="btn btn-primary" (click)="subirRegistro()">Subir</button>
 </div>

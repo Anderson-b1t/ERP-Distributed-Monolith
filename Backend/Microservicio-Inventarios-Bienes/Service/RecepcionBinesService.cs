@@ -59,14 +59,7 @@ namespace Microservicio_Inventarios_Bienes.Service
             return await _repository.BuscarBienGlobalAsync(searchTerm, filtrarStockBajo);
         }
 
-        public async Task<List<RecepcionBinesDto>> RegistrarMasivoAsync(IFormFile file, int idTipoBienPorDefecto = 1)
-        {
-            if (file == null || file.Length == 0)
-                throw new ArgumentException("El archivo está vacío.");
-
-            // Llamamos al repositorio que tiene la lógica de registrar masivo
-            return await _repository.RegistrarMasivoAsync(file, idTipoBienPorDefecto);
-        }
+   
         public async Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
        int page,
        int pageSize,
@@ -101,6 +94,32 @@ namespace Microservicio_Inventarios_Bienes.Service
 
             return true;
         }
+
+
+        public async Task<RecepcionBinesDto> RegistrarMasivoAsync(IFormFile file, string usuario)
+        {
+            if (file == null || file.Length == 0)
+                throw new ArgumentException("El archivo está vacío.");
+
+            // Llamamos al repositorio que tiene la lógica de registrar masivo
+            return await _repository.RegistrarMasivoAsync(file, usuario);
+        }
+
+        public async Task RevertirLoteAsync(Guid idLote, string usuario)
+        {
+            if (idLote == Guid.Empty)
+                throw new ArgumentException("El idLote no es válido.");
+
+            // Llamamos al repositorio que tiene la lógica de revertir el lote
+            await _repository.RevertirLoteAsync(idLote,  usuario);
+        }
+
+        public async Task<IEnumerable<Guid>> ObtenerLotesAsync()
+        {
+            return await _repository.ObtenerLotesAsync();
+        }
+
+
 
     }
 

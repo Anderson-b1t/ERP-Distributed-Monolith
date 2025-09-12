@@ -14,10 +14,10 @@ namespace Microservicio_Inventarios_Bienes.Repository.IRepository
         Task<IEnumerable<RecepcionBinesDto>> BuscarBienSPAsync(string filtro);
         Task<List<RecepcionBinesDto>> GetStockBajoAsync();
         Task<List<RecepcionBinesDto>> BuscarBienGlobalAsync(string searchTerm, bool filtrarStockBajo);
-        Task<List<RecepcionBinesDto>> RegistrarMasivoAsync(IFormFile file, int idTipoBienPorDefecto = 1);
+        Task<RecepcionBinesDto> RegistrarMasivoAsync(IFormFile file, string usuario);
 
         Task UpdateAsync(int idBien, UpdateRecepcionBinesDto dto, int idCategoria, int idAlmacen, string usuario);
-
+        Task RevertirLoteAsync(Guid idLote, string usuario);
         Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
               int page,
               int pageSize,
@@ -28,6 +28,8 @@ namespace Microservicio_Inventarios_Bienes.Repository.IRepository
           );
 
         Task<bool> UpdateFotoAsync(int id, string fotoUrl);
+
+        Task<IEnumerable<Guid>> ObtenerLotesAsync();
 
 
     }

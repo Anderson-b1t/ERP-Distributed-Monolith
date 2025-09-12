@@ -152,7 +152,7 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         {
             var resultado = await _service.ObtenerStockBajoAsync();
 
-            
+
             return Ok(resultado);
         }
 
@@ -171,28 +171,6 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         }
 
 
-        [HttpPost("registrar-masivo")]
-        public async Task<IActionResult> RegistrarMasivo([FromForm] IFormFile file)
-        {
-            if (file == null || file.Length == 0)
-                return BadRequest("No se ha proporcionado un archivo válido.");
-
-            try
-            {
-                var resultados = await _service.RegistrarMasivoAsync(file);
-
-                return Ok(new
-                {
-                    TotalRegistros = resultados.Count,
-                    Registros = resultados
-                });
-            }
-            catch (Exception ex)
-            {
-                // Opcional: loguear error
-                return StatusCode(StatusCodes.Status500InternalServerError, new { Error = ex.Message });
-            }
-        }
 
 
         [HttpGet("paginado")]
@@ -258,6 +236,8 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 
             return Ok(new { message = "Foto subida correctamente", url = fotoUrl });
         }
+
+
 
         [HttpGet("imagen/{codigo}")]
         public IActionResult GetImagenPorCodigo(string codigo)
@@ -454,6 +434,94 @@ namespace Microservicio_Inventarios_Bienes.Controllers
                 cantidad = 1,
                 imagen = relativePath
             });
+        }
+
+
+
+
+
+
+        // POST: api/RecepcionBines/registrar-masivo
+        [HttpPost("registrar-masivo")]
+        public async Task<ActionResult<RecepcionBinesDto>> RegistrarMasivo([FromForm] IFormFile file)
+        {
+            var usuario = User.Identity?.Name ?? "Desconocido";
+            if (file == null || file.Length == 0)
+                return BadRequest("El archivo está vacío.");
+
+            var resultado = await _service.RegistrarMasivoAsync(file, usuario);
+            return Ok(resultado);
+        }
+
+
+        // POST: api/RecepcionBines/revertir
+        [HttpPost("revertir-lote")]
+        public async Task<IActionResult> RevertirLote(Guid idLote)
+
+        {
+            var usuario = User.Identity?.Name ?? "Desconocido";
+            if (idLote == Guid.Empty) return BadRequest("Lote inválido.");
+
+            await _service.RevertirLoteAsync(idLote, usuario);
+            return Ok(new { mensaje = "Lote revertido correctamente." });
+        }
+
+
+
+
+
+        [HttpPost("upload-photo-url/{idBienes}")]
+        public async Task<IActionResult> UploadPhotoFromUrl(int idBienes, [FromBody] UrlDto dto)
+        {
+            try
+            {
+                using var httpClient = new HttpClient();
+                var imageBytes = await httpClient.GetByteArrayAsync(dto.Url);
+
+                // Generar nombre único
+                var fileName = $"{Guid.NewGuid()}.jpg";
+                var filePath = Path.Combine("wwwroot/uploadsBien/ImagenBien", fileName);
+
+                await System.IO.File.WriteAllBytesAsync(filePath, imageBytes);
+
+                var url = $"{Request.Scheme}://{Request.Host}/uploadsBien/ImagenBien/{fileName}";
+
+                // TODO: actualizar el registro del bien en BD con la URL
+                return Ok(new { url });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+
+        ////asignar codigo a imagen 
+        [HttpGet("imagen-por-codigo/{codigo}")]
+        public IActionResult GetImagenPorCodigos(string codigo)
+        {
+            var uploadsPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/uploadsBien/ImagenBien");
+            var extensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
+
+            foreach (var ext in extensions)
+            {
+                var filePath = Path.Combine(uploadsPath, codigo + ext);
+                if (System.IO.File.Exists(filePath))
+                {
+                    var urlImagen = $"/uploadsBien/ImagenBien/{codigo}{ext}";
+                    return Ok(urlImagen);
+                }
+            }
+
+            return NotFound(); // No se encontró imagen
+        }
+
+        // GET: api/RecepcionBines/lotes
+        [HttpGet("lotes")]
+        public async Task<IActionResult> ObtenerLotes()
+        {
+            var lotes = await _service.ObtenerLotesAsync();
+            return Ok(lotes);
         }
 
 

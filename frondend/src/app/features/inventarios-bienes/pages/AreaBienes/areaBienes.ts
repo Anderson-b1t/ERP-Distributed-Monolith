@@ -136,20 +136,27 @@ export class AreaBines implements OnInit {
       () => {},
     );
   }
+SubirExcel() {
+  const modalRef = this.modalService.open(ModalSubirBien, {
+    backdrop: 'static',
+    windowClass: 'modal-super-grande',
+  });
 
-  SubirExcel() {
-    const modalRef = this.modalService.open(ModalSubirBien, {
-      size: 'lg',
-      backdrop: 'static',
-    });
+  modalRef.result.then(
+    (resultado) => {
+      if (resultado) {
+        this.cargarRegistrosPaginados();
 
-    modalRef.result.then(
-      (resultado) => {
-        if (resultado) this.cargarRegistrosPaginados();
-      },
-      () => {},
-    );
-  }
+        // 🔹 Notificar que hay que refrescar lotes
+        this._RecepcionBienService.refrescarLotes();
+      }
+    },
+    () => {},
+  );
+}
+
+
+
 
   // ---------------- Paginación y filtrado ---------------- //
   cargarRegistrosPaginados() {

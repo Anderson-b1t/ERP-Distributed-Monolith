@@ -43,6 +43,11 @@ export class AuthService {
     }
   }
 
+
+  getUsuarioActual(): UsuariosDto | null {
+  return this.usuarioSubject.value;
+}
+
   
   cargarUsuario() {
     this.http.get<UsuariosDto>(`${environment.apiURL}usuarios/me`).subscribe({

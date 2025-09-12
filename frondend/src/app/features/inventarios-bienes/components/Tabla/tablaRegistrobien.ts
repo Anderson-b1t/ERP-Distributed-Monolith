@@ -62,7 +62,8 @@ export class TablaRegistrobienComponent implements AfterViewInit{
   @ViewChild('dpFin', { static: false }) dpFin!: ElementRef<HTMLInputElement>;
 
   
-  
+lotesDisponibles: string[] = [];  
+
 
   formattedDate!: string;
 
@@ -95,6 +96,10 @@ export class TablaRegistrobienComponent implements AfterViewInit{
   fechaInicio: NgbDateStruct | null = null;
 fechaFin: NgbDateStruct | null = null;
 
+lotes: string[] = [];
+loteSeleccionado: string | null = null;
+
+
   constructor(
 
     private cdr: ChangeDetectorRef,
@@ -107,6 +112,7 @@ fechaFin: NgbDateStruct | null = null;
       this.serviceRecepcion.page = 1;
       this.serviceRecepcion.searchTerm = term;
       this.cargarDatos();
+       
     });
     this.bienes$.subscribe((bienes) => {
       console.log('Datos de bienes:', bienes); // Verifica la estructura completa de los bienes
@@ -119,10 +125,25 @@ fechaFin: NgbDateStruct | null = null;
   this.serviceRecepcion.refrescarTa$.subscribe(() => {
     this.cargarDatos();
   });
+  
+  this.serviceRecepcion.lotes$.subscribe(() => {
+    this.cargarLotesDisponibles(); // 👈 vuelve a consultar los idLote
+  });
 
-
+  this.cargarLotesDisponibles();
     this.cargarDatos();
   }
+
+  cargarLotesDisponibles() {
+  this.serviceRecepcion.getLotes().subscribe({
+    next: (lotes) => {
+      this.lotes = lotes;
+      // habilita el botón solo si hay lotes
+      this.loteSeleccionado = lotes.length > 0 ? lotes[0] : null;
+    },
+    error: (err) => console.error('Error cargando lotes', err),
+  });
+}
 
   onSearchChange(term: string) {
     this.searchSubject.next(term);
@@ -862,6 +883,25 @@ eliminarSeleccionados() {
   });
 }
 
+
+
+///revertir cambios 
+RevertirCambios(loteId: string) {
+  this.serviceRecepcion.revertirLote(loteId).subscribe({
+    next: () => {
+      // quitar el lote revertido de la lista
+      this.lotesDisponibles = this.lotesDisponibles.filter(l => l !== loteId);
+      this.loteSeleccionado = null;
+
+      this._mensajeService.exito(`Se revirtieron los cambios del lote ${loteId} ✅`);
+      this.cargarDatos(); // recargar la tabla
+    },
+    error: (err) => {
+      console.error('Error al revertir lote:', err);
+      this._mensajeService.error('No se pudo revertir el lote ❌');
+    }
+  });
+}
 
 
 

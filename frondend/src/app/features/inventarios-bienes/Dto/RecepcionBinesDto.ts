@@ -16,6 +16,7 @@ export interface RecepcionBinesDto {
 }
 
 export interface CreateRecepcionBinesDto {
+  id_Bienes?: number;
   nombre: string;
   marca: string;
   codigo: string;
@@ -25,7 +26,6 @@ export interface CreateRecepcionBinesDto {
   tipoMovimiento: string;
   categoriaNombre: string;
   idCategoria: number | null;
-
   imagen: string | null; //  aca se cambia para su conversion
   descripcion: string | null;
   idAlmacen: number;

@@ -19,9 +19,8 @@ namespace Microservicio_Inventarios_Bienes.Dtos
         public string? Imagen { get; set; }
 
 
-
-
-
+        public Guid IdLote { get; set; }
+        public List<RecepcionBinesDto> Bienes { get; set; } = new();
 
     }
     public class CreateRecepcionBinesDto
@@ -45,6 +44,12 @@ namespace Microservicio_Inventarios_Bienes.Dtos
     {
       
     }
+
+    public class UrlDto
+    {
+        public string Url { get; set; } = string.Empty;
+    }
+
 
 
 

@@ -10,6 +10,7 @@ import {
   UpdateRecepcionBinesDto,
 } from 'src/app/features/inventarios-bienes/Dto/RecepcionBinesDto';
 import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+import { AuthService } from '../../Aut/services/Auth.service';
 
 @Injectable({
   providedIn: 'root',
@@ -37,6 +38,10 @@ export class RecepcionBienesService {
   private _refrescarTabla = new Subject<void>();
   refrescarTa$ = this._refrescarTabla.asObservable();
 
+
+   private lotesSubject = new BehaviorSubject<void>(undefined);
+  lotes$ = this.lotesSubject.asObservable();
+
   // Variables de paginación y filtros
   page: number = 1;
   pageSize: number = 5;
@@ -52,7 +57,18 @@ export class RecepcionBienesService {
   constructor(
     private http: HttpClient,
     private mensaje: MensajeService,
+      private authService: AuthService
   ) {}
+
+
+  getLotes(): Observable<string[]> {
+  return this.http.get<string[]>(`${this.Urlbase}/lotes`);
+}
+
+
+  refrescarLotes() {
+    this.lotesSubject.next(); // 🔹 dispara el evento
+  }
 
   emitirRecarga() {
     this.refrescarTabla$.next();
@@ -66,6 +82,7 @@ export class RecepcionBienesService {
     return nombreImagen ? `${this.urlBase2}${nombreImagen}` : null;
   }
 
+  ////busqueda back
   getImagenPorCodigo(codigo: string): Observable<string> {
     console.log('🔎 buscando en backend con codigo:', codigo);
     return this.http.get(`${this.Urlbase}/imagen/${encodeURIComponent(codigo)}`, {
@@ -73,6 +90,7 @@ export class RecepcionBienesService {
     });
   }
 
+  ///busqueda google
   buscarImagenGoogle(query: string): Observable<string> {
     console.log('🌍 buscando en Google con query:', query);
     return this.http
@@ -82,7 +100,7 @@ export class RecepcionBienesService {
       .pipe(map((r) => r.url));
   }
 
-  
+  ////busqueda datos completos gogle
    buscarGoogle(query: string): Observable<RecepcionBinesDto> {
     return this.http.get<RecepcionBinesDto>(`${this.Urlbase}/buscar-google`, {
       params: { query }
@@ -167,6 +185,18 @@ export class RecepcionBienesService {
       .pipe(map((r) => r.url));
   }
 
+
+  guardarImagenUrl(idBienes: number, url: string): Observable<string> {
+  return this.http
+    .post<{ url: string }>(
+      `${this.Urlbase}/upload-photo-from-url/${idBienes}`,
+      { url }, // enviar como objeto
+      { headers: { 'Content-Type': 'application/json' } }
+    )
+    .pipe(map(r => r.url));
+}
+
+
   delete(id: number) {
     return this.http.delete(`${this.Urlbase}/${id}`).pipe(
       tap(() => {
@@ -223,10 +253,27 @@ export class RecepcionBienesService {
       }),
     );
   }
- registrarMasivoDTO(registros: RecepcionBinesDto[]): Observable<any> {
-    return this.http.post(`${this.Urlbase}/registrar-masivo`, registros);
-  }
 
+
+  
+ registrarMasivoDTO(file: File): Observable<{ idLote: string; bienes: any[] }> {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  return this.http.post<{ idLote: string; bienes: any[] }>(
+    `${this.Urlbase}/registrar-masivo`,
+    formData
+  );
+}
+
+  revertirLote(idLote: string): Observable<any> {
+    const usuario = this.authService.getUsuarioActual(); 
+
+    return this.http.post(`${this.Urlbase}/revertir-lote`, {
+      idLote: idLote,
+      usuario: usuario?.nombre_Usuario, 
+    });
+  }
 
 
   // ---------------------- Búsqueda ---------------------- //

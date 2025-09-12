@@ -13,7 +13,7 @@ namespace Microservicio_Inventarios_Bienes.Service.IService
         Task<IEnumerable<RecepcionBinesDto>> BuscarBienAsync(string filtro);
         Task<List<RecepcionBinesDto>> ObtenerStockBajoAsync();
         Task<List<RecepcionBinesDto>> BuscarBienGlobalAsync(string searchTerm, bool filtrarStockBajo);
-        Task<List<RecepcionBinesDto>> RegistrarMasivoAsync(IFormFile file, int idTipoBienPorDefecto = 1);
+       
 
          Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
             int page,
@@ -27,6 +27,9 @@ namespace Microservicio_Inventarios_Bienes.Service.IService
 
         Task UpdateAsync(int idBien, UpdateRecepcionBinesDto dto, int idCategoria, int idAlmacen, string usuario);
         Task<bool> UpdateFotoAsync(int id, string Imagen);
+        Task RevertirLoteAsync(Guid idLote, string usuario);
+        Task<RecepcionBinesDto> RegistrarMasivoAsync(IFormFile file, string usuario);
+        Task<IEnumerable<Guid>> ObtenerLotesAsync();
     }
 
 }
