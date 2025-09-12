@@ -12,6 +12,13 @@ import {
 import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 import { AuthService } from '../../Aut/services/Auth.service';
 
+
+export interface Lote {
+  idLote: string;
+  nombre: string;
+}
+
+
 @Injectable({
   providedIn: 'root',
 })
@@ -39,8 +46,13 @@ export class RecepcionBienesService {
   refrescarTa$ = this._refrescarTabla.asObservable();
 
 
-   private lotesSubject = new BehaviorSubject<void>(undefined);
-  lotes$ = this.lotesSubject.asObservable();
+private lotesSubject = new BehaviorSubject<string[]>([]);
+lotes$ = this.lotesSubject.asObservable();
+
+public lotesDisponibles$ = new BehaviorSubject<Lote[]>([]);
+
+private _nuevoLote = new Subject<Lote>();
+nuevoLote$ = this._nuevoLote.asObservable();
 
   // Variables de paginación y filtros
   page: number = 1;
@@ -65,10 +77,37 @@ export class RecepcionBienesService {
   return this.http.get<string[]>(`${this.Urlbase}/lotes`);
 }
 
+emitirNuevoLote(lote: Lote) {
+  this._nuevoLote.next(lote);
+  // También agregamos al listado de lotes disponibles
+  const actuales = this.lotesDisponibles$.getValue();
+  this.lotesDisponibles$.next([...actuales, lote]);
+}
 
-  refrescarLotes() {
-    this.lotesSubject.next(); // 🔹 dispara el evento
-  }
+
+agregarLote(lote: Lote) {
+  const actuales = this.lotesDisponibles$.getValue();
+  this.lotesDisponibles$.next([...actuales, lote]);
+}
+
+
+cargarLotesDisponibles() {
+  this.getLotes().subscribe({
+    next: (lotes) => {
+      const lotesObj: Lote[] = lotes.map((idLote) => {
+        // Buscar si ya tenemos el nombre del archivo asociado
+        const nombreArchivo = this.lotesDisponibles$.getValue().find(l => l.idLote === idLote)?.nombre;
+        return {
+          idLote,
+          nombre: nombreArchivo || `Lote ${idLote.substring(0, 8)}`, // mostrar algo legible si no hay nombre
+        };
+      });
+      this.lotesDisponibles$.next(lotesObj);
+    },
+    error: (err) => console.error('Error al cargar lotes:', err),
+  });
+}
+
 
   emitirRecarga() {
     this.refrescarTabla$.next();
@@ -203,7 +242,7 @@ export class RecepcionBienesService {
         const lista = this._registros.getValue().filter((b) => b.id_Bienes !== id);
         this._registros.next(lista);
 
-        // 👇 recalcula el total y vuelve a pedir datos paginados
+        //  recalcula el total y vuelve a pedir datos paginados
         this._total.next(this._registros.getValue().length);
         this.getRegistrosPaginados().subscribe();
 
@@ -274,6 +313,14 @@ export class RecepcionBienesService {
       usuario: usuario?.nombre_Usuario, 
     });
   }
+
+
+  RevertirCambios(loteId: string) {
+  const params = new HttpParams().set('idlote', loteId);
+  return this.http.post('https://localhost:7264/api/RecepcionBines/revertir-lote', null, { params });
+}
+
+
 
 
   // ---------------------- Búsqueda ---------------------- //

@@ -443,7 +443,7 @@ namespace Microservicio_Inventarios_Bienes.Repository
                         Descripcion = headers.ContainsKey("descripcion") ? worksheet.Cells[row, headers["descripcion"]].Text?.Trim() : null,
                         Imagen = headers.ContainsKey("imagen") ? worksheet.Cells[row, headers["imagen"]].Text?.Trim() : null,
                         CantidadTotal = headers.ContainsKey("cantidad") && int.TryParse(worksheet.Cells[row, headers["cantidad"]].Text, out var cantidad) ? cantidad : 0,
-                        TipoMovimiento = headers.ContainsKey("tipomovimiento") ? worksheet.Cells[row, headers["tipomovimiento"]].Text?.Trim() : "INGRESO",
+                        TipoMovimiento = headers.ContainsKey("tipomovimiento") ? worksheet.Cells[row, headers["tipomovimiento"]].Text?.Trim() : "Ingreso Stock",
                         Fecha = headers.ContainsKey("fecha") && DateTime.TryParse(worksheet.Cells[row, headers["fecha"]].Text, out var f) ? f : DateTime.Now
                     });
 

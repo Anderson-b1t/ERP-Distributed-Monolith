@@ -19,9 +19,10 @@ import { RecepcionBienesService } from '../../services/RecepcionBienes.service';
 import { RecepcionBinesDto } from '../../Dto/RecepcionBinesDto';
 import { ModalBajoStock } from './ModalBajoStock';
 import { MensajeService } from '../../services/eventos.service';
-import { take } from 'rxjs';
+import { Subscription, take } from 'rxjs';
 import { takeUntil } from 'rxjs';
 import { Subject } from 'rxjs';
+import { AuthService } from '../../../Aut/services/Auth.service';
 
 @Component({
   selector: 'app-areaBienes',
@@ -58,6 +59,8 @@ export class AreaBines implements OnInit {
   // Búsqueda y filtro
   searchTerm: string = '';
   filtrarStockBajo: boolean = false;
+   role: string = '';
+     private roleSub: Subscription | undefined;
 
   constructor(
     config: NgbModalConfig,
@@ -67,9 +70,17 @@ export class AreaBines implements OnInit {
     private fb: FormBuilder,
     private recargaService: RecargaService,
     private cdr: ChangeDetectorRef,
+    public authService: AuthService
   ) {}
 
   ngOnInit() {
+
+
+     this.roleSub = this.authService.role$.subscribe((role) => {
+      this.role = role ?? '';
+       this.cdr.detectChanges();
+    
+    });
     // Suscripción a eventos de abrir modal
     this.customModalService.abrirAsignacionBien$.subscribe(() => {
       this.abrirModalAsignacion();
@@ -88,9 +99,12 @@ export class AreaBines implements OnInit {
     this.cargarRegistrosPaginados();
   }
 
+   
+
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
+    this.roleSub?.unsubscribe();
   }
 
   // ---------------- Modales ---------------- //
@@ -136,24 +150,25 @@ export class AreaBines implements OnInit {
       () => {},
     );
   }
+
 SubirExcel() {
   const modalRef = this.modalService.open(ModalSubirBien, {
     backdrop: 'static',
     windowClass: 'modal-super-grande',
   });
 
-  modalRef.result.then(
-    (resultado) => {
-      if (resultado) {
-        this.cargarRegistrosPaginados();
+  // Nos suscribimos al evento del modal que ahora emite { idLote, nombre }
+  modalRef.componentInstance.loteSubido?.subscribe(({ idLote, nombre }: { idLote: string, nombre: string }) => {
+      console.log('[ÁreaBien] Nuevo lote recibido del modal:', { idLote, nombre });
 
-        // 🔹 Notificar que hay que refrescar lotes
-        this._RecepcionBienService.refrescarLotes();
-      }
-    },
-    () => {},
-  );
+    // 🔹 Guardamos el lote con nombre en el servicio
+    this._RecepcionBienService.agregarLote({ idLote, nombre });
+
+    // 🔹 Refrescar la tabla si es necesario
+    this._RecepcionBienService.refrescarTabla$.next();
+  });
 }
+
 
 
 

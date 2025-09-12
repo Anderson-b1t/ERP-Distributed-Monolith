@@ -15,6 +15,10 @@ export class OperacionTraducidaPipe implements PipeTransform {
         return 'Eliminación';
       case 'UPDATE_STOCK':
         return 'Ingreso Stock';
+      case 'INSERCION_BIEN':
+        return 'Ingreso masivo';
+      case 'REVERSIÓN_BIEN	':
+        return 'Reversion Bien';
       default:
         return value;
     }

@@ -17,7 +17,7 @@ private urlBase2 = 'https://localhost:7264/uploadsBien/ImagenBien/';
   // 📌 Estado de tabla
   public searchTerm: string = '';
   public page: number = 1;
-  public pageSize: number = 10;
+ public pageSize: number = 20; // máximo 20 por página
   public filtroOperacion: string = '';
   public fechaInicio: string = '';
   public fechaFin: string = '';

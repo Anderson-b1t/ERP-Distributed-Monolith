@@ -35,7 +35,7 @@ import { CalendarioService } from '../../services/calendario.service'; // Ruta c
 import { StockDto } from '../../Dto/StockDto';
 import { ModalBajoStock } from '../../pages/AreaBienes/ModalBajoStock';
 import { HttpClient } from '@angular/common/http';
-
+import { NgZone } from '@angular/core';
 @Component({
   selector: 'app-tabla-recepcion-bienes',
   templateUrl: './tablaRegistrobien.html',
@@ -51,19 +51,17 @@ import { HttpClient } from '@angular/common/http';
     NgbPaginationModule,
     NgbDropdownModule,
     NgbDatepickerModule,
-
   ],
   providers: [DatePipe, { provide: NgbDatepickerI18n, useClass: CalendarioService }],
 })
-export class TablaRegistrobienComponent implements AfterViewInit{
+export class TablaRegistrobienComponent implements AfterViewInit {
   @ViewChild('fileInputPreview') fileInputPreview!: ElementRef<HTMLInputElement>;
 
   @ViewChild('dpInicio', { static: false }) dpInicio!: ElementRef<HTMLInputElement>;
   @ViewChild('dpFin', { static: false }) dpFin!: ElementRef<HTMLInputElement>;
 
-  
-lotesDisponibles: string[] = [];  
-
+  lotesDisponibles: { idLote: string; nombre: string }[] = [];
+  loteSeleccionado: string | null = null;
 
   formattedDate!: string;
 
@@ -77,7 +75,7 @@ lotesDisponibles: string[] = [];
   archivoSeleccionado: File | null = null;
   bienesSeleccionados: RecepcionBinesDto[] = [];
   ultimoIndexSeleccionado: number | null = null;
-
+  mostrarSelect = false;
   // Inyecciones
   public serviceRecepcion = inject(RecepcionBienesService);
   private _mensajeService = inject(MensajeService);
@@ -92,27 +90,22 @@ lotesDisponibles: string[] = [];
   @ViewChildren(NgbdSortableHeader) headers!: QueryList<NgbdSortableHeader>;
   @ViewChild('datepicker', { static: false }) datepicker?: ElementRef;
 
-
   fechaInicio: NgbDateStruct | null = null;
-fechaFin: NgbDateStruct | null = null;
+  fechaFin: NgbDateStruct | null = null;
 
-lotes: string[] = [];
-loteSeleccionado: string | null = null;
-
+  lotes: string[] = [];
 
   constructor(
-
     private cdr: ChangeDetectorRef,
     private datePipe: DatePipe,
+    private ngZone: NgZone,
   ) {}
-
 
   ngOnInit() {
     this.searchSubject.pipe(debounceTime(300)).subscribe((term) => {
       this.serviceRecepcion.page = 1;
       this.serviceRecepcion.searchTerm = term;
       this.cargarDatos();
-       
     });
     this.bienes$.subscribe((bienes) => {
       console.log('Datos de bienes:', bienes); // Verifica la estructura completa de los bienes
@@ -122,28 +115,23 @@ loteSeleccionado: string | null = null;
       this.cargarDatos(); // Este método obtiene los registros paginados
     });
 
-  this.serviceRecepcion.refrescarTa$.subscribe(() => {
-    this.cargarDatos();
-  });
-  
-  this.serviceRecepcion.lotes$.subscribe(() => {
-    this.cargarLotesDisponibles(); // 👈 vuelve a consultar los idLote
-  });
+    this.serviceRecepcion.refrescarTa$.subscribe(() => {
+      this.cargarDatos();
+    });
 
-  this.cargarLotesDisponibles();
+    // Suscripción a lotes
+    this.serviceRecepcion.lotesDisponibles$.subscribe(
+      (lotes: { idLote: string; nombre: string }[]) => {
+        this.lotesDisponibles = [...lotes]; // ahora son objetos completos
+        this.cdr.detectChanges();
+      },
+    );
+
+    this.serviceRecepcion.nuevoLote$.subscribe((lote) => {
+      this.activarBotonRevertir(lote);
+    });
     this.cargarDatos();
   }
-
-  cargarLotesDisponibles() {
-  this.serviceRecepcion.getLotes().subscribe({
-    next: (lotes) => {
-      this.lotes = lotes;
-      // habilita el botón solo si hay lotes
-      this.loteSeleccionado = lotes.length > 0 ? lotes[0] : null;
-    },
-    error: (err) => console.error('Error cargando lotes', err),
-  });
-}
 
   onSearchChange(term: string) {
     this.searchSubject.next(term);
@@ -170,7 +158,6 @@ loteSeleccionado: string | null = null;
 
   cargarDatos() {
     this.serviceRecepcion.getRegistrosPaginados().subscribe();
-    
   }
 
   ////aca seleciono
@@ -336,19 +323,17 @@ loteSeleccionado: string | null = null;
     this.imagenSeleccionada = null;
   }
 
-
-/////////////////
- ngAfterViewInit() {
+  /////////////////
+  ngAfterViewInit() {
     // Formatea las fechas si ya existen al iniciar
     this.formatearFechasInputs();
   }
 
-formatDatePipe(date: NgbDateStruct | null): string {
-  if (!date) return '';
-  const jsDate = new Date(date.year, date.month - 1, date.day);
-  return this.datePipe.transform(jsDate, 'dd/MM/yyyy') || '';
-}
-
+  formatDatePipe(date: NgbDateStruct | null): string {
+    if (!date) return '';
+    const jsDate = new Date(date.year, date.month - 1, date.day);
+    return this.datePipe.transform(jsDate, 'dd/MM/yyyy') || '';
+  }
 
   private formatearFechasInputs() {
     if (this.fechaInicio && this.dpInicio) {
@@ -359,101 +344,93 @@ formatDatePipe(date: NgbDateStruct | null): string {
     }
   }
 
-// En tu componente
-formatDate(date: NgbDateStruct | Date | string | null): string {
-  if (!date) return '';
+  // En tu componente
+  formatDate(date: NgbDateStruct | Date | string | null): string {
+    if (!date) return '';
 
-  // Si es string, convertir a Date
-  if (typeof date === 'string') {
-    date = new Date(date);
+    // Si es string, convertir a Date
+    if (typeof date === 'string') {
+      date = new Date(date);
+    }
+
+    // Si es NgbDateStruct
+    if ('day' in date && 'month' in date && 'year' in date) {
+      const day = String(date.day).padStart(2, '0');
+      const month = String(date.month).padStart(2, '0');
+      return `${day}/${month}/${date.year}`;
+    }
+
+    // Si es Date
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
   }
 
-  // Si es NgbDateStruct
-  if ('day' in date && 'month' in date && 'year' in date) {
+  formatNgbDate(date: NgbDateStruct | null): string {
+    if (!date) return '';
     const day = String(date.day).padStart(2, '0');
     const month = String(date.month).padStart(2, '0');
     return `${day}/${month}/${date.year}`;
   }
 
-  // Si es Date
-  const day = date.getDate().toString().padStart(2, '0');
-  const month = (date.getMonth() + 1).toString().padStart(2, '0');
-  const year = date.getFullYear();
-  return `${day}/${month}/${year}`;
-}
+  // Método para actualizar las fechas seleccionadas
+  onDateRangeChange() {
+    console.log('Fecha inicio:', this.fechaInicio, 'Fecha fin:', this.fechaFin);
 
+    // Detectamos si al menos un input tiene fecha
+    const hayFechaInicio = !!this.fechaInicio;
+    const hayFechaFin = !!this.fechaFin;
 
+    if (!hayFechaInicio && !hayFechaFin) {
+      // Ambos vacíos → recargamos todos los registros
+      console.log('Ambas fechas borradas → recargando tabla completa');
+      this.serviceRecepcion.fechaInicio = null;
+      this.serviceRecepcion.fechaFin = null;
+      this.serviceRecepcion.page = 1;
+      this.cargarDatos();
+      return;
+    }
 
+    // Si solo uno de los campos está vacío, usamos la fecha que hay
+    // o dejamos null para que el backend ignore ese filtro
+    this.serviceRecepcion.fechaInicio = hayFechaInicio ? this.fechaInicio : null;
+    this.serviceRecepcion.fechaFin = hayFechaFin ? this.fechaFin : null;
 
-formatNgbDate(date: NgbDateStruct | null): string {
-  if (!date) return '';
-  const day = String(date.day).padStart(2, '0');
-  const month = String(date.month).padStart(2, '0');
-  return `${day}/${month}/${date.year}`;
-}
-
-
-
-// Método para actualizar las fechas seleccionadas
-onDateRangeChange() {
-  console.log('Fecha inicio:', this.fechaInicio, 'Fecha fin:', this.fechaFin);
-
-  // Detectamos si al menos un input tiene fecha
-  const hayFechaInicio = !!this.fechaInicio;
-  const hayFechaFin = !!this.fechaFin;
-
-  if (!hayFechaInicio && !hayFechaFin) {
-    // Ambos vacíos → recargamos todos los registros
-    console.log('Ambas fechas borradas → recargando tabla completa');
-    this.serviceRecepcion.fechaInicio = null;
-    this.serviceRecepcion.fechaFin = null;
-    this.serviceRecepcion.page = 1;
-    this.cargarDatos();
-    return;
-  }
-
-  // Si solo uno de los campos está vacío, usamos la fecha que hay
-  // o dejamos null para que el backend ignore ese filtro
-  this.serviceRecepcion.fechaInicio = hayFechaInicio ? this.fechaInicio : null;
-  this.serviceRecepcion.fechaFin = hayFechaFin ? this.fechaFin : null;
-
-  this.serviceRecepcion.page = 1;
-  this.cargarDatos();
-}
-
-onInputClear() {
-  // Si ambos campos están vacíos, recarga la tabla completa
-  if (!this.fechaInicio && !this.fechaFin) {
-    this.serviceRecepcion.fechaInicio = null;
-    this.serviceRecepcion.fechaFin = null;
     this.serviceRecepcion.page = 1;
     this.cargarDatos();
   }
-}
 
+  onInputClear() {
+    // Si ambos campos están vacíos, recarga la tabla completa
+    if (!this.fechaInicio && !this.fechaFin) {
+      this.serviceRecepcion.fechaInicio = null;
+      this.serviceRecepcion.fechaFin = null;
+      this.serviceRecepcion.page = 1;
+      this.cargarDatos();
+    }
+  }
 
+  private parseNgbDate(date: NgbDateStruct | null): Date | null {
+    return date ? new Date(date.year, date.month - 1, date.day) : null;
+  }
 
+  // Para resaltar las fechas en el calendario
+  isDateInRange(date: NgbDateStruct): boolean {
+    if (!this.fechaInicio || !this.fechaFin) return false;
 
+    const startDate = new Date(
+      this.fechaInicio.year,
+      this.fechaInicio.month - 1,
+      this.fechaInicio.day,
+    );
+    const endDate = new Date(this.fechaFin.year, this.fechaFin.month - 1, this.fechaFin.day);
+    const currentDate = new Date(date.year, date.month - 1, date.day);
 
-private parseNgbDate(date: NgbDateStruct | null): Date | null {
-  return date ? new Date(date.year, date.month - 1, date.day) : null;
-}
+    return currentDate >= startDate && currentDate <= endDate;
+  }
 
-
-
-// Para resaltar las fechas en el calendario
-isDateInRange(date: NgbDateStruct): boolean {
-  if (!this.fechaInicio || !this.fechaFin) return false;
-
-  const startDate = new Date(this.fechaInicio.year, this.fechaInicio.month - 1, this.fechaInicio.day);
-  const endDate = new Date(this.fechaFin.year, this.fechaFin.month - 1, this.fechaFin.day);
-  const currentDate = new Date(date.year, date.month - 1, date.day);
-
-  return currentDate >= startDate && currentDate <= endDate;
-}
-
-// Método que carga los datos
-
+  // Método que carga los datos
 
   ///////////////////////////////////
 
@@ -504,85 +481,81 @@ isDateInRange(date: NgbDateStruct): boolean {
   draggingBien = false;
   hoverTrashBien = false;
 
- onDragStartBien(bien: any, event: DragEvent) {
-  console.log('Arrastrando bien:', bien);
-  this.draggedBien = bien;
-  this.draggingBien = true;
+  onDragStartBien(bien: any, event: DragEvent) {
+    console.log('Arrastrando bien:', bien);
+    this.draggedBien = bien;
+    this.draggingBien = true;
 
-  if (event.dataTransfer) {
-    // Si el bien arrastrado está dentro de la selección, transferimos TODOS los ids seleccionados.
-    const seleccionIds = this.isBienSeleccionado(bien)
-      ? this.bienesSeleccionados.map(b => b.id_Bienes)
-      : [bien.id_Bienes];
+    if (event.dataTransfer) {
+      // Si el bien arrastrado está dentro de la selección, transferimos TODOS los ids seleccionados.
+      const seleccionIds = this.isBienSeleccionado(bien)
+        ? this.bienesSeleccionados.map((b) => b.id_Bienes)
+        : [bien.id_Bienes];
 
-    event.dataTransfer.setData('application/json', JSON.stringify({ ids: seleccionIds }));
-    // opcional: efecto de ghost
-    try { event.dataTransfer.setDragImage((event.target as Element), 0, 0); } catch {}
-  }
-}
-
-  isShaking = false;
-
-
-onDropTrashBien(event: DragEvent) {
-  event.preventDefault();
-  this.hoverTrashBien = false;
-
-  let idsToDelete: number[] = [];
-
-  if (event.dataTransfer) {
-    const data = event.dataTransfer.getData('application/json');
-    if (data) {
+      event.dataTransfer.setData('application/json', JSON.stringify({ ids: seleccionIds }));
+      // opcional: efecto de ghost
       try {
-        const parsed = JSON.parse(data);
-        if (parsed?.ids && Array.isArray(parsed.ids)) {
-          idsToDelete = parsed.ids;
-        }
-      } catch (e) {
-        console.warn('No se pudo parsear dataTransfer:', e);
-      }
+        event.dataTransfer.setDragImage(event.target as Element, 0, 0);
+      } catch {}
     }
   }
 
-  // fallback: si no hay dataTransfer válido, usamos draggedBien
-  if ((!idsToDelete || idsToDelete.length === 0) && this.draggedBien?.id_Bienes) {
-    idsToDelete = [this.draggedBien.id_Bienes];
-  }
+  isShaking = false;
 
-  if (idsToDelete.length > 0) {
-    //  aquí llamas a tu servicio de eliminación múltiple
-    this.serviceRecepcion.deleteMultiple(idsToDelete).subscribe({
-      next: () => {
-        // limpiamos los seleccionados eliminados
-        this.bienesSeleccionados = this.bienesSeleccionados.filter(
-          b => !idsToDelete.includes(b.id_Bienes)
-        );
+  onDropTrashBien(event: DragEvent) {
+    event.preventDefault();
+    this.hoverTrashBien = false;
 
-        this.cargarDatos();
-        this._mensajeService.exito(`Se eliminaron ${idsToDelete.length} bienes ✅`);
-      },
-      error: (err) => {
-        console.error('Error eliminando:', err);
-        this._mensajeService.error('Error eliminando ❌');
+    let idsToDelete: number[] = [];
+
+    if (event.dataTransfer) {
+      const data = event.dataTransfer.getData('application/json');
+      if (data) {
+        try {
+          const parsed = JSON.parse(data);
+          if (parsed?.ids && Array.isArray(parsed.ids)) {
+            idsToDelete = parsed.ids;
+          }
+        } catch (e) {
+          console.warn('No se pudo parsear dataTransfer:', e);
+        }
       }
-    });
-  } else {
-    this._mensajeService.error('No se pudo determinar qué eliminar');
+    }
+
+    // fallback: si no hay dataTransfer válido, usamos draggedBien
+    if ((!idsToDelete || idsToDelete.length === 0) && this.draggedBien?.id_Bienes) {
+      idsToDelete = [this.draggedBien.id_Bienes];
+    }
+
+    if (idsToDelete.length > 0) {
+      //  aquí llamas a tu servicio de eliminación múltiple
+      this.serviceRecepcion.deleteMultiple(idsToDelete).subscribe({
+        next: () => {
+          // limpiamos los seleccionados eliminados
+          this.bienesSeleccionados = this.bienesSeleccionados.filter(
+            (b) => !idsToDelete.includes(b.id_Bienes),
+          );
+
+          this.cargarDatos();
+          this._mensajeService.exito(`Se eliminaron ${idsToDelete.length} bienes ✅`);
+        },
+        error: (err) => {
+          console.error('Error eliminando:', err);
+          this._mensajeService.error('Error eliminando ❌');
+        },
+      });
+    } else {
+      this._mensajeService.error('No se pudo determinar qué eliminar');
+    }
+
+    // reset estados de drag
+    this.draggedBien = null;
+    this.draggingBien = false;
+
+    // efecto shake
+    this.isShaking = true;
+    setTimeout(() => (this.isShaking = false), 400);
   }
-
-  // reset estados de drag
-  this.draggedBien = null;
-  this.draggingBien = false;
-
-  // efecto shake
-  this.isShaking = true;
-  setTimeout(() => (this.isShaking = false), 400);
-}
-
-
- 
-
-
 
   onDragOverTrashBien(event: DragEvent) {
     event.preventDefault();
@@ -595,27 +568,10 @@ onDropTrashBien(event: DragEvent) {
     this.hoverTrashBien = false;
   }
 
-
-
-
-
-
-
   // Abre el input de archivo oculto
   triggerFileInputPreview() {
     this.fileInputPreview.nativeElement.click();
   }
-
-
-
-
-
-
-
-
-
-
-
 
   //////Busqueda internet
 
@@ -671,50 +627,50 @@ onDropTrashBien(event: DragEvent) {
   }
 
   ///////guardar imagen busqueda url o codigo
-guardarImagen(idBienes: number) {
-  if (!idBienes) return;
+  guardarImagen(idBienes: number) {
+    if (!idBienes) return;
 
-  // Caso 1: usuario seleccionó una imagen local
-  if (this.nuevaImagenFile) {
-    this.serviceRecepcion.uploadFoto(idBienes, this.nuevaImagenFile).subscribe({
-      next: (url) => {
-        this._mensajeService.exito("Se guardo con exito la imagen")
-        console.log("Imagen subida desde archivo:", url);
-        this.imagenSeleccionada = url;
-        this.nuevaImagenFile = null; // limpiar
-        this.cerrarPreview();
+    // Caso 1: usuario seleccionó una imagen local
+    if (this.nuevaImagenFile) {
+      this.serviceRecepcion.uploadFoto(idBienes, this.nuevaImagenFile).subscribe({
+        next: (url) => {
+          this._mensajeService.exito('Se guardo con exito la imagen');
+          console.log('Imagen subida desde archivo:', url);
+          this.imagenSeleccionada = url;
+          this.nuevaImagenFile = null; // limpiar
+          this.cerrarPreview();
 
           this.serviceRecepcion.getRegistrosPaginados().subscribe(() => {
-      this.cdr.detectChanges();
-    });
-      },
-      error: (err) => {
-        console.error("Error al subir archivo:", err);
-         this._mensajeService.error("eror al subir la imagen")
-      }
-    });
+            this.cdr.detectChanges();
+          });
+        },
+        error: (err) => {
+          console.error('Error al subir archivo:', err);
+          this._mensajeService.error('eror al subir la imagen');
+        },
+      });
+    }
+    // Caso 2: viene de Google o URL externa
+    else if (this.urlImagen) {
+      this.serviceRecepcion.guardarImagenDesdeUrl(idBienes, this.urlImagen).subscribe({
+        next: (url) => {
+          console.log('Imagen guardada desde URL:', url);
+          this._mensajeService.exito('Se guardo con exito la imagen');
+          this.imagenSeleccionada = url;
+          this.urlImagen = '';
+          this.cerrarPreview();
+        },
+        error: (err) => {
+          console.error('Error al guardar desde URL:', err);
+          this._mensajeService.error('eror al subir la imagen');
+        },
+      });
+    }
   }
-  // Caso 2: viene de Google o URL externa
-  else if (this.urlImagen) {
-    this.serviceRecepcion.guardarImagenDesdeUrl(idBienes, this.urlImagen).subscribe({
-      next: (url) => {
-        console.log("Imagen guardada desde URL:", url);
-         this._mensajeService.exito("Se guardo con exito la imagen")
-        this.imagenSeleccionada = url;
-        this.urlImagen = "";
-        this.cerrarPreview();
-      },
-      error: (err) => {
-        console.error("Error al guardar desde URL:", err);
-         this._mensajeService.error("eror al subir la imagen")
-      }
-    });
-  }
-}
 
-    /////evento activacion btn cuando cargaimagen
-    
-    nuevaImagenFile: File | null = null;
+  /////evento activacion btn cuando cargaimagen
+
+  nuevaImagenFile: File | null = null;
 
   private async setNuevaImagenDesdeUrl(url: string) {
     const response = await fetch(url);
@@ -726,7 +682,6 @@ guardarImagen(idBienes: number) {
     this.nuevaImagenFile = file; // ✅ Esto activará el botón
     this.imagenSeleccionada = url; // Para mostrarla en el modal
   }
-
 
   onNuevaImagenSeleccionada(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -792,119 +747,140 @@ guardarImagen(idBienes: number) {
     this.dragging = false;
   }
 
-
   // En tu componente
 
-// Verifica si un bien está seleccionado
-isBienSeleccionado(bien: RecepcionBinesDto): boolean {
-  return this.bienesSeleccionados.some(sel => sel.id_Bienes === bien.id_Bienes);
-}
-
-// selecciona/desselecciona individual (usado por checkbox normal)
-toggleSeleccion(bien: RecepcionBinesDto, event: Event | MouseEvent) {
-  const input = (event.target as HTMLInputElement);
-  const checked = !!input.checked;
-
-  if (checked) {
-    // evitar duplicados
-    if (!this.isBienSeleccionado(bien)) this.bienesSeleccionados.push(bien);
-  } else {
-    this.bienesSeleccionados = this.bienesSeleccionados.filter(b => b.id_Bienes !== bien.id_Bienes);
+  // Verifica si un bien está seleccionado
+  isBienSeleccionado(bien: RecepcionBinesDto): boolean {
+    return this.bienesSeleccionados.some((sel) => sel.id_Bienes === bien.id_Bienes);
   }
-}
 
-// seleccionar todos los visibles
-toggleSeleccionTodos(event: Event) {
-  const input = event.target as HTMLInputElement;
-  const checked = !!input.checked;
+  // selecciona/desselecciona individual (usado por checkbox normal)
+  toggleSeleccion(bien: RecepcionBinesDto, event: Event | MouseEvent) {
+    const input = event.target as HTMLInputElement;
+    const checked = !!input.checked;
 
-  if (checked) {
-    this.bienesSeleccionados = [...this.bienesPaginaActual];
-  } else {
-    this.bienesSeleccionados = [];
-  }
-}
-
-// saber si todos seleccionados (para checked del header)
-isTodosSeleccionados(): boolean {
-  return (
-    this.bienesPaginaActual &&
-    this.bienesPaginaActual.length > 0 &&
-    this.bienesSeleccionados.length === this.bienesPaginaActual.length
-  );
-}
-
-
-toggleSeleccionConShift(bien: RecepcionBinesDto, index: number, event: MouseEvent) {
-  const input = event.target as HTMLInputElement;
-  const checked = !!input.checked;
-
-  if (checked) {
-    if (event.shiftKey && this.ultimoIndexSeleccionado !== null) {
-      // seleccionar rango entre ultimoIndexSeleccionado y index
-      const start = Math.min(this.ultimoIndexSeleccionado, index);
-      const end = Math.max(this.ultimoIndexSeleccionado, index);
-
-      const rango = this.bienesPaginaActual.slice(start, end + 1);
-      rango.forEach(b => {
-        if (!this.isBienSeleccionado(b)) this.bienesSeleccionados.push(b);
-      });
-    } else {
-      // selección única
+    if (checked) {
+      // evitar duplicados
       if (!this.isBienSeleccionado(bien)) this.bienesSeleccionados.push(bien);
+    } else {
+      this.bienesSeleccionados = this.bienesSeleccionados.filter(
+        (b) => b.id_Bienes !== bien.id_Bienes,
+      );
+    }
+  }
+
+  // seleccionar todos los visibles
+  toggleSeleccionTodos(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const checked = !!input.checked;
+
+    if (checked) {
+      this.bienesSeleccionados = [...this.bienesPaginaActual];
+    } else {
+      this.bienesSeleccionados = [];
+    }
+  }
+
+  // saber si todos seleccionados (para checked del header)
+  isTodosSeleccionados(): boolean {
+    return (
+      this.bienesPaginaActual &&
+      this.bienesPaginaActual.length > 0 &&
+      this.bienesSeleccionados.length === this.bienesPaginaActual.length
+    );
+  }
+
+  toggleSeleccionConShift(bien: RecepcionBinesDto, index: number, event: MouseEvent) {
+    const input = event.target as HTMLInputElement;
+    const checked = !!input.checked;
+
+    if (checked) {
+      if (event.shiftKey && this.ultimoIndexSeleccionado !== null) {
+        // seleccionar rango entre ultimoIndexSeleccionado y index
+        const start = Math.min(this.ultimoIndexSeleccionado, index);
+        const end = Math.max(this.ultimoIndexSeleccionado, index);
+
+        const rango = this.bienesPaginaActual.slice(start, end + 1);
+        rango.forEach((b) => {
+          if (!this.isBienSeleccionado(b)) this.bienesSeleccionados.push(b);
+        });
+      } else {
+        // selección única
+        if (!this.isBienSeleccionado(bien)) this.bienesSeleccionados.push(bien);
+        this.ultimoIndexSeleccionado = index;
+      }
+    } else {
+      // deseleccionar
+      this.bienesSeleccionados = this.bienesSeleccionados.filter(
+        (sel) => sel.id_Bienes !== bien.id_Bienes,
+      );
       this.ultimoIndexSeleccionado = index;
     }
-  } else {
-    // deseleccionar
-    this.bienesSeleccionados = this.bienesSeleccionados.filter(sel => sel.id_Bienes !== bien.id_Bienes);
-    this.ultimoIndexSeleccionado = index;
-  }
-}
-
-
-eliminarSeleccionados() {
-  if (this.bienesSeleccionados.length === 0) {
-    this._mensajeService.info("Seleccione al menos un bien para eliminar");
-    return;
   }
 
-  const ids = this.bienesSeleccionados.map(b => b.id_Bienes);
-
-  this.serviceRecepcion.deleteMultiple(ids).subscribe({
-    next: () => {
-      this._mensajeService.exito("Bienes eliminados correctamente ✅");
-      this.bienesSeleccionados = [];
-      this.cargarDatos();
-    },
-    error: (err) => {
-      console.error("Error eliminando en bloque:", err);
-      this._mensajeService.error("Error eliminando en bloque ❌");
+  eliminarSeleccionados() {
+    if (this.bienesSeleccionados.length === 0) {
+      this._mensajeService.info('Seleccione al menos un bien para eliminar');
+      return;
     }
-  });
-}
 
+    const ids = this.bienesSeleccionados.map((b) => b.id_Bienes);
 
+    this.serviceRecepcion.deleteMultiple(ids).subscribe({
+      next: () => {
+        this._mensajeService.exito('Bienes eliminados correctamente ✅');
+        this.bienesSeleccionados = [];
+        this.cargarDatos();
+      },
+      error: (err) => {
+        console.error('Error eliminando en bloque:', err);
+        this._mensajeService.error('Error eliminando en bloque ❌');
+      },
+    });
+  }
 
-///revertir cambios 
-RevertirCambios(loteId: string) {
-  this.serviceRecepcion.revertirLote(loteId).subscribe({
+  onLoteChange(event: Event) {
+    const selectElement = event.target as HTMLSelectElement; // Cast seguro
+    const idLote = selectElement.value;
+
+    const lote = this.lotesDisponibles.find((l) => l.idLote === idLote);
+    if (lote) {
+      this.loteSeleccionado = lote.idLote;
+      console.log('Lote seleccionado:', lote); // Muestra idLote y nombre
+    }
+    this.cdr.detectChanges();
+  }
+
+  activarBotonRevertir(nuevoLote: { idLote: string; nombre: string }) {
+    console.log('[TablaRegistrobien] Lote recibido para activar botón:', nuevoLote);
+
+    // Evitamos duplicados
+    if (!this.lotesDisponibles.some((l) => l.idLote === nuevoLote.idLote)) {
+      this.lotesDisponibles.push(nuevoLote);
+    }
+
+    // Angular necesita que esto se haga dentro de NgZone para detectar cambios
+    this.ngZone.run(() => {
+      this.loteSeleccionado = nuevoLote.idLote;
+      this.cdr.detectChanges(); // fuerza refresco de la vista
+    });
+  }
+  
+ RevertirCambios(loteId: string) {
+  console.log('el idlote es:', loteId);
+  this.serviceRecepcion.RevertirCambios(loteId).subscribe({
     next: () => {
-      // quitar el lote revertido de la lista
-      this.lotesDisponibles = this.lotesDisponibles.filter(l => l !== loteId);
-      this.loteSeleccionado = null;
-
+      // Mensaje de éxito
       this._mensajeService.exito(`Se revirtieron los cambios del lote ${loteId} ✅`);
-      this.cargarDatos(); // recargar la tabla
+
+      // Forzamos recarga completa de la página
+      window.location.reload();
     },
     error: (err) => {
       console.error('Error al revertir lote:', err);
       this._mensajeService.error('No se pudo revertir el lote ❌');
-    }
+    },
   });
 }
-
-
-
-
 
 }

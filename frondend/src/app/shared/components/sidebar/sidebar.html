@@ -10,22 +10,22 @@
       </a>
     </li>
 
-    <!-- SOLO TRABAJADOR -->
-    <li class="nav-item" *ngIf="role === 'Trabajador'">
+    <!-- SOLO Almacenero -->
+    <li class="nav-item" *ngIf="role === 'Almacenero'">
       <a class="nav-link text-white" routerLink="/dashboardAreaBienes">
         <i class="bi bi-speedometer2 me-2"></i>
         <span class="link-text">Dashboard Área Bienes</span>
       </a>
     </li>
 
-    <li class="nav-item" *ngIf="role === 'Trabajador' || role === 'Administrador'">
+    <li class="nav-item" *ngIf="role === 'Almacenero' || role === 'Administrador'">
       <a class="nav-link text-white" routerLink="/inventarios-bienes/areaBienes">
         <i class="bi bi-box-seam me-2"></i>
         <span class="link-text">Área de Bienes</span>
       </a>
     </li>
 
-    <li class="nav-item" *ngIf="role === 'Trabajador' || role === 'Administrador'">
+    <li class="nav-item" *ngIf="role === 'Almacenero' || role === 'Administrador'">
       <a class="nav-link text-white" routerLink="/area-maquinaria">
         <i class="fa-solid fa-tractor me-2"></i>
         <span class="link-text">Área de Maquinarias</span>
@@ -42,8 +42,14 @@
 
     <li class="nav-item" *ngIf="role === 'Administrador'">
       <a class="nav-link text-white" routerLink="/areaAdministracion">
-        <i class="bi bi-people me-2"></i>
+     <i class="bi bi-person-gear me-2"></i>
         <span class="link-text">Área de Administración</span>
+      </a>
+    </li>
+    <li class="nav-item" *ngIf="role === 'Administrador' || role === 'RecursosHumanos'">
+      <a class="nav-link text-white" routerLink="/areaAdministracion">
+        <i class="bi bi-people me-2"></i>
+        <span class="link-text">Área de Recursos Humanos</span>
       </a>
     </li>
 
@@ -91,4 +97,3 @@
     </li>
   </ul>
 </nav>
-

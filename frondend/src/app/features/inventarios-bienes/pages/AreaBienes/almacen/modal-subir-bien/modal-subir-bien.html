@@ -57,58 +57,69 @@
               placeholder="Ingrese {{ campo | titlecase }}"
             />
           </ng-container>
+
+          <!-- Si es descripcion usamos textarea -->
+
+          <ng-container *ngSwitchCase="'descripcion'">
+            <label [for]="campo" class="form-label">{{ campo | titlecase }}</label>
+            <textarea
+              class="form-control"
+              [id]="campo"
+              [formControlName]="campo"
+              placeholder="Ingrese {{ campo | titlecase }}"
+              rows="3"
+            ></textarea>
+          </ng-container>
         </ng-container>
       </div>
     </div>
   </form>
 
-
   <!-- Tabla de items cargados -->
-<div *ngIf="itemsCargados.length > 0" class="table-responsive mt-3">
-  <table class="table table-bordered table-sm table-hover align-middle">
-    <thead class="table-light">
-      <tr>
-         <th>#</th>
-        <th>Nombre</th>
-        <th>Marca</th>
-        <th>Código</th>
-        <th>Cantidad</th>
-        <th>Unidad</th>
-        <th>Fecha</th>
-        <th>Tipo Movimiento</th>
-        <th>Categoría</th>
-         <th>Imagen</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let item of itemsCargados;let i = index;  trackBy: trackByIdBien">
-        <td>{{ i + 1 }}</td>
-        <td>{{ item.nombre }}</td>
-        <td>{{ item.marca }}</td>
-        <td>{{ item.codigo }}</td>
-        <td>{{ item.cantidadTotal }}</td>
-        <td>{{ item.unidad }}</td>
-        <td>{{ item.fecha | date: 'shortDate' }}</td>
-        <td>{{ item.tipoMovimiento }}</td>
-        <td>{{ item.categoriaNombre }}</td>
+  <div *ngIf="itemsCargados.length > 0" class="table-responsive mt-3">
+    <table class="table table-bordered table-sm table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Nombre</th>
+          <th>Marca</th>
+          <th>Código</th>
+          <th>Cantidad</th>
+          <th>Unidad</th>
+          <th>Fecha</th>
+          <th>Tipo Movimiento</th>
+          <th>Categoría</th>
+          <th>Imagen</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of itemsCargados; let i = index; trackBy: trackByIdBien">
+          <td>{{ i + 1 }}</td>
+          <td>{{ item.nombre }}</td>
+          <td>{{ item.marca }}</td>
+          <td>{{ item.codigo }}</td>
+          <td>{{ item.cantidadTotal }}</td>
+          <td>{{ item.unidad }}</td>
+          <td>{{ item.fecha | date: 'shortDate' }}</td>
+          <td>{{ item.tipoMovimiento }}</td>
+          <td>{{ item.categoriaNombre }}</td>
           <td>
-          <ng-container *ngIf="item.imagen; else noImagen">
-            <img
-              [src]="item.imagen"
-              alt="Imagen bien"
-              class="img-thumbnail"
-              style="width: 50px; height: 50px; object-fit: cover"
-            />
-          </ng-container>
-          <ng-template #noImagen>
-            <span class="text-muted">Sin imagen</span>
-          </ng-template>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
+            <ng-container *ngIf="item.imagen; else noImagen">
+              <img
+                [src]="item.imagen"
+                alt="Imagen bien"
+                class="img-thumbnail"
+                style="width: 50px; height: 50px; object-fit: cover"
+              />
+            </ng-container>
+            <ng-template #noImagen>
+              <span class="text-muted">Sin imagen</span>
+            </ng-template>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <div class="modal-footer">

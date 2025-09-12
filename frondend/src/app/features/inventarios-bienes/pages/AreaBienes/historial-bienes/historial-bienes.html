@@ -127,6 +127,18 @@
                 {{ historial.operacion | operacionTraducida }}
               </span>
 
+              <!-- INSERCION_BIEN -->
+              <span *ngSwitchCase="'INSERCION_BIEN'">
+                <i class="bi bi-plus-circle-fill text-success me-1"></i>
+                {{ historial.operacion | operacionTraducida }}
+              </span>
+
+              <!-- REVERSIÓN_BIEN -->
+              <span *ngSwitchCase="'REVERSIÓN_BIEN'">
+                <i class="bi bi-arrow-counterclockwise text-warning me-1"></i>
+                {{ historial.operacion | operacionTraducida }}
+              </span>
+
               <!-- Default -->
               <span *ngSwitchDefault>-</span>
             </ng-container>
@@ -181,8 +193,12 @@
       [collectionSize]="(serviceHistorial.total$ | async) || 0"
       [(page)]="serviceHistorial.page"
       [pageSize]="serviceHistorial.pageSize"
+      [maxSize]="5"
+      [boundaryLinks]="true"
+      [ellipses]="true"
       (pageChange)="onPageChange($event)"
-    ></ngb-pagination>
+    >
+    </ngb-pagination>
 
     <select
       class="form-select"

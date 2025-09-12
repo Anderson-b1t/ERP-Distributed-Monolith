@@ -84,7 +84,7 @@
           <a
             class="nav-link nav-hover text-white"
             href="#"
-            routerLink="/inventarios-bienes/areaBienes/Categorias"
+            routerLink="/inventarios-bienes/areaBienes/requerimientos"
             id="categoriasDropdown"
             role="button"
             aria-expanded="false"
@@ -94,8 +94,10 @@
           </a>
         </li>
 
+       
+
         <!-- Dropdown Reportes -->
-        <li class="nav-item dropdown">
+        <li class="nav-item dropdown" *ngIf="role === 'Administrador'">
           <a
             class="nav-link dropdown-toggle nav-hover text-white"
             href="#"
@@ -114,6 +116,9 @@
             </li>
           </ul>
         </li>
+
+
+
       </ul>
     </div>
   </div>

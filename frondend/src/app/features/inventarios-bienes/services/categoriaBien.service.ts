@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
-import { Observable, Subject, catchError, tap, throwError } from 'rxjs';
+import { Observable, Subject, catchError, map, tap, throwError } from 'rxjs';
 import {
   CategoriaBienDto,
   CreateCategoriaDto,
@@ -86,4 +86,53 @@ export class CategoriaService {
       }),
     );
   }
+
+
+
+
+
+
+
+
+  //////////////////////////
+// Listar todas las categorías
+getLista(): Observable<CategoriaBienDto[]> {
+  return this.http.get<any[]>(this.Urlbase).pipe(
+    // 👇 Normalizamos la respuesta
+    // el backend manda id_Categoria / id_TipoBien
+    // pero el frontend usa idCategoria / Id_tipoBien
+    tap((raw) => console.log('📥 Categorías crudas desde API:', raw)),
+    map((data) =>
+      data.map((c: any) => ({
+        idCategoria: c.id_Categoria,
+        nombre: c.nombre,
+        descripcion: c.descripcion,
+        Id_tipoBien: c.id_TipoBien,
+      }))
+    ),
+    catchError((err) => {
+      this.mensaje.error('Error al listar categorías');
+      return throwError(() => err);
+    }),
+  );
+}
+
+// Obtener categoría por ID
+getByIds(id: number): Observable<CategoriaBienDto> {
+  return this.http.get<any>(`${this.Urlbase}/${id}`).pipe(
+    map((c: any) => ({
+      idCategoria: c.id_Categoria,
+      nombre: c.nombre,
+      descripcion: c.descripcion,
+      Id_tipoBien: c.id_TipoBien,
+    })),
+    catchError((err) => {
+      this.mensaje.error('Error al obtener la categoría');
+      return throwError(() => err);
+    }),
+  );
+}
+
+
+
 }
