@@ -22,9 +22,8 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
         
         public async Task<PaginacionRespuesta<MaquinariaDto>> PaginadoMaquinariasAsync(
             int page = 1,
-            int pageSize = 10,
-            string searchTerm = "",
-            bool filtrarStockBajo = false)
+            int pageSize = 5,
+            string searchTerm = "")
         {
 
             var listMaquinas =  await _repository.ListadoMaquinaria();
@@ -74,10 +73,10 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
             };
         }
 
-        public async Task<int> CreateMaquinariaSER(CreateBienesDto dto)
+        public async Task<int> CreateMaquinariaSER(CreateBienesDto dto,string user)
         {
             // Aquí podrías agregar validaciones adicionales
-            return await _repository.CreateNuevaMaquinaria(dto);
+            return await _repository.CreateNuevaMaquinaria(dto,user);
         }
 
     }

@@ -53,7 +53,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
             }
         }
 
-        public async Task<int> CreateNuevaMaquinaria(CreateBienesDto dto)
+        public async Task<int> CreateNuevaMaquinaria(CreateBienesDto dto,string user)
         {
             using var connection = _context.CreateConnection();
 
@@ -69,7 +69,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
                 Imagen = "", // ← Manejo de null para SQL
                 dto.IdAlmacen,
                 Fecha = DateTime.Now,
-                Usuario = "Mecanico"
+                Usuario = user
             };
 
             return await connection.ExecuteScalarAsync<int>(

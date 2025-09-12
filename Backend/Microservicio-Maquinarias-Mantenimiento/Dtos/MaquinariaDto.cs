@@ -26,7 +26,7 @@
         public string? Marca { get; set; } = string.Empty;
         public string? Codigo { get; set; } = string.Empty;
         public string? Unidad { get; set; } = string.Empty;
-        public int? Id_Categoria { get; set; }
+     
         public string? Descripcion { get; set; }
         public string? Imagen { get; set; }
 
