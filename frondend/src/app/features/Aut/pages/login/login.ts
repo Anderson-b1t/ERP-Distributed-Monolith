@@ -58,6 +58,9 @@ onSubmit(): void {
         } else if (role === 'Almacenero') {
           this.router.navigate(['/dashboardAreaBienes']);
           console.log("ver"+role)
+        }else if (role === 'RH') {
+          this.router.navigate(['/dashboard-rec-hum']);
+          console.log("ver"+role)
         } else {
           this.router.navigate(['/Aut']);
         }

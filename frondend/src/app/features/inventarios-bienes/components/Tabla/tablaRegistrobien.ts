@@ -7,6 +7,7 @@ import {
   inject,
   AfterViewInit,
   ChangeDetectorRef,
+  HostListener,
 } from '@angular/core';
 import { CommonModule, AsyncPipe, DatePipe, JsonPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -71,16 +72,21 @@ export class TablaRegistrobienComponent implements AfterViewInit {
   private http = inject(HttpClient);
   imagenSeleccionada: string | null = null;
   stockBajo: RecepcionBinesDto[] = [];
-  bienesPaginaActual: any[] = [];
+
   archivoSeleccionado: File | null = null;
-  bienesSeleccionados: RecepcionBinesDto[] = [];
-  ultimoIndexSeleccionado: number | null = null;
+
   mostrarSelect = false;
   // Inyecciones
   public serviceRecepcion = inject(RecepcionBienesService);
   private _mensajeService = inject(MensajeService);
   private modalService = inject(NgbModal);
   private _StockServicio = inject(StockService);
+
+  ///selecion shilf
+  shiftPressed = false;
+  ultimoIndexSeleccionado: number | null = null;
+  bienesSeleccionados: RecepcionBinesDto[] = [];
+  bienesPaginaActual: RecepcionBinesDto[] = [];
 
   // Observables
   bienes$ = this.serviceRecepcion.registros$;
@@ -89,6 +95,16 @@ export class TablaRegistrobienComponent implements AfterViewInit {
 
   @ViewChildren(NgbdSortableHeader) headers!: QueryList<NgbdSortableHeader>;
   @ViewChild('datepicker', { static: false }) datepicker?: ElementRef;
+//////detector shilf
+  @HostListener('window:keydown', ['$event'])
+  handleKeyDown(event: KeyboardEvent) {
+    if (event.key === 'Shift') this.shiftPressed = true;
+  }
+
+  @HostListener('window:keyup', ['$event'])
+  handleKeyUp(event: KeyboardEvent) {
+    if (event.key === 'Shift') this.shiftPressed = false;
+  }
 
   fechaInicio: NgbDateStruct | null = null;
   fechaFin: NgbDateStruct | null = null;
@@ -102,6 +118,11 @@ export class TablaRegistrobienComponent implements AfterViewInit {
   ) {}
 
   ngOnInit() {
+    this.bienes$.subscribe((bienes) => {
+      console.log('Datos de bienes:', bienes);
+      this.bienesPaginaActual = bienes;
+    });
+
     this.searchSubject.pipe(debounceTime(300)).subscribe((term) => {
       this.serviceRecepcion.page = 1;
       this.serviceRecepcion.searchTerm = term;
@@ -167,6 +188,20 @@ export class TablaRegistrobienComponent implements AfterViewInit {
 
     console.log('el ide del bien selecionado es:' + bien.id_Bienes);
   }
+
+  hoverSeleccionConShift(bien: RecepcionBinesDto, index: number) {
+  if (!this.shiftPressed || this.ultimoIndexSeleccionado === null) return;
+
+  const start = Math.min(this.ultimoIndexSeleccionado, index);
+  const end = Math.max(this.ultimoIndexSeleccionado, index);
+
+  const rango = this.bienesPaginaActual.slice(start, end + 1);
+
+  // Selecciona todos los del rango
+  rango.forEach(b => {
+    if (!this.isBienSeleccionado(b)) this.bienesSeleccionados.push(b);
+  });
+}
 
   ///////////////////////////////////
 
@@ -409,10 +444,6 @@ export class TablaRegistrobienComponent implements AfterViewInit {
       this.serviceRecepcion.page = 1;
       this.cargarDatos();
     }
-  }
-
-  private parseNgbDate(date: NgbDateStruct | null): Date | null {
-    return date ? new Date(date.year, date.month - 1, date.day) : null;
   }
 
   // Para resaltar las fechas en el calendario
@@ -747,8 +778,6 @@ export class TablaRegistrobienComponent implements AfterViewInit {
     this.dragging = false;
   }
 
-  // En tu componente
-
   // Verifica si un bien está seleccionado
   isBienSeleccionado(bien: RecepcionBinesDto): boolean {
     return this.bienesSeleccionados.some((sel) => sel.id_Bienes === bien.id_Bienes);
@@ -769,34 +798,14 @@ export class TablaRegistrobienComponent implements AfterViewInit {
     }
   }
 
-  // seleccionar todos los visibles
-  toggleSeleccionTodos(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const checked = !!input.checked;
-
-    if (checked) {
-      this.bienesSeleccionados = [...this.bienesPaginaActual];
-    } else {
-      this.bienesSeleccionados = [];
-    }
-  }
-
-  // saber si todos seleccionados (para checked del header)
-  isTodosSeleccionados(): boolean {
-    return (
-      this.bienesPaginaActual &&
-      this.bienesPaginaActual.length > 0 &&
-      this.bienesSeleccionados.length === this.bienesPaginaActual.length
-    );
-  }
-
+  // Selección/desselección individual (checkbox normal) con Shift
   toggleSeleccionConShift(bien: RecepcionBinesDto, index: number, event: MouseEvent) {
     const input = event.target as HTMLInputElement;
-    const checked = !!input.checked;
+    const checked = input.checked;
 
     if (checked) {
       if (event.shiftKey && this.ultimoIndexSeleccionado !== null) {
-        // seleccionar rango entre ultimoIndexSeleccionado y index
+        // Selecciona rango entre último index y el actual
         const start = Math.min(this.ultimoIndexSeleccionado, index);
         const end = Math.max(this.ultimoIndexSeleccionado, index);
 
@@ -805,18 +814,47 @@ export class TablaRegistrobienComponent implements AfterViewInit {
           if (!this.isBienSeleccionado(b)) this.bienesSeleccionados.push(b);
         });
       } else {
-        // selección única
+        // Selección individual
         if (!this.isBienSeleccionado(bien)) this.bienesSeleccionados.push(bien);
-        this.ultimoIndexSeleccionado = index;
       }
+      this.ultimoIndexSeleccionado = index;
     } else {
-      // deseleccionar
+      // Deselección
       this.bienesSeleccionados = this.bienesSeleccionados.filter(
         (sel) => sel.id_Bienes !== bien.id_Bienes,
       );
       this.ultimoIndexSeleccionado = index;
     }
   }
+
+  // Selecciona/deselecciona todos los visibles
+  toggleSeleccionTodos(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const checked = input.checked;
+
+    if (checked) {
+      this.bienesPaginaActual.forEach((bien) => {
+        if (!this.isBienSeleccionado(bien)) {
+          this.bienesSeleccionados.push(bien);
+        }
+      });
+    } else {
+      this.bienesSeleccionados = this.bienesSeleccionados.filter(
+        (bien) => !this.bienesPaginaActual.some((b) => b.id_Bienes === bien.id_Bienes),
+      );
+    }
+  }
+
+  // Saber si todos los visibles están seleccionados (para checkbox del header)
+  isTodosSeleccionados(): boolean {
+    if (!this.bienesPaginaActual || this.bienesPaginaActual.length === 0) return false;
+
+    return this.bienesPaginaActual.every((bien) =>
+      this.bienesSeleccionados.some((sel) => sel.id_Bienes === bien.id_Bienes),
+    );
+  }
+
+  /////////eliminar
 
   eliminarSeleccionados() {
     if (this.bienesSeleccionados.length === 0) {
@@ -865,22 +903,21 @@ export class TablaRegistrobienComponent implements AfterViewInit {
       this.cdr.detectChanges(); // fuerza refresco de la vista
     });
   }
-  
- RevertirCambios(loteId: string) {
-  console.log('el idlote es:', loteId);
-  this.serviceRecepcion.RevertirCambios(loteId).subscribe({
-    next: () => {
-      // Mensaje de éxito
-      this._mensajeService.exito(`Se revirtieron los cambios del lote ${loteId} ✅`);
 
-      // Forzamos recarga completa de la página
-      window.location.reload();
-    },
-    error: (err) => {
-      console.error('Error al revertir lote:', err);
-      this._mensajeService.error('No se pudo revertir el lote ❌');
-    },
-  });
-}
+  RevertirCambios(loteId: string) {
+    console.log('el idlote es:', loteId);
+    this.serviceRecepcion.RevertirCambios(loteId).subscribe({
+      next: () => {
+        // Mensaje de éxito
+        this._mensajeService.exito(`Se revirtieron los cambios del lote ${loteId} ✅`);
 
+        // Forzamos recarga completa de la página
+        window.location.reload();
+      },
+      error: (err) => {
+        console.error('Error al revertir lote:', err);
+        this._mensajeService.error('No se pudo revertir el lote ❌');
+      },
+    });
+  }
 }

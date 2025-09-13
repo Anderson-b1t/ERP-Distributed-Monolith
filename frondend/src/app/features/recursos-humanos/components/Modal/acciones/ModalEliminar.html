@@ -1,0 +1,14 @@
+<div class="modal-header">
+  <h5 class="modal-title text-danger">Eliminar Empleado</h5>
+  <button type="button" class="btn-close" aria-label="Close" (click)="activeModal.dismiss()"></button>
+</div>
+
+<div class="modal-body">
+  <p>¿Estás seguro de eliminar al empleado <strong>{{ empleado.nombres }} {{ empleado.apellidos }}</strong>?</p>
+  <p class="text-muted">Esta acción no se puede deshacer.</p>
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">Cancelar</button>
+  <button type="button" class="btn btn-danger" (click)="confirmarEliminar()">Eliminar</button>
+</div>

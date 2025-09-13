@@ -18,6 +18,18 @@
       </a>
     </li>
 
+
+     <!-- SOLO RH -->
+    <li class="nav-item" *ngIf="role === 'RH'">
+      <a class="nav-link text-white" routerLink="/dashboard-rec-hum">
+        <i class="bi bi-speedometer2 me-2"></i>
+        <span class="link-text">Dashboard Área RecursosHumanos</span>
+      </a>
+    </li>
+
+
+
+
     <li class="nav-item" *ngIf="role === 'Almacenero' || role === 'Administrador'">
       <a class="nav-link text-white" routerLink="/inventarios-bienes/areaBienes">
         <i class="bi bi-box-seam me-2"></i>
@@ -46,8 +58,9 @@
         <span class="link-text">Área de Administración</span>
       </a>
     </li>
-    <li class="nav-item" *ngIf="role === 'Administrador' || role === 'RecursosHumanos'">
-      <a class="nav-link text-white" routerLink="/areaAdministracion">
+
+    <li class="nav-item" *ngIf="role === 'Administrador' || role === 'RH'">
+      <a class="nav-link text-white" routerLink="/recursos-humanos/personal">
         <i class="bi bi-people me-2"></i>
         <span class="link-text">Área de Recursos Humanos</span>
       </a>

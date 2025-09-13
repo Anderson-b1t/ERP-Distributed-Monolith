@@ -115,6 +115,7 @@
             <tr
               *ngFor="let bien of bienes$ | async; let i = index; trackBy: trackByBien"
               (click)="seleccionarBien(bien)"
+              (mouseenter)="hoverSeleccionConShift(bien, i)"
               [class.fila-seleccionada]="bienSeleccionado?.id_Bienes === bien.id_Bienes"
               style="cursor: grab"
               draggable="true"

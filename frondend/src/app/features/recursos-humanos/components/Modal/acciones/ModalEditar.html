@@ -1,0 +1,61 @@
+<div class="modal-header">
+  <h5 class="modal-title">Editar Empleado</h5>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+
+<div class="modal-body">
+  <form [formGroup]="formEmpleado" (ngSubmit)="actualizarEmpleado()">
+    <div class="mb-3">
+      <label>DNI</label>
+      <input type="text" class="form-control" formControlName="dni" />
+    </div>
+    <div class="mb-3">
+      <label>Nombres</label>
+      <input type="text" class="form-control" formControlName="nombres" />
+    </div>
+    <div class="mb-3">
+      <label>Apellidos</label>
+      <input type="text" class="form-control" formControlName="apellidos" />
+    </div>
+    <div class="mb-3">
+      <label>Teléfono</label>
+      <input type="text" class="form-control" formControlName="telefono" />
+    </div>
+    <div class="mb-3">
+      <label>Dirección</label>
+      <input type="text" class="form-control" formControlName="direccion" />
+    </div>
+    <div class="mb-3">
+      <label>Correo</label>
+      <input type="email" class="form-control" formControlName="correo" />
+    </div>
+    <div class="mb-3">
+      <label>Fecha de Nacimiento</label>
+      <input type="date" class="form-control" formControlName="fecha_Nacimiento" />
+    </div>
+    <div class="mb-3">
+      <label>Foto</label>
+      <input type="file" class="form-control" (change)="onFileSelected($event)" />
+    </div>
+
+    <!-- Vista previa de la foto -->
+    <div class="mb-3" *ngIf="fotoPreview">
+      <img
+        [src]="fotoPreview"
+        alt="Preview"
+        class="img-thumbnail"
+        style="width: 50px; height: 50px; object-fit: cover; cursor: pointer"
+        (click)="abrirPreview(fotoPreview)"
+      />
+    </div>
+
+    <button type="submit" class="btn btn-primary" [disabled]="formEmpleado.invalid">
+      Guardar cambios
+    </button>
+  </form>
+</div>

@@ -1,0 +1,140 @@
+<div class="modal-header">
+  <h5 class="modal-title">Registrar Empleado</h5>
+  <button type="button" class="btn-close" aria-label="Close" (click)="cancelar()"></button>
+</div>
+
+<div class="modal-body">
+  <form [formGroup]="form">
+    <div class="mb-3">
+      <label>DNI</label>
+      <input
+        type="text"
+        class="form-control"
+        formControlName="dni"
+        maxlength="8"
+        (keypress)="soloNumeros($event)"
+      />
+      <div *ngIf="form.get('dni')?.invalid && form.get('dni')?.touched" class="text-danger">
+        DNI es obligatorio y debe tener 8 dígitos
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label>Nombres</label>
+      <input
+        type="text"
+        class="form-control"
+        formControlName="nombres"
+        (keypress)="soloLetras($event)"
+      />
+    </div>
+
+    <div class="mb-3">
+      <label>Apellidos</label>
+      <input
+        type="text"
+        class="form-control"
+        formControlName="apellidos"
+        (keypress)="soloLetras($event)"
+      />
+    </div>
+    
+
+    <div class="mb-3">
+      <label>Teléfono</label>
+      <input
+        type="tel"
+        class="form-control"
+        formControlName="telefono"
+        placeholder="Ej: +51987654321"
+        (keypress)="soloNumerosConMas($event)"
+      />
+
+      <!-- Error: campo vacío -->
+      <div
+        *ngIf="form.get('telefono')?.errors?.['required'] && form.get('telefono')?.touched"
+        class="text-danger"
+      >
+        Teléfono es obligatorio
+      </div>
+
+      <!-- Error: formato inválido -->
+      <div
+        *ngIf="form.get('telefono')?.errors?.['pattern'] && form.get('telefono')?.touched"
+        class="text-danger"
+      >
+        Teléfono inválido. Debe tener 9 dígitos y opcionalmente +51 al inicio.
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label>Dirección</label>
+      <input type="text" class="form-control" formControlName="direccion" />
+    </div>
+
+    <div class="mb-3">
+      <label>Correo</label>
+      <input
+        type="email"
+        class="form-control"
+        formControlName="correo"
+        placeholder="ejemplo@gmail.com"
+      />
+
+      <div
+        *ngIf="form.get('correo')?.errors?.['required'] && form.get('correo')?.touched"
+        class="text-danger"
+      >
+        Correo es obligatorio
+      </div>
+      <div
+        *ngIf="form.get('correo')?.errors?.['email'] && form.get('correo')?.touched"
+        class="text-danger"
+      >
+        Formato de correo inválido
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label>Fecha de nacimiento</label>
+      <div class="input-group">
+        <input
+          class="form-control"
+          placeholder="dd/MM/yyyy"
+          name="fecha_Nacimiento"
+          ngbDatepicker
+          #d="ngbDatepicker"
+          formControlName="fecha_Nacimiento"
+        />
+        <button class="btn btn-outline-secondary" (click)="d.toggle()" type="button">
+          <i class="fa-solid fa-calendar-days"></i>
+        </button>
+      </div>
+
+      <div
+        *ngIf="form.get('fecha_Nacimiento')?.invalid && form.get('fecha_Nacimiento')?.touched"
+        class="text-danger"
+      >
+        Fecha de nacimiento es obligatoria
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="foto">Foto</label>
+      <input
+        type="file"
+        class="form-control"
+        id="foto"
+        (change)="onFileSelected($event)"
+        accept="image/*"
+      />
+    </div>
+  </form>
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+  <button type="button" class="btn btn-primary" (click)="guardar()" [disabled]="form.invalid">
+    Guardar
+  </button>
+</div>

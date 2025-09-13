@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { LayoutComponent } from './shared/components/layout/layout.component';
-import { RoleGuard } from './core/guards/RoleGuard ';
+import { RoleGuard } from './core/guards/RoleGuard';
 
 export const routes: Routes = [
   {
@@ -37,6 +37,16 @@ export const routes: Routes = [
         canActivate: [RoleGuard],
         data: { roles: ['Almacenero'] }, // 👈 Admin NO puede
       },
+      // 👷‍♂️ Solo RRH (exclusivo)
+      {
+        path: 'dashboard-rec-hum',
+        loadComponent: () =>
+          import('./features/recursos-humanos/pages/Dashboard-rec-hum/dashboard-rec-hum').then(
+            (m) => m.DashboardRecHum,
+          ),
+        canActivate: [RoleGuard],
+        data: { roles: ['RH'] }, // 👈 Admin NO puede
+      },
 
       // ✅ Compartido por Admin y Almacenero
       {
@@ -63,12 +73,12 @@ export const routes: Routes = [
                     (m) => m.TablaRegistrobienComponent,
                   ),
               },
-               {
+              {
                 path: 'requerimientos',
                 loadComponent: () =>
-                  import('./features/inventarios-bienes/pages/AreaBienes/requerimientos/requerimientos').then(
-                    (m) => m.Requerimientos,
-                  ),
+                  import(
+                    './features/inventarios-bienes/pages/AreaBienes/requerimientos/requerimientos'
+                  ).then((m) => m.Requerimientos),
               },
               {
                 path: 'historial-bienes',
@@ -122,6 +132,51 @@ export const routes: Routes = [
           },
         ],
       },
+
+      ///Area RH
+      {
+        path: 'recursos-humanos',
+        canActivate: [RoleGuard],
+        data: { roles: ['Administrador', 'RH'] },
+        children: [
+          {
+            path: 'personal',
+            loadComponent: () =>
+              import('./features/recursos-humanos/pages/Personal/personal').then(
+                (m) => m.RegistroPersonal,
+              ),
+            children: [
+              {
+                path: '',
+                redirectTo: 'TablaRegistroPersonal',
+                pathMatch: 'full',
+              },
+              {
+                path: 'TablaRegistroPersonal',
+                loadComponent: () =>
+                  import('./features/recursos-humanos/components/Tabla/TablaRegistroPersonal').then(
+                    (m) => m.TablaPersonalComponent,
+                  ),
+              },
+              {
+                path: 'configurarPersonal',
+                loadComponent: () =>
+                  import(
+                    './features/recursos-humanos/pages/Personal/ConfigurarPersonal/configurarPersonal'
+                  ).then((m) => m.ConfigurarPersonal),
+              },
+               {
+                path: 'sedes-areas',
+                loadComponent: () =>
+                  import(
+                    './features/recursos-humanos/pages/Personal/sedes-areas/sedes-areas'
+                  ).then((m) => m.SedesAreas),
+              },
+            ],
+          },
+        ],
+      },
+
       /*
       // ✅ Solo ADMIN
       {

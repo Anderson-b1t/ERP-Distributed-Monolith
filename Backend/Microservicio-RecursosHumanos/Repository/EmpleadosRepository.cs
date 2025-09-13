@@ -100,12 +100,33 @@ namespace Microservicio_RecursosHumanos.Repository
 
         public async Task<bool> DeleteAsync(int id)
         {
-            var query = "DELETE FROM empleados WHERE id_empleado = @Id";
-
             using var connection = _context.CreateConnection();
-            var affectedRows = await connection.ExecuteAsync(query, new { Id = id });
+
+            // 1 Verificar si existe un usuario asociado al empleado
+            var usuario = await connection.QueryFirstOrDefaultAsync(
+                "SELECT id_usuario, rol FROM usuarios WHERE id_empleado = @IdEmpleado",
+                new { IdEmpleado = id }
+            );
+
+            if (usuario != null)
+            {
+                //  Verificar rol
+                if (usuario.rol != "Administrador")
+                {
+                    // No tiene permiso
+                    throw new UnauthorizedAccessException(
+                        "No tienes permiso para eliminar a un empleado que es usuario del sistema."
+                    );
+                }
+            }
+
+            // Si no hay usuario o es Administrador, eliminar el empleado
+            var query = "DELETE FROM empleados WHERE id_empleado = @IdEmpleado";
+            var affectedRows = await connection.ExecuteAsync(query, new { IdEmpleado = id });
+
             return affectedRows > 0;
         }
+
 
         public async Task<bool> UpdateFotoAsync(int id, string fotoUrl)
         {

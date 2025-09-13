@@ -1,0 +1,220 @@
+<div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-personal">
+  <div>
+    <h5 class="fw-bold mb-3 text-center">Lista de Personal</h5>
+
+    <!-- Filtros -->
+    <form class="mb-3 d-flex flex-wrap gap-2 justify-content-between">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <label class="fw-bold mb-0" for="search-personal">Buscar:</label>
+        <input
+          id="search-personal"
+          type="text"
+          class="form-control"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="cargarPersonal()"
+          placeholder="Buscar por nombre, DNI o correo"
+          name="searchTerm"
+        />
+      </div>
+
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="btn btn-success mb-3" (click)="abrirModalRegistro()">
+          <i class="fa fa-plus"></i> Nuevo Empleado
+        </button>
+      </div>
+    </form>
+
+    <!-- Tabla avanzada -->
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover">
+        <thead class="table-dark text-white">
+          <tr>
+            <th style="width: 40px">
+              <input
+                type="checkbox"
+                [checked]="isTodosSeleccionados()"
+                (change)="toggleSeleccionTodos($event)"
+              />
+            </th>
+            <th>#</th>
+            <th>DNI</th>
+            <th>Nombres</th>
+            <th>Apellidos</th>
+            <th>Sede/Area</th>
+            <th>Teléfono</th>
+            <th>Dirección</th>
+            <th>Correo</th>
+            <th>Fecha Nacimiento</th>
+            <th>Foto</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let persona of personal$ | async; let i = index"
+            draggable="true"
+            (dragstart)="onDragStartPersona(persona, $event)"
+            (dragend)="onDragEndPersona()"
+            [class.fila-seleccionada]="isPersonaSeleccionado(persona)"
+            style="cursor: grab"
+            (click)="seleccionarPersona(persona)"
+          >
+            <!-- Checkbox selección -->
+            <td>
+              <input
+                type="checkbox"
+                (click)="toggleSeleccionPersona(persona, $event)"
+                [checked]="isPersonaSeleccionado(persona)"
+              />
+            </td>
+
+            <th scope="row">{{ i + 1 }}</th>
+            <td>{{ persona.dni }}</td>
+            <td>{{ persona.nombres }}</td>
+            <td>{{ persona.apellidos }}</td>
+            <td>{{ persona.id_Empleado }}</td>
+            <td>{{ persona.telefono }}</td>
+            <td>{{ persona.direccion }}</td>
+            <td>{{ persona.correo ? persona.correo : 'Usuario no tiene correo' }}</td>
+            <td>{{ persona.fecha_Nacimiento | date: 'dd/MM/yyyy' }}</td>
+
+            <!-- Foto con preview -->
+            <td>
+              <img
+                [src]="persona.fotoUrl ? persona.fotoUrl : 'assets/img/default-user.png'"
+                alt="{{ persona.nombres }} {{ persona.apellidos }}"
+                class="img-thumbnail"
+                style="width: 50px; height: 50px; object-fit: cover; cursor: pointer"
+                (click)="abrirPreview(persona.fotoUrl || 'assets/img/default-user.png')"
+              />
+            </td>
+
+            <!-- Acciones -->
+            <td>
+              <!-- Editar -->
+              <i
+                class="bi bi-pencil-square text-primary me-2"
+                style="font-size: 1.3rem; cursor: pointer"
+                (click)="abrirEditar(persona)"
+                title="Editar"
+              ></i>
+
+              <!-- Eliminar -->
+              <i
+                class="bi bi-trash-fill text-danger"
+                style="font-size: 1.3rem; cursor: pointer"
+                (click)="abrirEliminar(persona.id_Empleado)"
+                title="Eliminar"
+              ></i>
+            </td>
+          </tr>
+
+          <tr *ngIf="(personal$ | async)?.length === 0">
+            <td colspan="11" class="text-center">No se encontraron registros</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Papelera flotante para arrastrar y eliminar -->
+    <div
+      *ngIf="draggingPersona"
+      class="trash-bin p-3 border rounded text-center shadow-lg"
+      [ngClass]="{ 'trash-hover': hoverTrashPersona, shake: isShaking }"
+      (drop)="onDropTrashPersona($event)"
+      (dragover)="onDragOverTrashPersona($event)"
+      (dragleave)="hoverTrashPersona = false"
+      style="position: fixed; bottom: 20px; right: 20px; z-index: 2000; background: #fff"
+    >
+      <i class="bi bi-trash-fill fs-2 text-danger"></i>
+      <div class="small">Soltar para eliminar</div>
+    </div>
+
+    <!-- Modal Preview Imagen Interactivo -->
+    <div
+      class="modal fade show"
+      tabindex="-1"
+      *ngIf="imagenSeleccionada"
+      style="display: block; background: rgba(0, 0, 0, 0.6)"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <!-- Header -->
+          <div class="modal-header">
+            <h5 class="modal-title">Vista previa</h5>
+            <button type="button" class="btn-close" (click)="cerrarPreview()"></button>
+          </div>
+
+          <!-- Body -->
+          <div class="modal-body text-center">
+            <!-- Input URL -->
+            <div class="input-group mb-3">
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Pega URL de la imagen"
+                [(ngModel)]="nuevaImagenUrl"
+              />
+              <button
+                class="btn btn-outline-success"
+                type="button"
+                (click)="cargarImagenDesdeURL()"
+              >
+                <i class="bi bi-search"></i> Cargar
+              </button>
+            </div>
+
+            <!-- Preview de imagen -->
+            <div
+              class="border rounded p-2"
+              style="background-color: #f8f9fa; max-height: 500px; overflow: hidden"
+              (mousemove)="onMouseMove($event)"
+              (mouseup)="onMouseUp()"
+              (mouseleave)="onMouseUp()"
+            >
+              <img
+                *ngIf="imagenSeleccionada"
+                [src]="imagenSeleccionada"
+                alt="Imagen"
+                (mousedown)="onMouseDown($event)"
+                (wheel)="onWheelPreview($event)"
+                [style.transform]="
+                  'scale(' +
+                  zoomLevel +
+                  ') translate(' +
+                  position.x / zoomLevel +
+                  'px,' +
+                  position.y / zoomLevel +
+                  'px)'
+                "
+                [style.cursor]="zoomLevel > 1 ? 'grab' : 'default'"
+                style="max-width: 100%; max-height: 100%; transition: transform 0.05s ease-out"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Paginación -->
+    <div class="d-flex justify-content-between p-2">
+      <ngb-pagination
+        [collectionSize]="totalPersonal"
+        [(page)]="page"
+        [pageSize]="pageSize"
+        (pageChange)="cargarPersonal()"
+      ></ngb-pagination>
+
+      <select
+        class="form-select"
+        style="width: auto"
+        [(ngModel)]="pageSize"
+        (ngModelChange)="cargarPersonal()"
+      >
+        <option [ngValue]="5">5 por página</option>
+        <option [ngValue]="10">10 por página</option>
+        <option [ngValue]="20">20 por página</option>
+      </select>
+    </div>
+  </div>
+</div>

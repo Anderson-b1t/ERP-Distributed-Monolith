@@ -12,10 +12,12 @@ namespace Microservicio_RecursosHumanos.Controllers
     public class EmpleadosController : ControllerBase
     {
         private readonly IEmpleadosService _service;
+        private readonly IWebHostEnvironment _env;
 
-        public EmpleadosController(IEmpleadosService service)
+        public EmpleadosController(IEmpleadosService service, IWebHostEnvironment env)
         {
             _service = service;
+            _env = env;
         }
 
         // GET: api/empleados
@@ -41,8 +43,9 @@ namespace Microservicio_RecursosHumanos.Controllers
         public async Task<ActionResult<int>> Create([FromBody] CreateEmpleadoDto dto)
         {
             var id = await _service.CreateAsync(dto);
-            return CreatedAtAction(nameof(GetById), new { id }, dto);
+            return Ok(id); // ahora devuelve solo el número
         }
+
 
         // PUT: api/empleados/{id}
         [HttpPut("{id}")]
@@ -57,10 +60,14 @@ namespace Microservicio_RecursosHumanos.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _service.DeleteAsync(id);
-            return NoContent();
-            // Igual, si no existe o algo falla, lo maneja el middleware
+            var eliminado = await _service.DeleteAsync(id);
+
+            if (!eliminado)
+                return NotFound(new { message = "Empleado no encontrado" });
+
+            return NoContent(); // Todo correcto
         }
+
 
         [HttpPost("upload-photo/{id}")]
         public async Task<IActionResult> SubirFoto(int id, IFormFile foto)
@@ -84,6 +91,24 @@ namespace Microservicio_RecursosHumanos.Controllers
 
             return Ok(new { message = "Foto subida correctamente", url = fotoUrl });
         }
+
+        [HttpGet("imagen/{codigo}")]
+        public IActionResult GetImagenPorCodigo(string codigo)
+        {
+            var carpeta = Path.Combine(_env.WebRootPath, "uploads", "empleados");
+
+            // busca cualquier extensión (jpg, png, jpeg, etc.)
+            var archivo = Directory.GetFiles(carpeta, $"{codigo}.*").FirstOrDefault();
+
+            if (archivo == null)
+                return NotFound(new { message = "Imagen no encontrada en servidor" });
+
+            var nombreArchivo = Path.GetFileName(archivo);
+            var url = $"{Request.Scheme}://{Request.Host}/uploads/empleados/{nombreArchivo}";
+
+            return Ok(url);
+        }
+
 
 
 

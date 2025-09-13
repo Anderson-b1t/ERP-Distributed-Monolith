@@ -1,0 +1,82 @@
+<nav class="navbar navbar-expand-lg shadow-sm px-3 custom-navbar">
+  <div class="container-fluid">
+    <!-- Logo -->
+
+    <a class="navbar-brand fw-bold d-flex align-items-center text-white">
+      <i class="fa-solid fa-user-pen me-2 text-white"></i>
+
+      <span>Registro Personal</span>
+    </a>
+    <!-- Botón responsive -->
+    <button
+      class="navbar-toggler bg-light"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarContent"
+      aria-controls="navbarContent"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Contenido colapsable -->
+    <div class="collapse navbar-collapse" id="navbarContent">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a
+            class="nav-link nav-hover text-white"
+            routerLink="TablaRegistroPersonal"
+            role="button"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-clipboard-list me-2 text-primary"></i> Listado empleado
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a
+            class="nav-link nav-hover text-white"
+           routerLink="configurarPersonal"
+            role="button"
+            aria-expanded="false"
+          >
+            <i
+              class="fa-solid fa-user-gear me-2 text-white"
+              title="Configurar empleado"
+              role="img"
+              aria-label="Configurar empleado"
+            ></i>
+            <span>Configurar empleado</span>
+          </a>
+        </li>
+
+        <!-- Dropdown  -->
+        <li class="nav-item">
+          <a
+            class="nav-link nav-hover text-white"
+            routerLink="sedes-areas"
+            id="categoriasDropdown"
+            role="button"
+            aria-expanded="false"
+          >
+            <i
+              class="fa-solid fa-building me-2 text-align"
+              title="Sedes y áreas"
+              role="img"
+              aria-label="Sedes y áreas"
+            ></i>
+            <span>Sedes/Areas</span>
+          </a>
+        </li>
+
+        <!-- Dropdown Reportes -->
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Contenido dinámico -->
+<div class="container mt-4">
+  <router-outlet></router-outlet>
+</div>
