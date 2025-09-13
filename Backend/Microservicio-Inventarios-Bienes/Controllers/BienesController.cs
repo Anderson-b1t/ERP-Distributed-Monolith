@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microservicio_Inventarios_Bienes.DTOs;
+
 using Microservicio_Inventarios_Bienes.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microservicio_Inventarios_Bienes.Dtos;
 
 namespace Microservicio_Inventarios_Bienes.Controllers
 {

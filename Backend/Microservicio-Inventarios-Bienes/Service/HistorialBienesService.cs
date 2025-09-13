@@ -1,7 +1,7 @@
 ﻿namespace Microservicio_Inventarios_Bienes.Service
 {
     using Microservicio_Inventarios_Bienes.Dtos;
-    using Microservicio_Inventarios_Bienes.DTOs;
+
     using Microservicio_Inventarios_Bienes.Repositories;
     using Microservicio_Inventarios_Bienes.Repository.IRepository;
     using Microservicio_Inventarios_Bienes.Service.IService;

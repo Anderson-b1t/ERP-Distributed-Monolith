@@ -3,8 +3,9 @@
     using Dapper;
     using Microservicio_Inventarios_Bienes.Data;
     using Microservicio_Inventarios_Bienes.Dtos;
-    using Microservicio_Inventarios_Bienes.DTOs;
+
     using Microservicio_Inventarios_Bienes.Repository.IRepository;
+    using System.Data;
 
     public class AsignarBienRepository : IAsignarBienRepository
     {
@@ -25,14 +26,26 @@
             return await connection.QueryFirstOrDefaultAsync<AsignarBienDto>(query, new { Id = id });
         }
 
-        public async Task<int> CreateAsync(CreateAsignarBienDto dto)
+        public async Task<int> CreateAsync(CreateAsignarBienDto dto, string usuario)
         {
-            var query = @"INSERT INTO asignar_bien
-                      (id_bienes, id_empleado, id_almacen, cantidad_entregada, fecha_asignacion, fecha_devolucion)
-                      VALUES (@Id_Bienes, @Id_Empleado, @Id_Almacen, @CantidadEntregada, @FechaAsignacion, @FechaDevolucion);
-                      SELECT CAST(SCOPE_IDENTITY() AS int);";
             using var connection = _context.CreateConnection();
-            return await connection.ExecuteScalarAsync<int>(query, dto);
+
+            var parameters = new
+            {
+                dto.IdBienes,
+                IdEmpleadoAsignado = dto.IdEmpleado, // empleado al que se asigna
+                dto.IdAlmacen,
+                dto.CantidadEntregada,
+                dto.FechaAsignacion,
+                dto.FechaDevolucion,
+                Usuario = usuario // <- quien hace la operación
+            };
+
+            return await connection.ExecuteScalarAsync<int>(
+                "sp_AsignarBien",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
         }
 
         public async Task<bool> UpdateAsync(int id, UpdateAsignarBienDto dto)
@@ -46,7 +59,7 @@
                           fecha_devolucion=@FechaDevolucion
                       WHERE id_asignacion_bien=@Id";
             using var connection = _context.CreateConnection();
-            var rows = await connection.ExecuteAsync(query, new { dto.Id_Bienes, dto.Id_Empleado, dto.Id_Almacen, dto.CantidadEntregada, dto.FechaAsignacion, dto.FechaDevolucion, Id = id });
+            var rows = await connection.ExecuteAsync(query, new { dto.IdBienes, dto.IdEmpleado, dto.IdAlmacen, dto.CantidadEntregada, dto.FechaAsignacion, dto.FechaDevolucion, Id = id });
             return rows > 0;
         }
 

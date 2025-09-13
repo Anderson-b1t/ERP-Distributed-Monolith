@@ -3,7 +3,7 @@
     using Dapper;
     using Microservicio_Inventarios_Bienes.Data;
     using Microservicio_Inventarios_Bienes.Dtos;
-    using Microservicio_Inventarios_Bienes.DTOs;
+
     using Microservicio_Inventarios_Bienes.Repository.IRepository;
 
     public class MovimientosStockRepository : IMovimientosStockRepository

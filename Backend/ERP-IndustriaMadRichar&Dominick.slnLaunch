@@ -21,6 +21,10 @@
       {
         "Path": "Microservicio-Maquinarias-Mantenimiento\\Microservicio-Maquinarias-Mantenimiento.csproj",
         "Action": "Start"
+      },
+      {
+        "Path": "Microservicio-Infraestructura\\Microservicio-Infraestructura.csproj",
+        "Action": "Start"
       }
     ]
   }

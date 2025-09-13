@@ -1,5 +1,4 @@
-﻿using Microservicio_Inventarios_Bienes.DTOs;
-
+﻿
 namespace Microservicio_Inventarios_Bienes.Dtos
 {
     public class CategoriaDto

@@ -1,5 +1,6 @@
-﻿using Microservicio_Inventarios_Bienes.Models;
-using Microservicio_Inventarios_Bienes.DTOs;
+﻿using Microservicio_Inventarios_Bienes.Dtos;
+using Microservicio_Inventarios_Bienes.Models;
+
 
 namespace Microservicio_Inventarios_Bienes.Repositories
 {

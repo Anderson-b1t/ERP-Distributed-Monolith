@@ -35,9 +35,19 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         [HttpPost]
         public async Task<ActionResult<int>> Create([FromBody] CreateAsignarBienDto dto)
         {
-            var newId = await _service.CreateAsync(dto);
+            // 1. Obtener usuario logueado desde el token JWT
+            var usuario = User?.Identity?.Name;
+
+            if (string.IsNullOrEmpty(usuario))
+                return Unauthorized("No se pudo identificar al usuario.");
+
+            // 2. Crear la asignación pasando también el usuario
+            var newId = await _service.CreateAsync(dto, usuario);
+
+            // 3. Retornar Created con la ruta del recurso recién creado
             return CreatedAtAction(nameof(GetById), new { id = newId }, newId);
         }
+
 
         // PUT: api/AsignarBien/5
         [HttpPut("{id}")]

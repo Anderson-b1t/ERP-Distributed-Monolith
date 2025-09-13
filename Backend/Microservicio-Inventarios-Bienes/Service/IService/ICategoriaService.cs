@@ -1,7 +1,7 @@
 ﻿namespace Microservicio_Inventarios_Bienes.Service.IService
 {
     using Microservicio_Inventarios_Bienes.Dtos;
-    using Microservicio_Inventarios_Bienes.DTOs;
+  
 
     public interface ICategoriaService
     {

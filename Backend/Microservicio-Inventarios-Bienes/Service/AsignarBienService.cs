@@ -4,7 +4,7 @@
     using Microservicio_Inventarios_Bienes.Repositories;
     using Microservicio_Inventarios_Bienes.Repository.IRepository;
     using Microservicio_Inventarios_Bienes.Dtos;
-    using Microservicio_Inventarios_Bienes.DTOs;
+
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
@@ -29,16 +29,16 @@
             return await _repository.GetByIdAsync(id);
         }
 
-        public async Task<int> CreateAsync(CreateAsignarBienDto dto)
+        public async Task<int> CreateAsync(CreateAsignarBienDto dto, string usuario)
         {
             // 🔹 Aquí podrías validar que el Bien exista antes de asignarlo
-            var bien = await _bienesRepository.GetByIdAsync(dto.Id_Bienes);
+            var bien = await _bienesRepository.GetByIdAsync(dto.IdBienes);
             if (bien == null)
             {
                 throw new KeyNotFoundException("El bien especificado no existe.");
             }
 
-            return await _repository.CreateAsync(dto);
+            return await _repository.CreateAsync(dto,usuario);
         }
 
         public async Task<bool> UpdateAsync(int id, UpdateAsignarBienDto dto)

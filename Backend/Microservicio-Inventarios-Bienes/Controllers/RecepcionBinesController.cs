@@ -441,11 +441,12 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 
 
 
-        // POST: api/RecepcionBines/registrar-masivo
         [HttpPost("registrar-masivo")]
+        [Consumes("multipart/form-data")]
         public async Task<ActionResult<RecepcionBinesDto>> RegistrarMasivo([FromForm] IFormFile file)
         {
             var usuario = User.Identity?.Name ?? "Desconocido";
+
             if (file == null || file.Length == 0)
                 return BadRequest("El archivo está vacío.");
 

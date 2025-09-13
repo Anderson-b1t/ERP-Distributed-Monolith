@@ -1,4 +1,6 @@
-﻿using Microservicio_Inventarios_Bienes.DTOs;
+﻿
+
+using Microservicio_Inventarios_Bienes.Dtos;
 
 namespace Microservicio_Inventarios_Bienes.Services
 {
