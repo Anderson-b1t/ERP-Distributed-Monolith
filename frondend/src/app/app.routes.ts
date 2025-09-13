@@ -114,11 +114,17 @@ export const routes: Routes = [
               ).then((m) => m.TablaMaquinaria),
           },
           {
-            path: 'ConsumoCombustible',
+            path: 'tablaCombustible',
             loadComponent: () =>
               import(
-                './features/maquinarias-mantenimiento/components/RpteConConbustible/TablaConConbustible'
-              ).then((m) => m.TablaConConbustible),
+                './features/maquinarias-mantenimiento/components/TablaCombustible/TablaCombustible'
+              ).then((m) => m.TablaCombustible),
+          },{
+            path: 'tablaRepuestoInsumo',
+            loadComponent: () =>
+              import(
+                './features/maquinarias-mantenimiento/components/TablaRepuestoInsumo/TablaRepuestoInsumo'
+              ).then((m) => m.TablaRepuestoInsumo),
           },
         ],
       },

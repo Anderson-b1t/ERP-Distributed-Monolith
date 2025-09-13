@@ -165,4 +165,11 @@ onImageError(event: Event) {
 
 }
 
+getNumeroItemSeguro(index: number): number {
+  const pagina = this._servicioMaquinaria.NumPagina || 1;
+  const porPagina = this._servicioMaquinaria.TamPaginado || 5;
+  
+  return ((pagina - 1) * porPagina) + index + 1;
+}
+
 }

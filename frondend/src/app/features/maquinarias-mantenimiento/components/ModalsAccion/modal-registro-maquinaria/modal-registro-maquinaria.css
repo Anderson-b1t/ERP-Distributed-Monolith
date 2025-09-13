@@ -1,13 +1,19 @@
-  .modal .input-group .input-group-text {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    height: 100% !important;
 
-    box-sizing: border-box !important;
-  }
+.input-group {
+  display: flex;
+  align-items: stretch;
+}
 
-  .modal .input-group .input-group-text i {
-    font-size: 1rem !important;
-    line-height: 1 !important;
-  }
+.input-group-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 45px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.input-group-text i {
+  font-size: 1rem;
+  line-height: 1;
+}

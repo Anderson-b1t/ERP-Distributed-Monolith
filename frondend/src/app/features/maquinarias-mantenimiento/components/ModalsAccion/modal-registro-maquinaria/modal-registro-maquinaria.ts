@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, inject, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, inject, OnInit, QueryList, ViewChild, ViewChildren, ViewEncapsulation } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MensajeService } from '../../../services/eventos.service';
 
@@ -18,13 +18,16 @@ import flatpickr from 'flatpickr';
 export class ModalRegistroMaquinaria implements OnInit{
   @ViewChild('fileInput') fileInput!: any;
   @ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef;
+  @ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef>;
 
   fpInstance: any;
 
   private _recepcionBienService = inject(ServicioMaquinaria);
   private _mensaje = inject(MensajeService);
 
+  fpInstances: flatpickr.Instance[] = [];
   formularioRegistroMaq: FormGroup;
+  fechaActual: Date = new Date();
 
 constructor(private fb: FormBuilder,
   public activeModal: NgbActiveModal,
@@ -51,18 +54,68 @@ constructor(private fb: FormBuilder,
     
   }
 
+
+  ////////configuracion fecha
+
   ngAfterViewInit(): void {
-      this.fpInstance = flatpickr(this.fechaInput.nativeElement, {
+    this.fechaInputs.forEach((input, index) => {
+      const fp = flatpickr(input.nativeElement, {
         allowInput: true,
         static: true,
         dateFormat: 'd/m/Y',
         locale: Spanish,
+        defaultDate: this.fechaActual,
+        onChange: (selectedDates: Date[]) => {
+          if (selectedDates.length > 0) {
+            this.fechaActual = selectedDates[0];
+            this.formularioRegistroMaq.patchValue({ fecha: this.formatDDMMYYYY(this.fechaActual) });
+            this.cdr.detectChanges();
+          }
+        },
+        onMonthChange: () => this.actualizarInputParcial(fp),
+        onYearChange: () => this.actualizarInputParcial(fp),
       });
+
+      this.fpInstances[index] = fp;
+    });
+  }
+
+    /** Actualiza el input si cambia solo mes o año */
+  /** Actualiza el input si cambia solo mes o año */
+  private actualizarInputParcial(fp: any): void {
+    // Tomamos el día actual, si no hay fecha usamos 1
+    const day = this.fechaActual ? this.fechaActual.getDate() : 1;
+
+    // Creamos nueva fecha con mes/año seleccionados y día actual
+    const fechaParcial = new Date(fp.currentYear, fp.currentMonth, day);
+
+    // Actualizamos this.fechaActual
+    this.fechaActual = fechaParcial;
+
+    // Actualizamos el formulario en dd/mm/yyyy
+    this.formularioRegistroMaq.patchValue({ fecha: this.formatDDMMYYYY(fechaParcial) });
+
+    // Opcional: actualizar visualmente Flatpickr sin triggerChange infinito
+    if (!fp.selectedDates.length) {
+      fp.setDate(fechaParcial, false); // false = no dispara onChange de nuevo
     }
 
-  abrirCalendario(): void {
-      this.fpInstance.open();
+    this.cdr.detectChanges();
+  }
+
+  /** Convierte Date a dd/mm/yyyy */
+  private formatDDMMYYYY(fecha: Date): string {
+    const dd = String(fecha.getDate()).padStart(2, '0');
+    const mm = String(fecha.getMonth() + 1).padStart(2, '0');
+    const yyyy = fecha.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  abrirCalendario(index = 0): void {
+    if (this.fpInstances[index]) {
+      this.fpInstances[index].open();
     }
+  }
 
 
 
