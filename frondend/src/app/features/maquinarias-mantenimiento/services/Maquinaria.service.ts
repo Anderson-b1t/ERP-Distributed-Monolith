@@ -42,41 +42,37 @@ export class ServicioMaquinaria {
   total$ = this._total.asObservable();
 
   // Listar todos los registros paginado de las maquinas
-  getRegistrosPaginadosMaquina(
-    NumPagina: number,
-    TamPaginado: number,
-    BusquedaPor: string = '') {
-    this._loading.next(true);
+ getRegistrosPaginadosMaquina(
+  NumPagina: number,
+  TamPaginado: number,
+  BusquedaPor: string = ''
+) {
+  this._loading.next(true);
 
-    return this.http
-      .get<{ registros: MaquinariaDto[]; total: number }>(
-        `${this.Urlbase}/pagMaquinaria?page=${NumPagina}&pageSize=${TamPaginado}&searchTerm=${encodeURIComponent(BusquedaPor)}`
-      )
-      .pipe(
-        tap((res) => {
-          this.ListPagMaquina.next(res.registros);//se carga los elementos
-          this._total.next(res.total);//el numero total de elementos
-          this._loading.next(false);
-
-          // Mostrar mensaje solo si no hay resultados
-          if (res.total === 0) {
-            this.mensaje.info('No se encontraron maquinarias');
-            this.ListPagMaquina.next([]);
-          }
-
-        }),
-        catchError((err) => {
+  return this.http
+    .get<{ registros: MaquinariaDto[]; total: number }>(
+      `${this.Urlbase}/pagMaquinaria?page=${NumPagina}&pageSize=${TamPaginado}&searchTerm=${encodeURIComponent(BusquedaPor)}`
+    )
+    .pipe(
+      tap((res) => {
+        this.ListPagMaquina.next(res.registros ?? []); // siempre array
+        this._total.next(res.total ?? 0);
         this._loading.next(false);
-        
-        // En caso de error, limpiar la tabla
+
+        if ((res.total ?? 0) === 0) {
+          this.mensaje.info('No se encontraron maquinarias');
+        }
+      }),
+      catchError((err) => {
+        this._loading.next(false);
         this.ListPagMaquina.next([]);
         this._total.next(0);
-        
-          this.mensaje.error('Error al cargar tabla maquinaria');
-          return throwError(() => err);
-        })
-      );
-  }
+
+        this.mensaje.error('Error al cargar tabla maquinaria');
+        return throwError(() => err);
+      })
+    );
+}
 
   //----creacion de un nuveo bien de tipo maquina---//
 createBienMaquina(dto: CreateRecepcionBinesDto) {

@@ -34,7 +34,6 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
 
         [HttpGet]
         [Route("pagMaquinaria")]
-
         public async Task<ActionResult<PaginacionRespuesta<MaquinariaDto>>> GetListadoMaquinaria(
             int page = 1,
             int pageSize = 5,
@@ -43,7 +42,14 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
             var respuesta = await _service.PaginadoMaquinariasAsync(page, pageSize, searchTerm);
 
             if (respuesta.Registros == null || !respuesta.Registros.Any())
-                return NotFound("No se encontraron resultados con los filtros aplicados.");
+            {
+                // devolver objeto válido vacío
+                return Ok(new PaginacionRespuesta<MaquinariaDto>
+                {
+                    Registros = new List<MaquinariaDto>(),
+                    Total = 0
+                });
+            }
 
             return Ok(respuesta);
         }
