@@ -35,15 +35,22 @@ export class ServicioMaquinaria {
   private ListPagMaquina = new BehaviorSubject<MaquinariaDto[]>([]);//envia el ultimo valro
   regMaquina$ = this.ListPagMaquina.asObservable();
 
-
   private _total = new BehaviorSubject<number>(0);
   total$ = this._total.asObservable();
+
+  //para la busqueda
+  private _busquedaPor = new BehaviorSubject<string>('');
+  busquedaPor$ = this._busquedaPor.asObservable();
+
+  setBusquedaPor(term: string) {
+    this._busquedaPor.next(term);
+  }
 
   // Listar todos los registros paginado de las maquinas
  getRegistrosPaginadosMaquina(
   NumPagina: number,
   TamPaginado: number,
-  BusquedaPor: string = ''
+  BusquedaPor: string
 ) {
   this._loading.next(true);
 

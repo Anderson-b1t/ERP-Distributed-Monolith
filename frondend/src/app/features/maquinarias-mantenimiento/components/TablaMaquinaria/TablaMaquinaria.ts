@@ -8,6 +8,7 @@ import { ModalRegistroMaquinaria } from '../ModalsAccion/modal-registro-maquinar
 import { ModalAsignacionComb } from '../ModalsAccion/modal-asignacion-comb/modal-asignacion-comb';
 import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { environment } from '@/src/environments/environment';
 
 
 
@@ -19,31 +20,34 @@ import { FormsModule } from '@angular/forms';
 })
 export class TablaMaquinaria {
 
-  //varaibles
-  bienSeleccionado: any = null; 
-  searchSubject = new Subject<string>();
-  imagenSeleccionada: string | null = null;
-  
-  ////-------Servicios inyectados----////
+//varaibles
+private endpoint: string = environment.apiURL;
+bienSeleccionado: any = null; 
+imagenSeleccionada: string | null = null;
+private readonly DEFAULT_IMG = `${this.endpoint}/uploadsBien/ImagenBien/c46cd71a-4ade-43bd-b1c1-6b01fab928a6.png`;
+
+busquedaPor = '';
+numPagina = 1;
+tamPaginado = 5;
+
+////-------Servicios inyectados----////
 public _servicioMaquinaria= inject(ServicioMaquinaria);
 private _mensajeService = inject(MensajeService);
 
-  // Observables expuestos
-  maquinarias$ = this._servicioMaquinaria.regMaquina$;
-  total$ = this._servicioMaquinaria.total$;
-  loading$ = this._servicioMaquinaria.loading$;
+// Observables expuestos
+maquinarias$ = this._servicioMaquinaria.regMaquina$;
+total$ = this._servicioMaquinaria.total$;
+loading$ = this._servicioMaquinaria.loading$;
 
   @ViewChildren(NgbdSortableHeader) headers!: QueryList<NgbdSortableHeader>;
 
   constructor(private modalService: NgbModal) { }
 
    ngOnInit() {
-        // Escucha cambios de búsqueda con debounce para el proceso de busqueda
-        this.searchSubject.pipe(debounceTime(300)).subscribe((term) => {
-          this._servicioMaquinaria.BusquedaPor = term;
-          this._servicioMaquinaria.NumPagina = 1;
-          this.cargarDatos();
-        });
+    // Inicializas valores desde el servicio
+    this.busquedaPor = this._servicioMaquinaria.BusquedaPor;
+    this.numPagina = this._servicioMaquinaria.NumPagina;
+    this.tamPaginado = this._servicioMaquinaria.TamPaginado;
     
       this.cargarDatos();
     }
@@ -57,9 +61,10 @@ private _mensajeService = inject(MensajeService);
       this._servicioMaquinaria.BusquedaPor
 
     )   .pipe(take(1)) // Asegurar que se complete la suscripción
-      .subscribe();
+      .subscribe();//realizamo la suscripcion y desglozamos el observable mediante el pipe
     }
-   // -------- Métodos para realizar ordenamiento-------- //
+    
+  // -------- Métodos para realizar ordenamiento-------- //
 
   // onSort({ column, direction }: SortEvent) {
   //   this.headers.forEach((header) => {
@@ -75,16 +80,21 @@ private _mensajeService = inject(MensajeService);
   // Método para buscar
   onSearch(event: Event) {
     const term = (event.target as HTMLInputElement).value;
-    this.searchSubject.next(term);
+    this.busquedaPor = term; // actualizas propiedad local
+    this._servicioMaquinaria.BusquedaPor = term; // sincronizas con el servicio
+    this._servicioMaquinaria.NumPagina = 1;
+    this.cargarDatos();
   }
 
+  
   // Método para limpiar búsqueda
   clearSearch() {
-    
+    this.busquedaPor = '';
     this._servicioMaquinaria.BusquedaPor = '';
     this._servicioMaquinaria.NumPagina = 1;
     this.cargarDatos();
   }
+
   // Método para recargar datos
   recargarDatos() {
     this.cargarDatos();
@@ -150,18 +160,13 @@ private _mensajeService = inject(MensajeService);
   // OPTIMIZAR 
 
 getImagenUrl(path: string | null | undefined): string {
-  if (!path || path.trim() === '') {
-    // Imagen por defecto desde backend o desde assets
-    return 'https://localhost:7264/uploadsBien/ImagenBien/c46cd71a-4ade-43bd-b1c1-6b01fab928a6.png';
-  }
-  return `https://localhost:7264${path}`;
+  return (!path || path.trim() === '') ? this.DEFAULT_IMG : `https://localhost:7264${path}`;
 }
+
 onImageError(event: Event) {
-  const element = event.target as HTMLImageElement;
-  element.src = 'https://localhost:7264/uploadsBien/ImagenBien/c46cd71a-4ade-43bd-b1c1-6b01fab928a6.png';
-
-
+  (event.target as HTMLImageElement).src = this.DEFAULT_IMG;
 }
+
 
 getNumeroItemSeguro(index: number): number {
   const pagina = this._servicioMaquinaria.NumPagina || 1;

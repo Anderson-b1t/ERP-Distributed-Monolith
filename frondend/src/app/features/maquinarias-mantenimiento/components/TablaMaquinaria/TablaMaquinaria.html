@@ -14,14 +14,14 @@
               class="form-control"
               style="width: 300px;"
               name="searchTerm"
-              [value]="_servicioMaquinaria.BusquedaPor"
+              [value]="busquedaPor"
               (input)="onSearch($event)"
               placeholder="Buscar por Nombre o código" />
 
             <!-- Estados de búsqueda -->
             @if (loading$ | async) {
               <span class="ms-2 text-muted">Buscando...</span>
-            } @else if (_servicioMaquinaria.BusquedaPor !== "") {
+            } @else if (busquedaPor !== "") {
               <button type="button" class="btn btn-outline-secondary btn-sm ms-2" (click)="clearSearch()">
                 <i class="bi bi-x-circle"></i> Limpiar
               </button>
@@ -128,8 +128,8 @@
         <div class="d-flex justify-content-between p-2">
           <ngb-pagination
             [collectionSize]="(total$ | async) || 0"
-            [(page)]="_servicioMaquinaria.NumPagina"
-            [pageSize]="_servicioMaquinaria.TamPaginado"
+            [(page)]="numPagina"
+            [pageSize]="tamPaginado"
             (pageChange)="cargarDatos()">
           </ngb-pagination>
 
@@ -144,7 +144,7 @@
             class="form-select"
             style="width: auto"
             name="pageSize"
-            [(ngModel)]="_servicioMaquinaria.TamPaginado"
+            [(ngModel)]="tamPaginado"
             (ngModelChange)="cargarDatos()">
             <option [ngValue]="5">5 por página</option>
             <option [ngValue]="10">10 por página</option>

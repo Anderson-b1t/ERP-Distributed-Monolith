@@ -33,7 +33,7 @@ export class CombustibleService {
 
 
   ////---- Listado paginado COMBUSTIBLE----////
-   getRegistrosPaginadosMaquina(
+   getRegistrosPaginadosCombustible(
     NumPagina: number,
     TamPaginado: number,
     BusquedaPor: string = ''
