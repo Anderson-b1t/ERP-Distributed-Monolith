@@ -1,15 +1,13 @@
-
-import { AsyncPipe, SlicePipe } from '@angular/common';
 import { Component, inject, QueryList, ViewChildren } from '@angular/core';
 import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
-
-import { FormsModule } from '@angular/forms';
 import { debounceTime, Subject, take } from 'rxjs';
 import { ServicioMaquinaria } from '../../services/Maquinaria.service';
 import { MensajeService } from '../../services/eventos.service';
 import { NgbdSortableHeader, SortEvent } from './sortable.directive';
-import { ModalAsignacionCombustible} from '../acciones/acciones';
 import { ModalRegistroMaquinaria } from '../ModalsAccion/modal-registro-maquinaria/modal-registro-maquinaria';
+import { ModalAsignacionComb } from '../ModalsAccion/modal-asignacion-comb/modal-asignacion-comb';
+import { AsyncPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 
 
@@ -26,7 +24,7 @@ export class TablaMaquinaria {
   searchSubject = new Subject<string>();
   imagenSeleccionada: string | null = null;
   
-  ///-------servicios de injectados----////
+  ////-------Servicios inyectados----////
 public _servicioMaquinaria= inject(ServicioMaquinaria);
 private _mensajeService = inject(MensajeService);
 
@@ -101,7 +99,7 @@ private _mensajeService = inject(MensajeService);
   // }
 
   AsignarCombustible(id_maquina?:number){
-        const modalRef = this.modalService.open(ModalAsignacionCombustible, {
+        const modalRef = this.modalService.open(ModalAsignacionComb, {
         size: 'md',
         backdrop: 'static', });
     
