@@ -31,6 +31,11 @@ getEmpleados() {
   );
 }
 
+getEmpleadosAasignarBien() {
+  return this.http.get<EmpleadosDto[]>(this.Urlbase);
+}
+
+
 
   // 🔹 Obtener por id
   getEmpleadoById(id: number): Observable<EmpleadosDto> {

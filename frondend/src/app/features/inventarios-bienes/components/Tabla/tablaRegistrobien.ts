@@ -301,24 +301,28 @@ export class TablaRegistrobienComponent implements AfterViewInit {
   }
 
   /////////////////////////////
-  AsignarBien() {
-    if (!this.bienSeleccionado) {
-      this._mensajeService.info('Seleccione un bien para asignar');
-      return;
-    }
-    const modalRef = this.modalService.open(AsignacionBien, { size: 'lg', backdrop: 'static' });
-    modalRef.componentInstance.bienEncontrado = this.bienSeleccionado;
-
-    modalRef.result.then(
-      (asignacion) => {
-        if (asignacion) {
-          this.bienSeleccionado!.cantidadTotal =
-            (this.bienSeleccionado!.cantidadTotal ?? 0) - asignacion.cantidadEntregada;
-        }
-      },
-      () => this._mensajeService.info('Asignación cancelada'),
-    );
+ AsignarBien() {
+  if (!this.bienSeleccionado) {
+    this._mensajeService.info('Seleccione un bien para asignar');
+    return;
   }
+
+  const modalRef = this.modalService.open(AsignacionBien, { size: 'lg', backdrop: 'static' });
+
+  // 👉 aquí mandas el bien seleccionado al modal
+  modalRef.componentInstance.bienEncontrado = this.bienSeleccionado;
+
+  modalRef.result.then(
+    (asignacion) => {
+      if (asignacion) {
+        this.bienSeleccionado!.cantidadTotal =
+          (this.bienSeleccionado!.cantidadTotal ?? 0) - asignacion.cantidadEntregada;
+           this.cargarDatos();
+      }
+    },
+    () => this._mensajeService.info('Asignación cancelada'),
+  );
+}
 
   AbrirEditar(bien: RecepcionBinesDto) {
     const modalRef = this.modalService.open(ModalEditar, {

@@ -9,5 +9,6 @@ namespace Microservicio_Infraestructura.IService
         Task<int> CreateAsync(SedeDto dto);
         Task<bool> UpdateAsync(SedeDto dto);
         Task<bool> DeleteAsync(int id);
+        Task<IEnumerable<SedeDto>> GetByTipoSedeAsync(int idTipo);  
     }
 }

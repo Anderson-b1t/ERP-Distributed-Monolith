@@ -88,5 +88,27 @@ namespace Microservicio_Infraestructura.Repository
             var affected = await connection.ExecuteAsync(sql, new { Id = id });
             return affected > 0;
         }
+
+        public async Task<IEnumerable<SedeDto>> GetByTipoSedeAsync(int idTipo)
+        {
+            using var connection = _context.CreateConnection(); // tu conexión Dapper
+
+            var sql = @"
+        SELECT 
+            id_sede AS IdSede,
+            nombre AS Nombre,
+            id_tipo_sede AS IdTipoSede,
+            direccion AS Direccion,
+            fecha_apertura AS FechaApertura,
+            fecha_inicio AS FechaInicio,
+            fecha_fin AS FechaFin
+        FROM sede
+        WHERE id_tipo_sede = @IdTipo
+    ";
+
+            var sedes = await connection.QueryAsync<SedeDto>(sql, new { IdTipo = idTipo });
+            return sedes;
+        }
+
     }
 }
