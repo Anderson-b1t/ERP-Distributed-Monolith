@@ -8,16 +8,16 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
-    public class ConCombustibleController : ControllerBase
+    public class CombustibleController : ControllerBase
     {
-        private readonly IConCombustibleService _service;
-        public ConCombustibleController(IConCombustibleService ser)
+        private readonly ICombustibleService _service;
+        public CombustibleController(ICombustibleService ser)
         {
             _service = ser;
 
         }
         [HttpGet]
-        [Route("LstConComb")]
+        [Route("pagCombustible")]
 
         public async Task<ActionResult<PaginacionRespuesta<ConCombustibleDto>>> GetListConCombustibleCTRL(
             int page = 1,
@@ -25,7 +25,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
             string searchTerm = "",
             bool filtrarStockBajo = false)
         {
-            var respuesta = await _service.PagConConCombustibleSER(page, pageSize, searchTerm, filtrarStockBajo);
+            var respuesta = await _service.PagCombustibleSER(page, pageSize, searchTerm);
 
             if (respuesta.Registros == null || !respuesta.Registros.Any())
                 return NotFound("No se encontraron resultados con los filtros aplicados.");

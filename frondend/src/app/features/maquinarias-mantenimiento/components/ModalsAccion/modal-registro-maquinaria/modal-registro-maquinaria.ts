@@ -39,7 +39,8 @@ constructor(private fb: FormBuilder,
       codigo: ['', [Validators.maxLength(50)]],
       // cantidadTotal: [0, [Validators.required, Validators.min(1)]],
       unidad: ['', Validators.required],
-      fecha: ['', Validators.required],
+      //fecha: ['', Validators.required],//verificar
+      fecha: [this.formatDDMMYYYY(this.fechaActual), Validators.required], 
       tipoMovimiento: ['Ingreso Stock'],
       descripcion: [{ value: null, disabled: true }],
       // agregarCategoriaBtn: [{ value: null, disabled: true }],
@@ -72,15 +73,15 @@ constructor(private fb: FormBuilder,
             this.cdr.detectChanges();
           }
         },
-        onMonthChange: () => this.actualizarInputParcial(fp),
-        onYearChange: () => this.actualizarInputParcial(fp),
+        // onMonthChange: () => this.actualizarInputParcial(fp),
+        // onYearChange: () => this.actualizarInputParcial(fp),
       });
 
       this.fpInstances[index] = fp;
     });
   }
 
-    /** Actualiza el input si cambia solo mes o año */
+  /** Actualiza el input si cambia solo mes o año */
   /** Actualiza el input si cambia solo mes o año */
   private actualizarInputParcial(fp: any): void {
     // Tomamos el día actual, si no hay fecha usamos 1
@@ -122,24 +123,18 @@ constructor(private fb: FormBuilder,
     // --------------------- REGISTRO ---------------------
     registrarBien() {
 
-          // const idCategoria = this.formularioRegistro.value.idCategoria;
-      // console.log('📌 idCategoria del formulario:', idCategoria);
-  
-      // if (!idCategoria) {
-      //   this._mensaje.error('Debe seleccionar una categoría');
-      //   return;
-      // }
-      
-      // const selectedCat = this.listaCategorias.find((c) => c.idCategoria === Number(idCategoria));
-      // console.log('📌 selectedCat:', selectedCat);
-  
+          // Convertimos la fecha a ISO
+    var fechaStr = this.formularioRegistroMaq.value.fecha;
+    const [dd, mm, yyyy] = fechaStr.split('/').map(Number);
+    const fechaISO = new Date(yyyy, mm - 1, dd).toISOString();
+
       const request: CreateRecepcionBinesDto = {
         nombre: this.formularioRegistroMaq.value.nombre,
         marca: this.formularioRegistroMaq.value.marca || null,
         codigo: this.formularioRegistroMaq.value.codigo || null,
         // cantidadTotal: this.formularioRegistroMaq.value.cantidadTotal ?? 0,
         unidad: this.formularioRegistroMaq.value.unidad || null,
-        fecha: new Date(this.formularioRegistroMaq.value.fecha).toISOString(),
+        fecha: fechaISO,
         // tipoMovimiento: this.formularioRegistroMaq.value.tipoMovimiento || 'Ingreso Stock',
         tipoMovimiento: 'Ingreso Stock',
         descripcion: this.formularioRegistroMaq.value.descripcion || null,

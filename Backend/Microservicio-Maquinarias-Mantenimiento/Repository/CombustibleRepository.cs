@@ -6,10 +6,10 @@ using MicroservicioMaquinariasMantenimiento.Data;
 
 namespace Microservicio_Maquinarias_Mantenimiento.Repository
 {
-    public class ConCombustibleRepository:IConCombustibleRepository
+    public class CombustibleRepository:ICombustibleRepository
     {
         private readonly DapperContext _context;
-        public ConCombustibleRepository(DapperContext con)
+        public CombustibleRepository(DapperContext con)
         {
             _context = con;
 

@@ -26,7 +26,8 @@
         public string? Marca { get; set; } = string.Empty;
         public string? Codigo { get; set; } = string.Empty;
         public string? Unidad { get; set; } = string.Empty;
-     
+        //string.Empty hace que éste vacio y no nulo que son dos valores diferentes
+        public string? Fecha {  get; set; } = string.Empty;
         public string? Descripcion { get; set; }
         public string? Imagen { get; set; }
 
@@ -35,4 +36,6 @@
         public string? Usuario { get; set; }
 
     }
+
+
 }

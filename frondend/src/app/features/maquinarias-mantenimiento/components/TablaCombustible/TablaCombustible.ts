@@ -47,8 +47,11 @@ this.tamPaginado = this._servicioCombustible.TamPaginado;
 
 // -------- Métodos cargar datos -------- //
 cargarDatos() {
-  this._servicioCombustible.
-  getRegistrosPaginadosCombustible(
+  // ✅ sincronizas el estado del componente con el servicio
+  this._servicioCombustible.NumPagina = this.numPagina;
+  this._servicioCombustible.TamPaginado = this.tamPaginado;
+  this._servicioCombustible.BusquedaPor = this.busquedaPor;
+  this._servicioCombustible.getRegistrosPaginadosCombustible(
     this._servicioCombustible.NumPagina,
     this._servicioCombustible.TamPaginado,
     this._servicioCombustible.BusquedaPor

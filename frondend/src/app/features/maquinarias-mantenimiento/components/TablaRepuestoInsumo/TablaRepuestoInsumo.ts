@@ -49,8 +49,13 @@ this.tamPaginado = this._servicioRepuestoInsumo.TamPaginado;
 
 // -------- Métodos cargar datos -------- //
 cargarDatos() {
-  this._servicioRepuestoInsumo.
-  getRegistrosPaginadosRepuestoInsumo(
+
+  // ✅ sincronizas el estado del componente con el servicio
+  this._servicioRepuestoInsumo.NumPagina = this.numPagina;
+  this._servicioRepuestoInsumo.TamPaginado = this.tamPaginado;
+  this._servicioRepuestoInsumo.BusquedaPor = this.busquedaPor;
+
+  this._servicioRepuestoInsumo.getRegistrosPaginadosRepuestoInsumo(
     this._servicioRepuestoInsumo.NumPagina,
     this._servicioRepuestoInsumo.TamPaginado,
     this._servicioRepuestoInsumo.BusquedaPor

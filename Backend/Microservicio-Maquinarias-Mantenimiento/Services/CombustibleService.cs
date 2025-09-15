@@ -4,19 +4,18 @@ using Microservicio_Maquinarias_Mantenimiento.Services.IServices;
 
 namespace Microservicio_Maquinarias_Mantenimiento.Services
 {
-    public class ConCombustibleService: IConCombustibleService
+    public class CombustibleService: ICombustibleService
     {
-        private readonly IConCombustibleRepository _repository;
+        private readonly ICombustibleRepository _repository;
 
-        public ConCombustibleService(IConCombustibleRepository rep)
+        public CombustibleService(ICombustibleRepository rep)
         {
             _repository = rep;
 
         }
-        public async Task<PagRespuestaDto<ConCombustibleDto>> PagConConCombustibleSER(int page = 1,
+        public async Task<PagRespuestaDto<ConCombustibleDto>> PagCombustibleSER(int page = 1,
            int pageSize = 10,
-           string searchTerm = "",
-           bool filtrarStockBajo = false)
+           string searchTerm = "")
         {
             var listConCombustible = await _repository.ListadoConCombustibleREPO();
 

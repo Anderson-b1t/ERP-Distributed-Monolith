@@ -54,8 +54,13 @@ loading$ = this._servicioMaquinaria.loading$;
 
   // -------- Métodos cargar datos -------- //
   cargarDatos() {
-    this._servicioMaquinaria.
-    getRegistrosPaginadosMaquina(
+
+// ✅ sincronizas el estado del componente con el servicio
+  this._servicioMaquinaria.NumPagina = this.numPagina;
+  this._servicioMaquinaria.TamPaginado = this.tamPaginado;
+  this._servicioMaquinaria.BusquedaPor = this.busquedaPor;
+
+    this._servicioMaquinaria.getRegistrosPaginadosMaquina(
       this._servicioMaquinaria.NumPagina,
       this._servicioMaquinaria.TamPaginado,
       this._servicioMaquinaria.BusquedaPor
