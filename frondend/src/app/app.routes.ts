@@ -38,15 +38,15 @@ export const routes: Routes = [
         data: { roles: ['Almacenero'] }, // 👈 Admin NO puede
       },
       // 👷‍♂️ Solo RRH (exclusivo)
-      {
-        path: 'dashboard-rec-hum',
-        loadComponent: () =>
-          import('./features/recursos-humanos/pages/Dashboard-rec-hum/dashboard-rec-hum').then(
-            (m) => m.DashboardRecHum,
-          ),
-        canActivate: [RoleGuard],
-        data: { roles: ['RH'] }, // 👈 Admin NO puede
-      },
+      // {
+      //   path: 'dashboard-rec-hum',
+      //   loadComponent: () =>
+      //     import('./features/recursos-humanos/pages/Dashboard-rec-hum/dashboard-rec-hum').then(
+      //       (m) => m.DashboardRecHum,
+      //     ),
+      //   canActivate: [RoleGuard],
+      //   data: { roles: ['RH'] }, // 👈 Admin NO puede
+      // },
 
       // ✅ Compartido por Admin y Almacenero
       {

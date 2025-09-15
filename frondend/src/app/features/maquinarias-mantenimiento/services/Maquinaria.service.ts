@@ -13,15 +13,15 @@ import { CreateRecepcionBinesDto, RecepcionBinesDto } from '../Dto/RecepcionBine
 export class ServicioMaquinaria {
   ///Variables 
   public BusquedaPor: string = '';
-  public  NumPagina: number = 1;
+  public NumPagina: number = 1;
   public TamPaginado: number = 5;
   // public sortColumn: SortColumn = '';
   // public sortDirection: SortDirection = '';
-  public filtrarStockBajo: boolean = false;
+  //public filtrarStockBajo: boolean = false;
 
   //endpoints
   private endpoint: string = environment.apiURL;
-  private Urlbase: string = `${this.endpoint}Maquinaria`;//apunta al controaldor
+  private Urlbase: string = `${this.endpoint}Maquinaria`;
   private urlBase2 = 'https://localhost:7264/api/RecepcionBines';
 
 
@@ -35,17 +35,22 @@ export class ServicioMaquinaria {
   private ListPagMaquina = new BehaviorSubject<MaquinariaDto[]>([]);//envia el ultimo valro
   regMaquina$ = this.ListPagMaquina.asObservable();
 
-  //  public _registros = new BehaviorSubject<RecepcionBinesDto[]>([]);
-  // registros$ = this._registros.asObservable();
-
   private _total = new BehaviorSubject<number>(0);
   total$ = this._total.asObservable();
+
+  //para la busqueda
+  private _busquedaPor = new BehaviorSubject<string>('');
+  busquedaPor$ = this._busquedaPor.asObservable();
+
+  setBusquedaPor(term: string) {
+    this._busquedaPor.next(term);
+  }
 
   // Listar todos los registros paginado de las maquinas
  getRegistrosPaginadosMaquina(
   NumPagina: number,
   TamPaginado: number,
-  BusquedaPor: string = ''
+  BusquedaPor: string
 ) {
   this._loading.next(true);
 

@@ -1,1 +1,45 @@
-<p>modal-asignacion-comb works!</p>
+<div class="modal-header">
+  <h5 class="modal-title">Aignacion Combustible</h5>
+  <button type="button" class="btn-close" aria-label="Close" ></button>
+    <!-- <button type="button" class="btn-close" aria-label="Close" (click)="cerrar()"></button> -->
+</div>
+
+<div class="modal-body">
+  <form >
+      <!-- <form [formGroup]="formularioEditar"></form> -->
+    <div class="mb-3">
+      <label for="nombre" class="form-label">Nombre Maquina</label>
+      <input type="text" id="nombre" class="form-control" formControlName="nombre">
+    </div>
+
+    <div class="mb-3">
+      <label for="marca" class="form-label">Marca</label>
+      <input type="text" id="marca" class="form-control" formControlName="marca">
+    </div>
+
+    <div class="mb-3">
+      <label for="cantidadTotal" class="form-label">Cantidad</label>
+      <input type="number" id="cantidadTotal" class="form-control" formControlName="cantidadTotal">
+    </div>
+
+    <div class="mb-3">
+      <label for="unidad" class="form-label">Unidad</label>
+      <input type="text" id="unidad" class="form-control" formControlName="unidad">
+    </div>
+
+    <div class="mb-3">
+      <label for="fecha" class="form-label">Fecha</label>
+      <input type="date" id="fecha" class="form-control" formControlName="fecha">
+    </div>
+
+  </form>
+</div>
+
+<div class="modal-footer">
+      <!-- <button type="button" class="btn btn-secondary" (click)="cerrar()">Cancelar</button> -->
+  <button type="button" class="btn btn-secondary" >Cancelar</button>
+  <!-- <button type="button" class="btn btn-primary" (click)="guardar()" [disabled]="formularioEditar.invalid"> -->
+    <button type="button" class="btn btn-primary" >
+    Guardar Asignacion
+  </button>
+</div>
