@@ -27,6 +27,7 @@ export class RecepcionBienesService {
   private Urlbase = `${this.endpoint}RecepcionBines`;
   private urlBase2 = 'https://localhost:7264/uploadsBien/ImagenBien/';
 
+
   // BehaviorSubjects para manejo de tabla y estados
   public _loading = new BehaviorSubject<boolean>(false);
   loading$ = this._loading.asObservable();
@@ -76,6 +77,8 @@ nuevoLote$ = this._nuevoLote.asObservable();
   getLotes(): Observable<string[]> {
   return this.http.get<string[]>(`${this.Urlbase}/lotes`);
 }
+
+ 
 
 emitirNuevoLote(lote: Lote) {
   this._nuevoLote.next(lote);

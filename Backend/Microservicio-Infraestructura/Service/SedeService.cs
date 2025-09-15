@@ -40,5 +40,12 @@ namespace Microservicio_Infraestructura.Service
         {
             return await _repository.DeleteAsync(id);
         }
+
+
+        public async Task<IEnumerable<SedeDto>> GetByTipoSedeAsync(int idTipo)
+        {
+            return await _repository.GetByTipoSedeAsync(idTipo);
+        }
+
     }
 }

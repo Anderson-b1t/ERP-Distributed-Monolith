@@ -26,10 +26,12 @@
             using var connection = _context.CreateConnection();
             return await connection.QueryFirstOrDefaultAsync<AsignarBienDto>(query, new { Id = id });
         }
-
         public async Task<int> CreateAsync(CreateAsignarBienDto dto, string usuario)
         {
             using var connection = _context.CreateConnection();
+
+            // 🔹 Sobrescribir la fecha de asignación con la hora exacta del servidor
+            var fechaAsignacion = DateTime.Now;
 
             var parameters = new
             {
@@ -37,7 +39,7 @@
                 IdEmpleadoAsignado = dto.IdEmpleado, // empleado al que se asigna
                 dto.IdAlmacen,
                 dto.CantidadEntregada,
-                dto.FechaAsignacion,
+                FechaAsignacion = fechaAsignacion,   // 👈 aquí ya con fecha y hora
                 dto.FechaDevolucion,
                 Usuario = usuario // <- quien hace la operación
             };

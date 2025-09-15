@@ -1,63 +1,85 @@
-<div class="modal-header ">
-  <!-- Título + dropdown -->
+<div class="modal-header">
   <div class="d-flex align-items-center gap-2">
     <h4 class="modal-title mb-0">Asignar Bien</h4>
-
-    <!-- Dropdown sede -->
-    <div ngbDropdown class="d-inline-block">
-      <button type="button" class="btn btn-outline-primary btn-sm" ngbDropdownToggle>
-        {{ sedeSeleccionada || 'Seleccione sede' }}
-      </button>
-      <div ngbDropdownMenu>
-        <button class="dropdown-item" ngbDropdownItem (click)="seleccionarSede('Principal')">
-          Principal
-        </button>
-        <button class="dropdown-item" ngbDropdownItem (click)="seleccionarSede('Campamentos')">
-          Campamentos
-        </button>
-      </div>
-    </div>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="activeModal.dismiss('cerrar')"
+    ></button>
   </div>
-
-  <!-- Botón cerrar -->
-  <button
-    type="button"
-    class="btn-close"
-    aria-label="Close"
-    (click)="activeModal.dismiss('cerrar')"
-  ></button>
 </div>
 
-<div *ngIf="bienEncontrado" class="mt-3">
+<div class="modal-body" *ngIf="bienEncontrado">
   <form [formGroup]="formularioAsignarBien" (ngSubmit)="onAsignarBien()">
-    <!-- Sede -->
-    <div class="mb-2">
-      <label>Sede:</label>
-
-      <!-- Input bloqueado si es Principal -->
-      <input
-        *ngIf="sedeSeleccionada === 'Principal'"
-        type="text"
-        class="form-control"
-        [value]="'Sede Principal'"
-        disabled
-      />
-
+    <!-- Selección Tipo de Sede -->
+    <div class="mb-3">
+      <label for="tipoSelect">Tipo de Sede</label>
       <select
-        *ngIf="sedeSeleccionada === 'Campamentos'"
-        formControlName="campamentoId"
+        id="tipoSelect"
         class="form-select"
-        aria-label="Seleccione campamento"
+        formControlName="tipoSeleccionado"
+        (change)="onTipoChange()"
       >
-        <!-- Opción placeholder -->
-        <option value="" disabled selected>Seleccione campamento</option>
-
-        <!-- Opciones reales -->
-        <option *ngFor="let camp of campamentosDisponibles" [value]="camp.id">
-          {{ camp.nombre }}
+        <option [value]="null">-- Selecciona un tipo --</option>
+        <option *ngFor="let tipo of tipos" [value]="tipo.idTipoSede">
+          {{ tipo.nombre }}
         </option>
       </select>
+
+      <div
+        *ngIf="
+          formularioAsignarBien.get('tipoSeleccionado')?.invalid &&
+          formularioAsignarBien.get('tipoSeleccionado')?.touched
+        "
+        class="text-danger mt-1"
+      >
+        ⚠️ Selecciona un tipo de sede
+      </div>
     </div>
+
+    <!-- Selección Sede -->
+    <div class="mb-3" *ngIf="sedes.length > 0">
+      <label for="sedeSelect">Sede</label>
+      <select id="sedeSelect" class="form-select" formControlName="idAlmacen">
+        <option [ngValue]="null">-- Selecciona una sede --</option>
+        <option *ngFor="let sede of sedes" [ngValue]="sede.idSede">
+          {{ sede.nombre }}
+        </option>
+      </select>
+      <div
+        *ngIf="
+          formularioAsignarBien.get('idAlmacen')?.invalid &&
+          formularioAsignarBien.get('idAlmacen')?.touched
+        "
+        class="text-danger mt-1"
+      >
+        ⚠️ Selecciona una sede
+      </div>
+    </div>
+
+    <!-- Búsqueda de Empleado -->
+    <div class="mb-3">
+      <label for="buscarEmpleado">Empleado (DNI o Nombre)</label>
+      <input
+        type="text"
+        id="buscarEmpleado"
+        class="form-control"
+        [formControl]="textoEmpleadoCtrl"
+        placeholder="Escribe DNI o nombre"
+      />
+
+      <ul class="list-group position-absolute" *ngIf="empleadosFiltrados.length > 0">
+        <li
+          *ngFor="let emp of empleadosFiltrados"
+          class="list-group-item list-group-item-action"
+          (click)="seleccionarEmpleado(emp)"
+        >
+          {{ emp.nombres }} {{ emp.apellidos }} ({{ emp.dni }})
+        </li>
+      </ul>
+    </div>
+
     <!-- Stock disponible -->
     <div class="mb-2">
       <label>Stock disponible:</label>
@@ -81,17 +103,20 @@
         ⚠️ La cantidad asignada no puede ser mayor al stock disponible
       </div>
     </div>
-  
 
-
-    <!-- Fecha asignación -->
+    <!-- Fecha de asignación -->
     <div class="mb-2">
       <label>Fecha de Asignación:</label>
       <input type="date" formControlName="fechaAsignacion" class="form-control" />
     </div>
 
-  
-    <!-- Botón -->
+    <!-- Fecha de devolución -->
+    <div class="mb-2">
+      <label>Fecha de Devolución (opcional):</label>
+      <input type="date" formControlName="fechaDevolucion" class="form-control" />
+    </div>
+
+    <!-- Botón enviar -->
     <button type="submit" class="btn btn-success w-100" [disabled]="formularioAsignarBien.invalid">
       ✅ Asignar Bien
     </button>

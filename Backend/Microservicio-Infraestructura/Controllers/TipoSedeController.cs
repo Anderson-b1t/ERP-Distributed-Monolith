@@ -42,7 +42,7 @@ namespace Microservicio_Infraestructura.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] TipoSedeDto dto)
         {
-            dto.Id_Tipo_Sede = id;
+            dto.IdTipoSede = id;
             var updated = await _service.UpdateAsync(dto);
             if (!updated)
                 return NotFound("No se pudo actualizar el tipo de sede");

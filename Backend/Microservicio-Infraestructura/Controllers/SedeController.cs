@@ -23,6 +23,15 @@ namespace Microservicio_Infraestructura.Controllers
             return ResponseHandler.Success(data);
         }
 
+        // GET: api/Sede/PorTipo/1
+        [HttpGet("PorTipo/{idTipo}")]
+        public async Task<IActionResult> GetByTipo(int idTipo)
+        {
+            var sedes = await _service.GetByTipoSedeAsync(idTipo);
+            return Ok(sedes);
+        }
+
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {

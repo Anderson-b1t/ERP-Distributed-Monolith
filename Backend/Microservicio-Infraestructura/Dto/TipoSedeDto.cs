@@ -3,7 +3,7 @@
     // 📌 Para devolver información (GET)
     public class TipoSedeDto
     {
-        public int Id_Tipo_Sede { get; set; }
+        public int IdTipoSede { get; set; }
         public string? Nombre { get; set; }
     }
 
@@ -16,7 +16,7 @@
     // 📌 Para actualizar un tipo de sede (PUT)
     public class UpdateTipoSedeDto
     {
-        public int Id_Tipo_Sede { get; set; }
+        public int IdTipoSede { get; set; }
         public string? Nombre { get; set; }
     }
 }
