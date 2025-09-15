@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microservicio_Infraestructura.Service;
+using Microservicio_Infraestructura.IService; // 👈 usa la interfaz
 using Microservicio_Infraestructura.Dto;
 using Microservicio_Infraestructura.Logg_ResponseHandler;
 
@@ -9,14 +9,13 @@ namespace Microservicio_Infraestructura.Controllers
     [ApiController]
     public class SedeController : ControllerBase
     {
-        private readonly SedeService _service;
+        private readonly ISedeService _service; // 👈 interfaz, no clase
 
-        public SedeController(SedeService service)
+        public SedeController(ISedeService service) // 👈 interfaz aquí también
         {
             _service = service;
         }
 
-        // GET: api/Sede
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -24,7 +23,6 @@ namespace Microservicio_Infraestructura.Controllers
             return ResponseHandler.Success(data);
         }
 
-        // GET: api/Sede/5
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -35,7 +33,6 @@ namespace Microservicio_Infraestructura.Controllers
             return ResponseHandler.Success(sede);
         }
 
-        // POST: api/Sede
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] SedeDto dto)
         {
@@ -43,11 +40,10 @@ namespace Microservicio_Infraestructura.Controllers
             return ResponseHandler.Created(new { id }, "Sede creada correctamente ✅");
         }
 
-        // PUT: api/Sede/5
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] SedeDto dto)
         {
-            dto.Id_Sede = id;
+            dto.IdSede = id;
             var updated = await _service.UpdateAsync(dto);
 
             if (!updated)
@@ -56,7 +52,6 @@ namespace Microservicio_Infraestructura.Controllers
             return ResponseHandler.Success(dto, "Sede actualizada correctamente ✅");
         }
 
-        // DELETE: api/Sede/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
@@ -65,7 +60,6 @@ namespace Microservicio_Infraestructura.Controllers
             if (!deleted)
                 return ResponseHandler.NotFound("Sede no encontrada para eliminar");
 
-            // Aquí tu middleware ResponseFormatting transformará el 204 en JSON
             return NoContent();
         }
     }

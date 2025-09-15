@@ -25,4 +25,22 @@
     {
       
     }
+
+
+    public class TransferirBienesDto
+    {
+        public int IdAlmacenOrigen { get; set; }   //  Origen
+        public int IdAlmacenDestino { get; set; }  //  Destino
+        public List<BienCantidadDto> Bienes { get; set; } = new List<BienCantidadDto>();
+    }
+
+    public class BienCantidadDto
+    {
+        public int IdBien { get; set; }
+        public int Cantidad { get; set; }
+    }
+
+
+
+
 }

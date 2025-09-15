@@ -2,6 +2,8 @@
 using Microservicio_Inventarios_Bienes.Service.IService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Microservicio_Inventarios_Bienes.Controllers
 {
@@ -23,48 +25,134 @@ namespace Microservicio_Inventarios_Bienes.Controllers
             => await _service.GetAllAsync();
 
         // GET: api/AsignarBien/5
-        [HttpGet("{id}")]
+        [HttpGet("{id:int}")]
         public async Task<ActionResult<AsignarBienDto>> GetById(int id)
         {
-            var result = await _service.GetByIdAsync(id);
-            return Ok(result);
-            // ❌ si es null, el service lanza KeyNotFoundException → middleware devuelve 404 con JSON
+            try
+            {
+                var result = await _service.GetByIdAsync(id);
+                return Ok(result);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
 
         // POST: api/AsignarBien
         [HttpPost]
         public async Task<ActionResult<int>> Create([FromBody] CreateAsignarBienDto dto)
         {
-            // 1. Obtener usuario logueado desde el token JWT
             var usuario = User?.Identity?.Name;
-
             if (string.IsNullOrEmpty(usuario))
                 return Unauthorized("No se pudo identificar al usuario.");
 
-            // 2. Crear la asignación pasando también el usuario
-            var newId = await _service.CreateAsync(dto, usuario);
-
-            // 3. Retornar Created con la ruta del recurso recién creado
-            return CreatedAtAction(nameof(GetById), new { id = newId }, newId);
+            try
+            {
+                var newId = await _service.CreateAsync(dto, usuario);
+                return CreatedAtAction(nameof(GetById), new { id = newId }, newId);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
-
 
         // PUT: api/AsignarBien/5
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateAsignarBienDto dto)
         {
-            await _service.UpdateAsync(id, dto);
-            return NoContent();
-            // ❌ si no existe, el service lanza KeyNotFoundException → middleware responde 404
+            try
+            {
+                await _service.UpdateAsync(id, dto);
+                return NoContent();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
 
         // DELETE: api/AsignarBien/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _service.DeleteAsync(id);
-            return NoContent();
-            // ❌ si no existe, el service lanza KeyNotFoundException → middleware responde 404
+            try
+            {
+                await _service.DeleteAsync(id);
+                return NoContent();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
+
+        // POST: api/AsignarBien/Transferir
+        [Authorize]
+        [HttpPost("Transferir")]
+        public async Task<IActionResult> Transferir([FromBody] TransferirBienesDto dto)
+        {
+            // 1. Obtener claims desde el token
+            var usuario = User.Identity?.Name ?? User.FindFirst("unique_name")?.Value;
+            if (string.IsNullOrEmpty(usuario))
+                return Unauthorized("No se pudo identificar al usuario.");
+
+            int idEmpleado = int.Parse(User.FindFirst("id_empleado")?.Value ?? "0");
+            int idArea = int.Parse(User.FindFirst("id_area")?.Value ?? "0");
+
+            if (idEmpleado == 0 || idArea == 0)
+                return BadRequest("No se pudo obtener información del usuario logueado.");
+
+            foreach (var bien in dto.Bienes)
+            {
+                            var ok = await _service.AsignarBienesAAlmacenAsync(
+                bien.IdBien,
+                dto.IdAlmacenOrigen,   
+                dto.IdAlmacenDestino,
+                bien.Cantidad,
+                usuario!,
+                idEmpleado,
+                idArea
+            );
+
+
+                if (!ok)
+                    return BadRequest(new { mensaje = $"Error al transferir el bien {bien.IdBien}" });
+            }
+
+            return Ok(new { mensaje = "Transferencia exitosa" });
+        }
+
+
+        // POST: api/AsignarBien/TransferirBloque
+        [Authorize]
+        [HttpPost("TransferirBloque")]
+        public async Task<IActionResult> TransferirBienesEnBloque([FromBody] TransferirBienesDto dto)
+        {
+            // 1. Obtener claims desde el token
+            var usuario = User.Identity?.Name ?? User.FindFirst("unique_name")?.Value;
+            if (string.IsNullOrEmpty(usuario))
+                return Unauthorized("No se pudo identificar al usuario.");
+
+            int idEmpleado = int.Parse(User.FindFirst("id_empleado")?.Value ?? "0");
+            int idArea = int.Parse(User.FindFirst("id_area")?.Value ?? "0");
+
+            if (idEmpleado == 0 || idArea == 0)
+                return BadRequest("No se pudo obtener información del usuario logueado.");
+
+            // 2. Llamar servicio
+            var resultado = await _service.TransferirBienesEnBloqueAsync(dto, usuario, idEmpleado, idArea);
+
+            if (!resultado)
+                return BadRequest("No se pudo transferir los bienes. Algún bien puede tener stock insuficiente.");
+
+            return Ok(new { mensaje = "Bienes transferidos correctamente." });
+        }
+
     }
 }

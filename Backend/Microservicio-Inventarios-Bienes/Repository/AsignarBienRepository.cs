@@ -5,6 +5,7 @@
     using Microservicio_Inventarios_Bienes.Dtos;
 
     using Microservicio_Inventarios_Bienes.Repository.IRepository;
+    using Microsoft.Data.SqlClient;
     using System.Data;
 
     public class AsignarBienRepository : IAsignarBienRepository
@@ -70,6 +71,85 @@
             var rows = await connection.ExecuteAsync(query, new { Id = id });
             return rows > 0;
         }
+
+
+        public async Task<bool> AsignarBienesAAlmacenAsync(
+         int idBien,
+         int idAlmacenOrigen,
+         int idAlmacenDestino,
+         int cantidad,
+         string usuario,
+         int idEmpleado,
+         int idArea)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@IdBien", idBien);
+            parameters.Add("@IdAlmacenOrigen", idAlmacenOrigen);
+            parameters.Add("@IdAlmacenDestino", idAlmacenDestino);
+            parameters.Add("@Cantidad", cantidad);
+            parameters.Add("@Usuario", usuario);
+            parameters.Add("@IdEmpleado", idEmpleado);
+            parameters.Add("@IdArea", idArea);
+
+            try
+            {
+                await connection.ExecuteAsync(
+                    "sp_AsignarBienesAAlmacen",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+                return true;
+            }
+            catch (SqlException ex)
+            {
+                throw new InvalidOperationException(ex.Message, ex);
+            }
+        }
+
+
+        public async Task<bool> TransferirBienesEnBloqueAsync(
+      TransferirBienesDto dto,
+      string usuario,
+      int idEmpleado,
+      int idArea)
+        {
+            using var connection = _context.CreateConnection();
+
+            var table = new DataTable();
+            table.Columns.Add("IdBien", typeof(int));
+            table.Columns.Add("Cantidad", typeof(int));
+
+            foreach (var bien in dto.Bienes)
+            {
+                table.Rows.Add(bien.IdBien, bien.Cantidad);
+            }
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@IdAlmacenOrigen", dto.IdAlmacenOrigen);
+            parameters.Add("@IdAlmacenDestino", dto.IdAlmacenDestino);
+            parameters.Add("@Usuario", usuario);
+            parameters.Add("@IdEmpleado", idEmpleado);
+            parameters.Add("@IdArea", idArea);
+            parameters.Add("@Bienes", table.AsTableValuedParameter("BienCantidadType"));
+
+            try
+            {
+                await connection.ExecuteAsync(
+                    "sp_AsignarBienesAAlmacenBloque",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+                return true;
+            }
+            catch (SqlException ex)
+            {
+                throw new InvalidOperationException(ex.Message, ex);
+            }
+        }
+
+
     }
 
 }

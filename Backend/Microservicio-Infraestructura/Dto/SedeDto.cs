@@ -1,37 +1,31 @@
 ﻿namespace Microservicio_Infraestructura.Dto
 {
-    // 📌 Para devolver información (GET)
     public class SedeDto
     {
-        public int Id_Sede { get; set; }
-        public string? Nombre { get; set; }
-        public int Id_Tipo_Sede { get; set; }
-
+        public int IdSede { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+        public int IdTipoSede { get; set; }
         public string? Direccion { get; set; }
-        public DateTime? Fecha_Apertura { get; set; }
-        public DateTime? Fecha_Inicio { get; set; }
-        public DateTime? Fecha_Fin { get; set; }
+        public DateTime? FechaApertura { get; set; }
+        public DateTime? FechaInicio { get; set; }
+        public DateTime? FechaFin { get; set; }
+       
     }
 
-    // 📌 Para crear una sede (POST)
     public class CreateSedeDto
     {
-        public string? Nombre { get; set; }
-        public int Id_Tipo_Sede { get; set; }
-
+        public string Nombre { get; set; } = string.Empty;
+        public int IdTipoSede { get; set; }
         public string? Direccion { get; set; }
-        public DateTime? Fecha_Apertura { get; set; }
-        public DateTime? Fecha_Inicio { get; set; }
-        public DateTime? Fecha_Fin { get; set; }
+        public DateTime? FechaApertura { get; set; }
+        public DateTime? FechaInicio { get; set; }
+        public DateTime? FechaFin { get; set; }
+       
     }
 
-    // 📌 Para actualizar una sede (PUT)
-    public class UpdateSedeDto
+    public class UpdateSedeDto : CreateSedeDto
     {
-        public int Id_Sede { get; set; }
-        public string? Nombre { get; set; }
-        public int Id_Tipo_Sede { get; set; }
-      
-        public string? Direccion { get; set; }
+        public int IdSede { get; set; } // Para identificar qué sede actualizar
     }
+
 }

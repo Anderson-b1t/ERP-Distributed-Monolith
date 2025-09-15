@@ -1,8 +1,8 @@
-﻿
-using Microservicio_RecursosHumanos.Dtos;
+﻿using Microservicio_RecursosHumanos.Dtos;
 using Microservicio_RecursosHumanos.Service.IService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 
 namespace Microservicio_RecursosHumanos.Controllers
 {
@@ -20,45 +20,54 @@ namespace Microservicio_RecursosHumanos.Controllers
 
         // GET: api/EmpleadoSede
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<EmpleadoSedeDto>>> GetAll()
+        public async Task<IActionResult> GetAll()
         {
-            var empleadoSede = await _service.GetAllAsync();
-            return Ok(empleadoSede);
+            var result = await _service.GetAllAsync();
+            return Ok(result);
         }
 
-        // GET: api/EmpleadoSede/{id}
-        [HttpGet("{id}")]
-        public async Task<ActionResult<EmpleadoSedeDto>> GetById(int id)
+        // GET: api/EmpleadoSede/{idEmpleado}/{idSede}
+        [HttpGet("{idEmpleado:int}/{idSede:int}")]
+        public async Task<IActionResult> GetById(int idEmpleado, int idSede)
         {
-            var empleadoSede = await _service.GetByIdAsync(id);
-            return Ok(empleadoSede);
-            // Si no existe, el servicio lanza excepción -> la maneja el middleware
+            var result = await _service.GetByIdAsync(idEmpleado, idSede);
+            if (result == null)
+                return NotFound(new { success = false, message = "Asignación no encontrada." });
+
+            return Ok(result);
         }
 
         // POST: api/EmpleadoSede
         [HttpPost]
-        public async Task<ActionResult<int>> Create([FromBody] CreateEmpleadoSedeDto dto)
+        public async Task<IActionResult> Create([FromBody] CreateEmpleadoSedeDto dto)
         {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
             var id = await _service.CreateAsync(dto);
-            return CreatedAtAction(nameof(GetById), new { id }, dto);
+            return CreatedAtAction(nameof(GetById), new { idEmpleado = dto.IdEmpleado, idSede = dto.IdSede }, dto);
         }
 
-        // PUT: api/EmpleadoSede/{id}
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] UpdateEmpleadoSedeDto dto)
+        // PUT: api/EmpleadoSede/{idEmpleado}/{idSede}
+        [HttpPut("{idEmpleado:int}/{idSede:int}")]
+        public async Task<IActionResult> Update(int idEmpleado, int idSede, [FromBody] UpdateEmpleadoSedeDto dto)
         {
-            await _service.UpdateAsync(id, dto);
+            var success = await _service.UpdateAsync(idEmpleado, idSede, dto);
+            if (!success)
+                return NotFound(new { success = false, message = "No se pudo actualizar la asignación." });
+
             return NoContent();
-            // Si no existe o hay error, lo maneja el middleware
         }
 
-        // DELETE: api/EmpleadoSede/{id}
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        // DELETE: api/EmpleadoSede/{idEmpleado}/{idSede}
+        [HttpDelete("{idEmpleado:int}/{idSede:int}")]
+        public async Task<IActionResult> Delete(int idEmpleado, int idSede)
         {
-            await _service.DeleteAsync(id);
+            var success = await _service.DeleteAsync(idEmpleado, idSede);
+            if (!success)
+                return NotFound(new { success = false, message = "No se pudo eliminar la asignación." });
+
             return NoContent();
-            // Si no existe o hay error, lo maneja el middleware
         }
     }
 }

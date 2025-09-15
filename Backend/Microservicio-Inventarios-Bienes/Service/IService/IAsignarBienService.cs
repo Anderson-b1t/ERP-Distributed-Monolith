@@ -12,6 +12,22 @@
         Task<int> CreateAsync(CreateAsignarBienDto dto, string usuario);
         Task<bool> UpdateAsync(int id, UpdateAsignarBienDto dto);
         Task<bool> DeleteAsync(int id);
+        Task<bool> AsignarBienesAAlmacenAsync(
+           int idBien,
+           int idAlmacenOrigen,
+           int idAlmacenDestino,
+           int cantidad,
+           string usuario,
+           int idEmpleado,
+           int idArea);
+
+        Task<bool> TransferirBienesEnBloqueAsync(
+     TransferirBienesDto dto,
+     string usuario,
+     int idEmpleado,
+     int idArea);
+
+
     }
 
 }

@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microservicio_Infraestructura.Dto;
-using Microservicio_Infraestructura.Service;
+using Microservicio_Infraestructura.IService; // 👈 importar interfaz
 
 namespace Microservicio_Infraestructura.Controllers
 {
@@ -8,14 +8,13 @@ namespace Microservicio_Infraestructura.Controllers
     [ApiController]
     public class TipoSedeController : ControllerBase
     {
-        private readonly TipoSedeService _service;
+        private readonly ITipoSedeService _service; // 👈 interfaz
 
-        public TipoSedeController(TipoSedeService service)
+        public TipoSedeController(ITipoSedeService service) // 👈 interfaz en el ctor
         {
             _service = service;
         }
 
-        // GET: api/TipoSede
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
@@ -23,7 +22,6 @@ namespace Microservicio_Infraestructura.Controllers
             return Ok(tipos);
         }
 
-        // GET: api/TipoSede/5
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -34,7 +32,6 @@ namespace Microservicio_Infraestructura.Controllers
             return Ok(tipo);
         }
 
-        // POST: api/TipoSede
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] TipoSedeDto dto)
         {
@@ -42,7 +39,6 @@ namespace Microservicio_Infraestructura.Controllers
             return CreatedAtAction(nameof(GetById), new { id }, dto);
         }
 
-        // PUT: api/TipoSede/5
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] TipoSedeDto dto)
         {
@@ -54,7 +50,6 @@ namespace Microservicio_Infraestructura.Controllers
             return Ok(dto);
         }
 
-        // DELETE: api/TipoSede/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

@@ -1,10 +1,10 @@
 ﻿namespace Microservicio_Inventarios_Bienes.Service
 {
-    using Microservicio_Inventarios_Bienes.Service.IService;
-    using Microservicio_Inventarios_Bienes.Repositories;
-    using Microservicio_Inventarios_Bienes.Repository.IRepository;
     using Microservicio_Inventarios_Bienes.Dtos;
-
+    using Microservicio_Inventarios_Bienes.Repositories;
+    using Microservicio_Inventarios_Bienes.Repository;
+    using Microservicio_Inventarios_Bienes.Repository.IRepository;
+    using Microservicio_Inventarios_Bienes.Service.IService;
     using System.Collections.Generic;
     using System.Threading.Tasks;
 
@@ -12,11 +12,19 @@
     {
         private readonly IAsignarBienRepository _repository;
         private readonly IBienesRepository _bienesRepository;
+        private readonly IStockRepository _stockRepository;
+        // Para obtener IdEmpleado e IdArea
 
-        public AsignarBienService(IAsignarBienRepository repository, IBienesRepository bienesRepository)
+        public AsignarBienService(
+            IAsignarBienRepository repository,
+            IBienesRepository bienesRepository,
+            IStockRepository stockRepository
+          )
         {
             _repository = repository;
             _bienesRepository = bienesRepository;
+            _stockRepository = stockRepository;
+
         }
 
         public async Task<IEnumerable<AsignarBienDto>> GetAllAsync()
@@ -31,15 +39,20 @@
 
         public async Task<int> CreateAsync(CreateAsignarBienDto dto, string usuario)
         {
-            // 🔹 Aquí podrías validar que el Bien exista antes de asignarlo
+          
             var bien = await _bienesRepository.GetByIdAsync(dto.IdBienes);
             if (bien == null)
-            {
                 throw new KeyNotFoundException("El bien especificado no existe.");
-            }
 
-            return await _repository.CreateAsync(dto,usuario);
+            // 2️⃣ Validar stock disponible en el almacén de origen
+            var stock = await _stockRepository.GetByBienIdAsync(dto.IdBienes);
+            if (stock == null || stock.Cantidad < dto.CantidadEntregada)
+                throw new InvalidOperationException("No hay suficiente stock disponible para este bien en el almacén seleccionado.");
+
+            
+            return await _repository.CreateAsync(dto, usuario);
         }
+
 
         public async Task<bool> UpdateAsync(int id, UpdateAsignarBienDto dto)
         {
@@ -50,5 +63,54 @@
         {
             return await _repository.DeleteAsync(id);
         }
+
+    
+        public async Task<bool> AsignarBienesAAlmacenAsync(
+         int idBien,
+         int idAlmacenOrigen,
+         int idAlmacenDestino,
+         int cantidad,
+         string usuario,
+         int idEmpleado,
+         int idArea)
+        {
+           
+            var stockList = await _stockRepository.GetByBienIdAsync(idBien);
+            var stockDisponible = stockList?.Cantidad ?? 0;
+
+            if (stockDisponible < cantidad)
+                throw new InvalidOperationException("No hay suficiente stock disponible para asignar.");
+
+            return await _repository.AsignarBienesAAlmacenAsync(
+                idBien,
+                idAlmacenOrigen,
+                idAlmacenDestino,
+                cantidad,
+                usuario,
+                idEmpleado,
+                idArea
+            );
+        }
+
+
+        public async Task<bool> TransferirBienesEnBloqueAsync(
+      TransferirBienesDto dto,
+      string usuario,
+      int idEmpleado,
+      int idArea)
+        {
+            // Validaciones individuales opcionales
+            foreach (var item in dto.Bienes)
+            {
+                var stock = await _stockRepository.GetByBienIdAsync(item.IdBien);
+                if (stock == null || stock.Cantidad < item.Cantidad)
+                    throw new InvalidOperationException($"Stock insuficiente para el bien {item.IdBien}");
+            }
+
+            // Llamar al repositorio que ejecuta SP con rollback
+            return await _repository.TransferirBienesEnBloqueAsync(dto, usuario, idArea,idEmpleado);
+        }
+
+
     }
 }

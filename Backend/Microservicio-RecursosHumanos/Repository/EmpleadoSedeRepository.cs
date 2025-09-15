@@ -20,9 +20,9 @@ namespace Microservicio_RecursosHumanos.Repository
         {
             var query = @"
                 SELECT 
-                    id_empleado AS Id_Empleado,
-                    id_sede AS Id_Sede,
-                    fecha_asignacion AS Fecha_Asignacion,
+                    id_empleado AS IdEmpleado,
+                    id_sede AS IdSede,
+                    fecha_asignacion AS FechaAsignacion,
                     estado AS Estado
                 FROM EmpleadoSede";
 
@@ -30,61 +30,57 @@ namespace Microservicio_RecursosHumanos.Repository
             return await connection.QueryAsync<EmpleadoSedeDto>(query);
         }
 
-        public async Task<EmpleadoSedeDto?> GetByIdAsync(int idEmpleado)
+        public async Task<EmpleadoSedeDto?> GetByIdAsync(int idEmpleado, int idSede)
         {
             var query = @"
                 SELECT 
-                    id_empleado AS Id_Empleado,
-                    id_sede AS Id_Sede,
-                    fecha_asignacion AS Fecha_Asignacion,
+                    id_empleado AS IdEmpleado,
+                    id_sede AS IdSede,
+                    fecha_asignacion AS FechaAsignacion,
                     estado AS Estado
                 FROM EmpleadoSede
-                WHERE id_empleado = @IdEmpleado";
+                WHERE id_empleado = @IdEmpleado AND id_sede = @IdSede";
 
             using var connection = _context.CreateConnection();
-            return await connection.QueryFirstOrDefaultAsync<EmpleadoSedeDto>(query, new { IdEmpleado = idEmpleado });
+            return await connection.QueryFirstOrDefaultAsync<EmpleadoSedeDto>(query, new { IdEmpleado = idEmpleado, IdSede = idSede });
         }
 
         public async Task<int> CreateAsync(CreateEmpleadoSedeDto dto)
         {
             var query = @"
                 INSERT INTO EmpleadoSede (id_empleado, id_sede, fecha_asignacion, estado)
-                VALUES (@Id_Empleado, @Id_Sede, COALESCE(@Fecha_Asignacion, GETDATE()), @Estado);
-                SELECT CAST(SCOPE_IDENTITY() as int);
-            ";
+                VALUES (@IdEmpleado, @IdSede, COALESCE(@FechaAsignacion, GETDATE()), @Estado);";
 
             using var connection = _context.CreateConnection();
-            return await connection.ExecuteScalarAsync<int>(query, dto);
+            return await connection.ExecuteAsync(query, dto);
         }
 
-        public async Task<bool> UpdateAsync(int idEmpleado, UpdateEmpleadoSedeDto dto)
+        public async Task<bool> UpdateAsync(int idEmpleado, int idSede, UpdateEmpleadoSedeDto dto)
         {
             var query = @"
                 UPDATE EmpleadoSede
-                SET id_sede = @Id_Sede,
-                    fecha_asignacion = @Fecha_Asignacion,
+                SET fecha_asignacion = @FechaAsignacion,
                     estado = @Estado
-                WHERE id_empleado = @IdEmpleado";
+                WHERE id_empleado = @IdEmpleado AND id_sede = @IdSede";
 
             using var connection = _context.CreateConnection();
             var affectedRows = await connection.ExecuteAsync(query, new
             {
-                dto.Id_Sede,
-                dto.Fecha_Asignacion,
+                dto.FechaAsignacion,
                 dto.Estado,
-                IdEmpleado = idEmpleado
+                IdEmpleado = idEmpleado,
+                IdSede = idSede
             });
             return affectedRows > 0;
         }
 
-        public async Task<bool> DeleteAsync(int idEmpleado)
+        public async Task<bool> DeleteAsync(int idEmpleado, int idSede)
         {
-            var query = "DELETE FROM EmpleadoSede WHERE id_empleado = @IdEmpleado";
+            var query = "DELETE FROM EmpleadoSede WHERE id_empleado = @IdEmpleado AND id_sede = @IdSede";
 
             using var connection = _context.CreateConnection();
-            var affectedRows = await connection.ExecuteAsync(query, new { IdEmpleado = idEmpleado });
+            var affectedRows = await connection.ExecuteAsync(query, new { IdEmpleado = idEmpleado, IdSede = idSede });
             return affectedRows > 0;
         }
     }
 }
-

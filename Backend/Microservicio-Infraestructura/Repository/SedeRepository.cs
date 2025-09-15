@@ -16,15 +16,17 @@ namespace Microservicio_Infraestructura.Repository
 
         public async Task<IEnumerable<SedeDto>> GetAllAsync()
         {
-            var sql = @"SELECT 
-                            id_sede         AS IdSede, 
-                            nombre          AS Nombre, 
-                            id_tipo_sede    AS IdTipoSede, 
-                            direccion       AS Direccion, 
-                            fecha_apertura  AS FechaApertura, 
-                            fecha_inicio    AS FechaInicio, 
-                            fecha_fin       AS FechaFin
-                        FROM Sede";
+            var sql = @"
+                SELECT 
+                    id_sede         AS IdSede, 
+                    nombre          AS Nombre, 
+                    id_tipo_sede    AS IdTipoSede, 
+                    direccion       AS Direccion, 
+                    fecha_apertura  AS FechaApertura, 
+                    fecha_inicio    AS FechaInicio, 
+                    fecha_fin       AS FechaFin
+                   
+                FROM Sede";
 
             using var connection = _context.CreateConnection();
             return await connection.QueryAsync<SedeDto>(sql);
@@ -32,16 +34,18 @@ namespace Microservicio_Infraestructura.Repository
 
         public async Task<SedeDto?> GetByIdAsync(int id)
         {
-            var sql = @"SELECT 
-                            id_sede         AS IdSede, 
-                            nombre          AS Nombre, 
-                            id_tipo_sede    AS IdTipoSede, 
-                            direccion       AS Direccion, 
-                            fecha_apertura  AS FechaApertura, 
-                            fecha_inicio    AS FechaInicio, 
-                            fecha_fin       AS FechaFin
-                        FROM Sede 
-                        WHERE id_sede = @Id";
+            var sql = @"
+                SELECT 
+                    id_sede         AS IdSede, 
+                    nombre          AS Nombre, 
+                    id_tipo_sede    AS IdTipoSede, 
+                    direccion       AS Direccion, 
+                    fecha_apertura  AS FechaApertura, 
+                    fecha_inicio    AS FechaInicio, 
+                    fecha_fin       AS FechaFin
+                   
+                FROM Sede 
+                WHERE id_sede = @Id";
 
             using var connection = _context.CreateConnection();
             return await connection.QueryFirstOrDefaultAsync<SedeDto>(sql, new { Id = id });
@@ -68,6 +72,7 @@ namespace Microservicio_Infraestructura.Repository
                     fecha_apertura = @FechaApertura,
                     fecha_inicio = @FechaInicio,
                     fecha_fin = @FechaFin
+                   
                 WHERE id_sede = @IdSede";
 
             using var connection = _context.CreateConnection();

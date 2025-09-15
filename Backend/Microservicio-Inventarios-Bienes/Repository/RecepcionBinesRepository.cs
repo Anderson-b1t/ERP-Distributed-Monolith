@@ -302,93 +302,93 @@ namespace Microservicio_Inventarios_Bienes.Repository
 
         //registro masivo stock // filtrando primero por categoria y selecionando a todos categirias, luego buscar sus cantidades y sumarlas a la nueva que se ingresa
 
-        public async Task<List<int>> CrearMovimientosStockMasivoAsync(IEnumerable<MovimientoStockDto> movimientos)
-        {
-            var idsMovimientos = new List<int>();
+        ////public async Task<List<int>> CrearMovimientosStockMasivoAsync(IEnumerable<StockDto> movimientos)
+        ////{
+        ////    var idsMovimientos = new List<int>();
 
-            using var conn = _context.CreateConnection();
-            using var trx = conn.BeginTransaction();
+        ////    using var conn = _context.CreateConnection();
+        ////    using var trx = conn.BeginTransaction();
 
-            try
-            {
-                foreach (var mov in movimientos)
-                {
-                    // Validar tipo de movimiento
-                    if (mov.TipoMovimiento != "Ingreso Stock" && mov.TipoMovimiento != "Salida Stock")
-                        throw new ArgumentException("Tipo de movimiento inválido: " + mov.TipoMovimiento);
+        ////    try
+        ////    {
+        ////        foreach (var mov in movimientos)
+        ////        {
+        ////            // Validar tipo de movimiento
+        ////            if (mov.TipoMovimiento != "Ingreso Stock" && mov.TipoMovimiento != "Salida Stock")
+        ////                throw new ArgumentException("Tipo de movimiento inválido: " + mov.TipoMovimiento);
 
-                    // 1️⃣ Obtener stock existente
-                    var stockExistente = await conn.QueryFirstOrDefaultAsync<int?>(@"
-                SELECT cantidad
-                FROM stock
-                WHERE id_bienes = @IdBien AND id_almacen = @IdAlmacen",
-                        new { IdBien = mov.IdBien, IdAlmacen = mov.IdAlmacen }, trx);
+        ////            // 1️⃣ Obtener stock existente
+        ////            var stockExistente = await conn.QueryFirstOrDefaultAsync<int?>(@"
+        ////        SELECT cantidad
+        ////        FROM stock
+        ////        WHERE id_bienes = @IdBien AND id_almacen = @IdAlmacen",
+        ////                new { IdBien = mov.IdBien, IdAlmacen = mov.IdAlmacen }, trx);
 
-                    if (stockExistente == null)
-                    {
-                        // Si no existe stock, crear registro inicial
-                        var sqlInsertStock = @"
-                    INSERT INTO stock (id_bienes, id_almacen, cantidad)
-                    VALUES (@IdBien, @IdAlmacen, @Cantidad);";
+        ////            if (stockExistente == null)
+        ////            {
+        ////                // Si no existe stock, crear registro inicial
+        ////                var sqlInsertStock = @"
+        ////            INSERT INTO stock (id_bienes, id_almacen, cantidad)
+        ////            VALUES (@IdBien, @IdAlmacen, @Cantidad);";
 
-                        await conn.ExecuteAsync(sqlInsertStock, new
-                        {
-                            IdBien = mov.IdBien,
-                            IdAlmacen = mov.IdAlmacen,
-                            Cantidad = mov.TipoMovimiento == "Ingreso Stock" ? mov.Cantidad : 0
-                        }, trx);
+        ////                await conn.ExecuteAsync(sqlInsertStock, new
+        ////                {
+        ////                    IdBien = mov.IdBien,
+        ////                    IdAlmacen = mov.IdAlmacen,
+        ////                    Cantidad = mov.TipoMovimiento == "Ingreso Stock" ? mov.Cantidad : 0
+        ////                }, trx);
 
-                        stockExistente = mov.TipoMovimiento == "Ingreso Stock" ? mov.Cantidad : 0;
-                    }
+        ////                stockExistente = mov.TipoMovimiento == "Ingreso Stock" ? mov.Cantidad : 0;
+        ////            }
 
-                    // 2️⃣ Calcular nueva cantidad
-                    int nuevaCantidad = mov.TipoMovimiento == "Ingreso Stock"
-                        ? stockExistente.Value + mov.Cantidad
-                        : stockExistente.Value - mov.Cantidad;
+        ////            // 2️⃣ Calcular nueva cantidad
+        ////            int nuevaCantidad = mov.TipoMovimiento == "Ingreso Stock"
+        ////                ? stockExistente.Value + mov.Cantidad
+        ////                : stockExistente.Value - mov.Cantidad;
 
-                    if (nuevaCantidad < 0)
-                        throw new InvalidOperationException($"No se puede descontar más stock del disponible para el Bien {mov.IdBien}.");
+        ////            if (nuevaCantidad < 0)
+        ////                throw new InvalidOperationException($"No se puede descontar más stock del disponible para el Bien {mov.IdBien}.");
 
-                    // 3️⃣ Actualizar stock
-                    var sqlUpdateStock = @"
-                UPDATE stock
-                SET cantidad = @Cantidad
-                WHERE id_bienes = @IdBien AND id_almacen = @IdAlmacen;";
+        ////            // 3️⃣ Actualizar stock
+        ////            var sqlUpdateStock = @"
+        ////        UPDATE stock
+        ////        SET cantidad = @Cantidad
+        ////        WHERE id_bienes = @IdBien AND id_almacen = @IdAlmacen;";
 
-                    await conn.ExecuteAsync(sqlUpdateStock, new
-                    {
-                        Cantidad = nuevaCantidad,
-                        IdBien = mov.IdBien,
-                        IdAlmacen = mov.IdAlmacen
-                    }, trx);
+        ////            await conn.ExecuteAsync(sqlUpdateStock, new
+        ////            {
+        ////                Cantidad = nuevaCantidad,
+        ////                IdBien = mov.IdBien,
+        ////                IdAlmacen = mov.IdAlmacen
+        ////            }, trx);
 
-                    // 4️⃣ Insertar movimiento en movimientos_stock
-                    var sqlInsertMov = @"
-                INSERT INTO movimientos_stock (id_bienes, id_almacen, cantidadTotal, tipo_movimiento, fecha, observaciones)
-                VALUES (@IdBien, @IdAlmacen, @CantidadTotal, @TipoMovimiento, GETDATE(), @Observaciones);
-                SELECT CAST(SCOPE_IDENTITY() AS INT);";
+        ////            // 4️⃣ Insertar movimiento en movimientos_stock
+        ////            var sqlInsertMov = @"
+        ////        INSERT INTO movimientos_stock (id_bienes, id_almacen, cantidadTotal, tipo_movimiento, fecha, observaciones)
+        ////        VALUES (@IdBien, @IdAlmacen, @CantidadTotal, @TipoMovimiento, GETDATE(), @Observaciones);
+        ////        SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
-                    var movimientoId = await conn.QuerySingleAsync<int>(sqlInsertMov, new
-                    {
-                        IdBien = mov.IdBien,
-                        IdAlmacen = mov.IdAlmacen,
-                        CantidadTotal = mov.Cantidad,
-                        TipoMovimiento = mov.TipoMovimiento,
-                        Observaciones = mov.Observaciones
-                    }, trx);
+        ////            var movimientoId = await conn.QuerySingleAsync<int>(sqlInsertMov, new
+        ////            {
+        ////                IdBien = mov.IdBien,
+        ////                IdAlmacen = mov.IdAlmacen,
+        ////                CantidadTotal = mov.Cantidad,
+        ////                TipoMovimiento = mov.TipoMovimiento,
+        ////                Observaciones = mov.Observaciones
+        ////            }, trx);
 
-                    idsMovimientos.Add(movimientoId);
-                }
+        ////            idsMovimientos.Add(movimientoId);
+        ////        }
 
-                trx.Commit();
-                return idsMovimientos;
-            }
-            catch
-            {
-                trx.Rollback();
-                throw;
-            }
-        }
+        ////        trx.Commit();
+        ////        return idsMovimientos;
+        ////    }
+        ////    catch
+        ////    {
+        ////        trx.Rollback();
+        ////        throw;
+        ////    }
+        ////}
 
 
 

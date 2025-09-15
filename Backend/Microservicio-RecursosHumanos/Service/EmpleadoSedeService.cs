@@ -1,5 +1,4 @@
-﻿
-using Microservicio_RecursosHumanos.Dtos;
+﻿using Microservicio_RecursosHumanos.Dtos;
 using Microservicio_RecursosHumanos.Repository.IRepository;
 using Microservicio_RecursosHumanos.Service.IService;
 using System.Collections.Generic;
@@ -16,37 +15,34 @@ namespace Microservicio_RecursosHumanos.Service
             _repository = repository;
         }
 
-        public Task<IEnumerable<EmpleadoSedeDto>> GetAllAsync()
+        // Obtener todos los registros
+        public async Task<IEnumerable<EmpleadoSedeDto>> GetAllAsync()
         {
-            return _repository.GetAllAsync();
+            return await _repository.GetAllAsync();
         }
 
-        public Task<EmpleadoSedeDto?> GetByIdAsync(int id)
+        // Obtener un registro por idEmpleado + idSede
+        public async Task<EmpleadoSedeDto?> GetByIdAsync(int idEmpleado, int idSede)
         {
-            return _repository.GetByIdAsync(id);
+            return await _repository.GetByIdAsync(idEmpleado, idSede);
         }
 
-        public Task<int> CreateAsync(CreateEmpleadoSedeDto dto)
+        // Crear un nuevo registro
+        public async Task<int> CreateAsync(CreateEmpleadoSedeDto dto)
         {
-            return _repository.CreateAsync(dto);
+            return await _repository.CreateAsync(dto);
         }
 
-        public async Task<bool> UpdateAsync(int id, UpdateEmpleadoSedeDto dto)
+        // Actualizar un registro existente
+        public async Task<bool> UpdateAsync(int idEmpleado, int idSede, UpdateEmpleadoSedeDto dto)
         {
-            var actualizado = await _repository.UpdateAsync(id, dto);
-            if (!actualizado)
-                throw new KeyNotFoundException("El registro que intentas actualizar no existe ❌");
-
-            return true;
+            return await _repository.UpdateAsync(idEmpleado, idSede, dto);
         }
 
-        public async Task<bool> DeleteAsync(int id)
+        // Eliminar un registro
+        public async Task<bool> DeleteAsync(int idEmpleado, int idSede)
         {
-            var eliminado = await _repository.DeleteAsync(id);
-            if (!eliminado)
-                throw new KeyNotFoundException("El registro que intentas eliminar no existe ❌");
-
-            return true;
+            return await _repository.DeleteAsync(idEmpleado, idSede);
         }
     }
 }

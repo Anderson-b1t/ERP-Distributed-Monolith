@@ -2,13 +2,10 @@
 {
     public class EmpleadoSede
     {
-        public int Id_Empleado { get; set; }
-
-        public int Id_Sede { get; set; }
-
-        public DateTime Fecha_Asignacion { get; set; } = DateTime.Now;
-
+        public int IdEmpleado { get; set; }  
+        public int IdSede { get; set; }      
+        public DateTime FechaAsignacion { get; set; } = DateTime.Now;
         public string Estado { get; set; } = "Activo";
-    }
 
+    }
 }
