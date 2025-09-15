@@ -44,7 +44,7 @@ builder.Services.AddScoped<IConRepuestosRepository, ConRepuestosRepository>();
 
 
 
-builder.Services.AddScoped<IListadoMaquinariaService, ListadoMaquinariaService>();
+builder.Services.AddScoped<IMaquinariaService, MaquinariaService>();
 builder.Services.AddScoped<ICombustibleService, CombustibleService>();
 builder.Services.AddScoped<IConRepuestosService, ConRepuestosService>();
 

@@ -14,41 +14,36 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
             _context = con;
 
         }
-        public async Task<IEnumerable<ConCombustibleDto>> ListadoConCombustibleREPO()
+        public async Task<IEnumerable<CombustibleDto>> ListadoCombustibleREPO()
         {
 
             try
             {
-                var query = "SELECT * FROM ConsumoCombustible";
-
                 using var conexion = _context.CreateConnection();
+                var query = @"SELECT 
+                                    b.id_bienes AS IdCombustible,
+                                    b.nombre,
+                                    b.marca,
+                                    b.codigo,
+                                    b.unidad,
+                                    b.descripcion,
+                                    b.imagen,
+                                    COALESCE(SUM(s.cantidad), 0) AS Cantidad
+                                FROM bienes b
+                                LEFT JOIN stock s ON b.id_bienes = s.id_bienes
+                                WHERE b.id_categoria = @CategoriaId
+                                GROUP BY 
+                                    b.id_bienes, b.nombre, b.marca, b.codigo, 
+                                    b.unidad, b.descripcion, b.imagen";
 
-                var ConCombustible= await conexion.QueryAsync<ConsumoCombustible>(query);
+                var listaCombustibles = await conexion.QueryAsync<CombustibleDto>(query, new { CategoriaId = 41 });
+                return listaCombustibles.ToList();
 
-                var listaMaquinas = new List<ConCombustibleDto>();
-
-                foreach (var bien in ConCombustible)
-                {
-                    var maquina = new ConCombustibleDto
-                    {
-                        IdConCombustible = bien.IdConCombustible,
-                        IdAsignacionBien = bien.IdAsignacionBien,
-                        id_bienes= bien.id_bienes,
-                        CantidadAsignada = bien.CantidadAsignada,
-                        Fecha = bien.Fecha,
-                        Ruta = bien.Ruta,
-                        Observaciones = bien.Observaciones
-                    };
-
-                    listaMaquinas.Add(maquina);
-                }
-
-                return listaMaquinas;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error al obtener maquinarias: {ex.Message}");
-                return new List<ConCombustibleDto>();
+                Console.WriteLine($"Error al obtener combustibles: {ex.Message}");
+                return new List<CombustibleDto>();
             }
         }
     }

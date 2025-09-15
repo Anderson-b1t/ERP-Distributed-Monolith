@@ -65,7 +65,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (Comb of combustibles$ | async; track Comb.id_bienes; let i =$index ) { 
+              @for (Comb of combustibles$ | async; track Comb.idCombustible; let i =$index ) { 
                 <tr style="cursor: pointer">
                   <th scope="row">{{ getNumeroItemSeguro(i)}}</th>
                   <td>{{ Comb.nombre }}</td>

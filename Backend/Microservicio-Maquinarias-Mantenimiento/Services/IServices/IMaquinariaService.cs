@@ -2,7 +2,7 @@
 
 namespace Microservicio_Maquinarias_Mantenimiento.Services.IServices
 {
-    public interface IListadoMaquinariaService
+    public interface IMaquinariaService
     {
 
         Task<IEnumerable<MaquinariaDto>> GetOnlylistMaquinarias();

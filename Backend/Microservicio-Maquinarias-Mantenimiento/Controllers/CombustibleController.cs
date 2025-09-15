@@ -19,16 +19,23 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
         [HttpGet]
         [Route("pagCombustible")]
 
-        public async Task<ActionResult<PaginacionRespuesta<ConCombustibleDto>>> GetListConCombustibleCTRL(
+        public async Task<ActionResult<PagRespuestaDto<CombustibleDto>>> GetPagCombustibleCTRL(
             int page = 1,
             int pageSize = 10,
-            string searchTerm = "",
-            bool filtrarStockBajo = false)
+            string searchTerm = "")
         {
             var respuesta = await _service.PagCombustibleSER(page, pageSize, searchTerm);
 
+
             if (respuesta.Registros == null || !respuesta.Registros.Any())
-                return NotFound("No se encontraron resultados con los filtros aplicados.");
+            {
+                // devolver objeto válido vacío
+                return Ok(new PagRespuestaDto<CombustibleDto>
+                {
+                    Registros = new List<CombustibleDto>(),
+                    Total = 0
+                });
+            }
 
             return Ok(respuesta);
         }
