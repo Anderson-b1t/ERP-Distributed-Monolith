@@ -17,7 +17,7 @@ export class RepuestoInsumoService {
 
   //endpoints
   private endpoint: string = environment.apiURL;
-  private Urlbase: string = `${this.endpoint}Maquinaria`;
+  private Urlbase: string = `${this.endpoint}RepuestoInsumo`;
 
   constructor(private http: HttpClient, private mensaje: MensajeService) {}
 
@@ -40,7 +40,7 @@ export class RepuestoInsumoService {
   
     return this.http
       .get<{ registros: RepuestoInsumoDto[]; total: number }>(
-        `${this.Urlbase}/pagMaquinaria?page=${NumPagina}&pageSize=${TamPaginado}&searchTerm=${encodeURIComponent(BusquedaPor)}`
+        `${this.Urlbase}/pagRepuestoInsumo?page=${NumPagina}&pageSize=${TamPaginado}&searchTerm=${encodeURIComponent(BusquedaPor)}`
       )
       .pipe(
         tap((res) => {
