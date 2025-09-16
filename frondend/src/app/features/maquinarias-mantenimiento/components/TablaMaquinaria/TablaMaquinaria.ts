@@ -44,10 +44,10 @@ loading$ = this._servicioMaquinaria.loading$;
   constructor(private modalService: NgbModal) { }
 
    ngOnInit() {
-    // Inicializas valores desde el servicio
-    this.busquedaPor = this._servicioMaquinaria.BusquedaPor;
-    this.numPagina = this._servicioMaquinaria.NumPagina;
-    this.tamPaginado = this._servicioMaquinaria.TamPaginado;
+    // // Inicializas valores desde el servicio
+    // this.busquedaPor = this._servicioMaquinaria.BusquedaPor;
+    // this.numPagina = this._servicioMaquinaria.NumPagina;
+    // this.tamPaginado = this._servicioMaquinaria.TamPaginado;
     
       this.cargarDatos();
     }

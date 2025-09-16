@@ -59,7 +59,9 @@
                 <th scope="col" sortable="nombre">Nombre</th>
                 <th scope="col" sortable="marca">Marca</th>
                 <th scope="col" sortable="codigo">Código</th>
-                <th scope="col" sortable="cantidadTotal">Descripcion</th>
+                <th scope="col" sortable="descripcion">Descripcion</th>
+                <th scope="col" sortable="cantidad">Cantidad</th>
+                <th scope="col" sortable="unidad">Unidad</th>
                 <th scope="col">Imagen</th> 
                 <th scope="col">Opciones</th>
               </tr>
@@ -72,6 +74,8 @@
                   <td>{{ Comb.marca }}</td>
                   <td>{{ Comb.codigo }}</td>
                   <td>{{ Comb.descripcion }}</td>
+                  <td>{{ Comb.cantidad }}</td>
+                  <td>{{ Comb.unidad }}</td>
         
                   <td>
                     @if (Comb.imagen) {

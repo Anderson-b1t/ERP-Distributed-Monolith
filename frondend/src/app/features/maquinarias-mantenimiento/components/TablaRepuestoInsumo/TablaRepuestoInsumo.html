@@ -59,28 +59,32 @@
                 <th scope="col" sortable="nombre">Nombre</th>
                 <th scope="col" sortable="marca">Marca</th>
                 <th scope="col" sortable="codigo">Código</th>
-                <th scope="col" sortable="cantidadTotal">Descripcion</th>
+                <th scope="col" sortable="descripcion">Descripcion</th>
+                <th scope="col" sortable="cantidad">Cantidad</th>
+                <th scope="col" sortable="unidad">Unidad</th>
                 <th scope="col">Imagen</th> 
                 <th scope="col">Opciones</th>
               </tr>
             </thead>
             <tbody>
-              @for (Comb of repuestoInsumo$ | async; track Comb.id_bienes; let i =$index ) { 
+              @for (Rep of repuestoInsumo$ | async; track Rep.idRepuestoInsumo; let i =$index ) { 
                 <tr style="cursor: pointer">
                   <th scope="row">{{ getNumeroItemSeguro(i)}}</th>
-                  <td>{{ Comb.nombre }}</td>
-                  <td>{{ Comb.marca }}</td>
-                  <td>{{ Comb.codigo }}</td>
-                  <td>{{ Comb.descripcion }}</td>
+                  <td>{{ Rep.nombre }}</td>
+                  <td>{{ Rep.marca }}</td>
+                  <td>{{ Rep.codigo }}</td>
+                  <td>{{ Rep.descripcion }}</td>
+                  <td>{{ Rep.cantidad }}</td>
+                  <td>{{ Rep.unidad }}</td>
         
                   <td>
-                    @if (Comb.imagen) {
+                    @if (Rep.imagen) {
                       <img 
-                        [src]="getImagenUrl(Comb.imagen)" 
+                        [src]="getImagenUrl(Rep.imagen)" 
                         class="img-thumbnail"
                         style="width: 50px; height: 50px; object-fit: cover; cursor: pointer"
                         (error)="onImageError($event)"
-                        (click)="abrirPreview(getImagenUrl(Comb.imagen))" 
+                        (click)="abrirPreview(getImagenUrl(Rep.imagen))" 
                       />
                     } @else {
                       <img 

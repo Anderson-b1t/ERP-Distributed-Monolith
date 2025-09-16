@@ -14,7 +14,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
 
         }
         public async Task<PagRespuestaDto<CombustibleDto>> PagCombustibleSER(int page = 1,
-           int pageSize = 10,
+           int pageSize = 5,
            string searchTerm = "")
         {
             var listConCombustible = await _repository.ListadoCombustibleREPO();

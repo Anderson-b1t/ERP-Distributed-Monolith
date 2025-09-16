@@ -38,9 +38,9 @@ constructor(private modalService: NgbModal) { }
 
 ngOnInit() {
 // Inicializas valores desde el servicio
-this.busquedaPor = this._servicioCombustible.BusquedaPor;
-this.numPagina = this._servicioCombustible.NumPagina;
-this.tamPaginado = this._servicioCombustible.TamPaginado;
+// this.busquedaPor = this._servicioCombustible.BusquedaPor;
+// this.numPagina = this._servicioCombustible.NumPagina;
+// this.tamPaginado = this._servicioCombustible.TamPaginado;
 
   this.cargarDatos();
 }
