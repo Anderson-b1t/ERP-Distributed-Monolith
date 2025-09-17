@@ -69,8 +69,22 @@ export const routes: Routes = [
               {
                 path: 'tablaRegistrobien',
                 loadComponent: () =>
-                  import('./features/inventarios-bienes/components/Tabla/tablaRegistrobien').then(
+                  import('./features/inventarios-bienes/components/Tabla/tablaListadoBienes/tablaRegistrobien').then(
                     (m) => m.TablaRegistrobienComponent,
+                  ),
+              },
+                {
+                path: 'tablaListadoAsignaciones',
+                loadComponent: () =>
+                  import('./features/inventarios-bienes/components/Tabla/TablaListadoAsignaciones/tablaListadoAsignaciones').then(
+                    (m) => m.TablaListadoAsignaciones,
+                  ),
+              },
+              {
+                path: 'tablaListadoCampametos',
+                loadComponent: () =>
+                  import('./features/inventarios-bienes/components/Tabla/TablaListadoCampametos/tablaListadoCampametos').then(
+                    (m) => m.TablaListadoCampametos,
                   ),
               },
               {

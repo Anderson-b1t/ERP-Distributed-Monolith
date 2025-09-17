@@ -3,7 +3,7 @@
   class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes"
 >
   <div _ngcontent-ng-c3688251657="">
-    <h5 style="text-align: center" class="fw-bold mb-3">Lista de Bienes</h5>
+    <h5 style="text-align: center" class="fw-bold mb-3">Lista de Bienes Almacen Central</h5>
 
     <form>
       <!-- Filtros -->
@@ -78,7 +78,7 @@
           <button
             type="button"
             class="btn btn-secondary"
-            [disabled]="!bienSeleccionado"
+            [disabled]="!puedeAsignar()"
             (click)="AsignarBien()"
           >
             - Asignar Bien
@@ -92,11 +92,11 @@
         <table class="table table-bordered table-hover">
           <thead class="table-dark text-white">
             <tr>
-              <th style="width: 40px">
+              <th style="width: 70px">
                 <input
                   type="checkbox"
-                  [checked]="isTodosSeleccionados()"
-                  (change)="toggleSeleccionTodos($event)"
+                  (click)="$event.stopPropagation(); onToggleAll($event)"
+                  [checked]="todosSeleccionados"
                 />
               </th>
               <th>#</th>
@@ -114,42 +114,51 @@
           <tbody>
             <tr
               *ngFor="let bien of bienes$ | async; let i = index; trackBy: trackByBien"
+              [attr.data-id]="bien.id_Bienes"
               (click)="seleccionarBien(bien)"
               (mouseenter)="hoverSeleccionConShift(bien, i)"
               [class.fila-seleccionada]="bienSeleccionado?.id_Bienes === bien.id_Bienes"
+             [class.fila-desactivada]="seleccionados.length > 0"
               style="cursor: grab"
               draggable="true"
               (dragstart)="onDragStartBien(bien, $event)"
               (dragend)="onDragEndBien()"
             >
-              <td style="width: 40px">
+              <td style="width: 40px" (click)="toggleCheck(bien)">
                 <input
                   type="checkbox"
-                  (click)="$event.stopPropagation(); toggleSeleccionConShift(bien, i, $event)"
-                  [checked]="isBienSeleccionado(bien)"
+                  (click)="$event.stopPropagation()"
+                  [checked]="seleccionados.includes(bien.id_Bienes)"
                 />
               </td>
 
-              <th scope="row">{{ i + 1 }}</th>
-              <td>
+              <th scope="row" [class.celda-desactivada]="seleccionados.length > 0">{{ i + 1 }}</th>
+              <td [class.celda-desactivada]="seleccionados.length > 0">
                 <ngb-highlight
                   [result]="bien.nombre"
                   [term]="serviceRecepcion.searchTerm"
                 ></ngb-highlight>
               </td>
-              <td>{{ bien.marca }}</td>
-              <td>
+              <td [class.celda-desactivada]="seleccionados.length > 0">{{ bien.marca }}</td>
+              <td [class.celda-desactivada]="seleccionados.length > 0">
                 <ngb-highlight
                   [result]="bien.codigo"
                   [term]="serviceRecepcion.searchTerm"
                 ></ngb-highlight>
               </td>
-              <td>{{ bien.cantidadTotal || 0 }}</td>
-              <td>{{ bien.unidad }}</td>
-              <td>{{ formatDate(bien.fecha) }}</td>
+              <td [class.celda-desactivada]="seleccionados.length > 0">
+                {{ bien.cantidadTotal || 0 }}
+              </td>
+              <td [class.celda-desactivada]="seleccionados.length > 0">{{ bien.unidad }}</td>
 
-              <td>{{ bien.categoriaNombre }}</td>
-              <td>
+              <td [class.celda-desactivada]="seleccionados.length > 0">
+                {{ formatDateFromBackend(bien.fecha) }}
+              </td>
+
+              <td [class.celda-desactivada]="seleccionados.length > 0">
+                {{ bien.categoriaNombre }}
+              </td>
+              <td [class.celda-desactivada]="seleccionados.length > 0">
                 <img
                   *ngIf="bien.imagen"
                   [src]="serviceRecepcion.getImagenCompleta(bien.imagen)"
@@ -160,7 +169,7 @@
                 />
               </td>
 
-              <td>
+              <td [class.celda-desactivada]="seleccionados.length > 0">
                 <i
                   class="bi bi-pencil-square text-primary me-3"
                   style="font-size: 1.5rem; cursor: pointer"
@@ -179,6 +188,7 @@
 
       <!--btn eliminar-->
       <!-- Papelera flotante fija -->
+      <!-- Papelera flotante fija -->
       <div
         *ngIf="draggingBien"
         class="trash-bin p-3 border rounded text-center shadow-lg"
@@ -190,16 +200,11 @@
       >
         <i class="bi bi-trash-fill fs-2 text-danger"></i>
         <div class="small">Soltar para eliminar</div>
+        <!-- Mostrar cantidad de elementos a eliminar -->
+        <span class="badge bg-primary rounded-pill" *ngIf="seleccionados.length > 0">
+          {{ seleccionados.length }}
+        </span>
       </div>
-
-      <!--eliminar varios -->
-      <button
-        class="btn btn-danger mb-2"
-        [disabled]="bienesSeleccionados.length === 0"
-        (click)="eliminarSeleccionados()"
-      >
-        <i class="bi bi-trash"></i> Eliminar seleccionados ({{ bienesSeleccionados.length }})
-      </button>
 
       <div class="d-flex gap-2" *ngIf="lotesDisponibles.length > 0">
         <select [(ngModel)]="loteSeleccionado" (change)="onLoteChange($event)">

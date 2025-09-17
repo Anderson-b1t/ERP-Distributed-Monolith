@@ -1,0 +1,49 @@
+<div class="modal-header">
+  <h5 class="modal-title">Editar Asignación Campamento</h5>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <div class="modal-body">
+  <div class="mb-3">
+    <label class="form-label">Bien</label>
+    <input type="text" class="form-control" [value]="asignacion.nombreBien" disabled />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Almacén / Sede</label>
+    <input type="text" class="form-control" [value]="asignacion.nombreAlmacen" disabled />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Cantidad</label>
+    <input type="number" class="form-control" formControlName="cantidad" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Fecha Asignación</label>
+    <input type="datetime-local" class="form-control" formControlName="fechaAsignacion" />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Estado</label>
+    <select class="form-select" formControlName="estado">
+      <option value="Activo">Activo</option>
+      <option value="Inactivo">Inactivo</option>
+    </select>
+  </div>
+</div>
+
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">
+      Cancelar
+    </button>
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Guardar</button>
+  </div>
+</form>

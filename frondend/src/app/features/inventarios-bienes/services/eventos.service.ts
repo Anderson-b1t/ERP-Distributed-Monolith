@@ -35,4 +35,16 @@ export class MensajeService {
       showConfirmButton: false
     });
   }
+
+  confirm(titulo: string, texto: string): Promise<boolean> {
+  return Swal.fire({
+    title: titulo,
+    text: texto,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Sí, eliminar',
+    cancelButtonText: 'Cancelar'
+  }).then(result => result.isConfirmed);
+}
+
 }

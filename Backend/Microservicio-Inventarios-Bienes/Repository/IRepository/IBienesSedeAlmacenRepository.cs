@@ -9,8 +9,13 @@ namespace Microservicio_Inventarios_Bienes.Repository.IRepository
         Task<IEnumerable<BienesSedeAlmacenDto>> GetAllAsync();
         Task<BienesSedeAlmacenDto?> GetByIdAsync(int idBsa);
         Task<int> CreateAsync(CreateBienesSedeAlmacenDto dto);
-        Task<bool> UpdateAsync(UpdateBienesSedeAlmacenDto dto);
-        Task<bool> DeleteAsync(int idBsa);
+        Task<bool> UpdateAsync(UpdateBienesSedeAlmacenDto dto, string usuario);
+        Task<bool> DeleteAsync(int idBsa, string usuario);
         Task<IEnumerable<BienesSedeAlmacenDto>> GetByAlmacenAsync(int idAlmacen);
-    }
+
+        Task<PagedResult<BienesSedeAlmacenDto>>
+    GetPagedAsync(string? searchTerm, int? idAlmacen, DateTime? fechaInicio, DateTime? fechaFin, int page, int pageSize);
+        
+
+        }
 }

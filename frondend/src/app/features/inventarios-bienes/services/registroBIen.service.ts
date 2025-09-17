@@ -5,7 +5,7 @@ import { Observable, BehaviorSubject, throwError, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { MensajeService } from 'src/app/features/inventarios-bienes/services/eventos.service';
 import { RegistrarBienDto } from 'src/app/features/inventarios-bienes/Dto/RegistroBienDto';
-import { SortColumn, SortDirection } from 'src/app/features/inventarios-bienes/components/Tabla/sortable.directive';
+import { SortColumn, SortDirection } from '@/src/app/features/inventarios-bienes/components/Tabla/tablaListadoBienes/sortable.directive';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 @Injectable({

@@ -1,4 +1,4 @@
-<div class="modal-header">
+<div class="modal-header bg-primary text-white">
   <div class="d-flex align-items-center gap-2">
     <h4 class="modal-title mb-0">Asignar Bien</h4>
     <button
@@ -13,51 +13,39 @@
 <div class="modal-body" *ngIf="bienEncontrado">
   <form [formGroup]="formularioAsignarBien" (ngSubmit)="onAsignarBien()">
     <!-- Selección Tipo de Sede -->
-    <div class="mb-3">
-      <label for="tipoSelect">Tipo de Sede</label>
-      <select
-        id="tipoSelect"
-        class="form-select"
-        formControlName="tipoSeleccionado"
-        (change)="onTipoChange()"
-      >
-        <option [value]="null">-- Selecciona un tipo --</option>
-        <option *ngFor="let tipo of tipos" [value]="tipo.idTipoSede">
-          {{ tipo.nombre }}
-        </option>
-      </select>
-
-      <div
-        *ngIf="
-          formularioAsignarBien.get('tipoSeleccionado')?.invalid &&
-          formularioAsignarBien.get('tipoSeleccionado')?.touched
-        "
-        class="text-danger mt-1"
-      >
-        ⚠️ Selecciona un tipo de sede
-      </div>
+    <div class="mb-3 alert alert-info" *ngIf="sedePrincipal">
+      <strong> {{ sedePrincipal.nombre }}</strong>
+      <div>Seleccione un almacén de esta sede</div>
     </div>
 
     <!-- Selección Sede -->
-    <div class="mb-3" *ngIf="sedes.length > 0">
-      <label for="sedeSelect">Sede</label>
-      <select id="sedeSelect" class="form-select" formControlName="idAlmacen">
-        <option [ngValue]="null">-- Selecciona una sede --</option>
-        <option *ngFor="let sede of sedes" [ngValue]="sede.idSede">
-          {{ sede.nombre }}
-        </option>
-      </select>
-      <div
-        *ngIf="
-          formularioAsignarBien.get('idAlmacen')?.invalid &&
-          formularioAsignarBien.get('idAlmacen')?.touched
-        "
-        class="text-danger mt-1"
-      >
-        ⚠️ Selecciona una sede
-      </div>
-    </div>
 
+    <!-- Selector de almacenes de la sede principal -->
+ <div class="mb-3">
+  <label for="almacenSelect" class="form-label">Almacén</label>
+  <select 
+    id="almacenSelect" 
+    class="form-select" 
+    formControlName="idAlmacen"
+    [disabled]="almacenesSedePrincipal.length === 0"
+  >
+    <!-- Opcional: Remover la opción null si quieres selección automática -->
+    <!-- <option [ngValue]="null">-- Selecciona un almacén --</option> -->
+    <option *ngFor="let almacen of almacenesSedePrincipal" [ngValue]="almacen.idSede">
+      {{ almacen.nombre }}
+    </option>
+  </select>
+  
+  <div *ngIf="formularioAsignarBien.get('idAlmacen')?.invalid && 
+              formularioAsignarBien.get('idAlmacen')?.touched" 
+       class="text-danger mt-1">
+    ⚠️ Selecciona un almacén
+  </div>
+  
+  <div *ngIf="almacenesSedePrincipal.length === 0" class="text-info mt-1">
+    ⏳ Cargando almacenes...
+  </div>
+</div>
     <!-- Búsqueda de Empleado -->
     <div class="mb-3">
       <label for="buscarEmpleado">Empleado (DNI o Nombre)</label>
@@ -67,6 +55,7 @@
         class="form-control"
         [formControl]="textoEmpleadoCtrl"
         placeholder="Escribe DNI o nombre"
+        autocomplete="off"
       />
 
       <ul class="list-group position-absolute" *ngIf="empleadosFiltrados.length > 0">

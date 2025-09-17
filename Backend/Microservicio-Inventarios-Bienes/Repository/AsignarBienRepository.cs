@@ -15,7 +15,27 @@
 
         public async Task<IEnumerable<AsignarBienDto>> GetAllAsync()
         {
-            var query = "SELECT * FROM asignar_bien";
+            var query = @"
+        SELECT 
+            ab.id_asignacion_bien AS IdAsignacionBien,
+            ab.id_bienes AS IdBienes,
+            ab.id_empleado AS IdEmpleado,
+            ab.id_almacen AS IdAlmacen,
+            ab.cantidad_entregada AS CantidadEntregada,
+            ab.fecha_asignacion AS FechaAsignacion,
+            ab.fecha_devolucion AS FechaDevolucion,
+            
+            b.nombre AS NombreBien,
+            e.dni AS DniEmpleado,
+            (e.nombres + ' ' + e.apellidos) AS NombreEmpleado,
+            al.nombre AS NombreAlmacen
+
+        FROM asignar_bien ab
+        INNER JOIN bienes b ON ab.id_bienes = b.id_bienes
+        INNER JOIN empleados e ON ab.id_empleado = e.id_empleado
+        INNER JOIN almacen al ON ab.id_almacen = al.id_almacen;
+    ";
+
             using var connection = _context.CreateConnection();
             return await connection.QueryAsync<AsignarBienDto>(query);
         }
@@ -51,27 +71,53 @@
             );
         }
 
-        public async Task<bool> UpdateAsync(int id, UpdateAsignarBienDto dto)
+        public async Task<bool> UpdateAsync(int id, UpdateAsignarBienDto dto, string usuario)
         {
-            var query = @"UPDATE asignar_bien
-                      SET id_bienes=@Id_Bienes,
-                          id_empleado=@Id_Empleado,
-                          id_almacen=@Id_Almacen,
-                          cantidad_entregada=@CantidadEntregada,
-                          fecha_asignacion=@FechaAsignacion,
-                          fecha_devolucion=@FechaDevolucion
-                      WHERE id_asignacion_bien=@Id";
             using var connection = _context.CreateConnection();
-            var rows = await connection.ExecuteAsync(query, new { dto.IdBienes, dto.IdEmpleado, dto.IdAlmacen, dto.CantidadEntregada, dto.FechaAsignacion, dto.FechaDevolucion, Id = id });
-            return rows > 0;
+
+            // Mapear parámetros del SP
+            var parameters = new
+            {
+                IdAsignacionBien = id,
+                IdEmpleado = dto.IdEmpleado,
+                IdAlmacen = dto.IdAlmacen,
+                CantidadEntregada = dto.CantidadEntregada,
+                FechaAsignacion = dto.FechaAsignacion,
+                FechaDevolucion = dto.FechaDevolucion,
+                Usuario = usuario
+            };
+
+            // Ejecutar el SP
+            var result = await connection.ExecuteScalarAsync<int>(
+                "sp_UpdateAsignarBien",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            // Devuelve true si el SP devolvió 1 (actualización exitosa)
+            return result == 1;
         }
 
-        public async Task<bool> DeleteAsync(int id)
+
+        public async Task<bool> DeleteAsync(int id, string usuario)
         {
-            var query = "DELETE FROM asignar_bien WHERE id_asignacion_bien=@Id";
             using var connection = _context.CreateConnection();
-            var rows = await connection.ExecuteAsync(query, new { Id = id });
-            return rows > 0;
+
+            var parameters = new
+            {
+                IdAsignacionBien = id,
+                Usuario = usuario
+            };
+
+            // Ejecutamos el SP
+            var result = await connection.ExecuteScalarAsync<int>(
+                "sp_DeleteAsignarBien",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            // El SP devuelve 1 si fue exitoso
+            return result == 1;
         }
 
 
@@ -150,6 +196,81 @@
                 throw new InvalidOperationException(ex.Message, ex);
             }
         }
+
+
+        public async Task<PagedResponse<AsignarBienDto>> GetPagedAsync(
+      string? search,
+      DateTime? fechaInicio,
+      DateTime? fechaFin,
+      int page,
+      int pageSize)
+        {
+            using var connection = _context.CreateConnection();
+
+            var query = @"
+        SELECT 
+            ab.id_asignacion_bien AS IdAsignacionBien,
+            ab.id_bienes AS IdBienes,
+            ab.id_empleado AS IdEmpleado,
+            ab.id_almacen AS IdAlmacen,
+            ab.cantidad_entregada AS CantidadEntregada,
+            ab.fecha_asignacion AS FechaAsignacion,
+            ab.fecha_devolucion AS FechaDevolucion,
+
+            b.nombre AS NombreBien,
+            e.dni AS DniEmpleado,
+            (e.nombres + ' ' + e.apellidos) AS NombreEmpleado,
+            al.nombre AS NombreAlmacen
+
+        FROM asignar_bien ab
+        INNER JOIN bienes b ON ab.id_bienes = b.id_bienes
+        INNER JOIN empleados e ON ab.id_empleado = e.id_empleado
+        INNER JOIN almacen al ON ab.id_almacen = al.id_almacen
+        WHERE (@Search IS NULL 
+                OR b.nombre LIKE '%' + @Search + '%' 
+                OR e.dni LIKE '%' + @Search + '%' 
+                OR e.nombres LIKE '%' + @Search + '%' 
+                OR e.apellidos LIKE '%' + @Search + '%')
+          AND (@FechaInicio IS NULL OR ab.fecha_asignacion >= @FechaInicio)
+          AND (@FechaFin IS NULL OR ab.fecha_asignacion <= @FechaFin)
+        ORDER BY ab.fecha_asignacion DESC
+        OFFSET (@Page - 1) * @PageSize ROWS
+        FETCH NEXT @PageSize ROWS ONLY;
+
+        SELECT COUNT(*)
+        FROM asignar_bien ab
+        INNER JOIN bienes b ON ab.id_bienes = b.id_bienes
+        INNER JOIN empleados e ON ab.id_empleado = e.id_empleado
+        INNER JOIN almacen al ON ab.id_almacen = al.id_almacen
+        WHERE (@Search IS NULL 
+                OR b.nombre LIKE '%' + @Search + '%' 
+                OR e.dni LIKE '%' + @Search + '%' 
+                OR e.nombres LIKE '%' + @Search + '%' 
+                OR e.apellidos LIKE '%' + @Search + '%')
+          AND (@FechaInicio IS NULL OR ab.fecha_asignacion >= @FechaInicio)
+          AND (@FechaFin IS NULL OR ab.fecha_asignacion <= @FechaFin);
+    ";
+
+            using var multi = await connection.QueryMultipleAsync(query, new
+            {
+                Search = search,
+                FechaInicio = fechaInicio,
+                FechaFin = fechaFin,
+                Page = page,
+                PageSize = pageSize
+            });
+
+            var items = await multi.ReadAsync<AsignarBienDto>();
+            var total = await multi.ReadSingleAsync<int>();
+
+            return new PagedResponse<AsignarBienDto>
+            {
+                Data = items,
+                Total = total
+            };
+        }
+
+
 
 
     }

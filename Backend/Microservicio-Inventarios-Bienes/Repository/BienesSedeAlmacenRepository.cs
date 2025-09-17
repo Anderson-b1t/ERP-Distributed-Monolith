@@ -3,7 +3,9 @@ using Microservicio_Inventarios_Bienes.Data;
 using Microservicio_Inventarios_Bienes.Dtos;
 using Microservicio_Inventarios_Bienes.Models;
 using Microservicio_Inventarios_Bienes.Repository.IRepository;
+using Microsoft.Data.SqlClient;
 using System.Collections.Generic;
+using System.Data;
 using System.Threading.Tasks;
 
 namespace Microservicio_Inventarios_Bienes.Repository
@@ -63,31 +65,51 @@ namespace Microservicio_Inventarios_Bienes.Repository
         }
 
         // Actualizar registro
-        public async Task<bool> UpdateAsync(UpdateBienesSedeAlmacenDto dto)
+        public async Task<bool> UpdateAsync(UpdateBienesSedeAlmacenDto dto, string usuario)
         {
-            var sql = @"
-                UPDATE BienesSedeAlmacen
-                SET id_bienes = @IdBienes,
-                    id_almacen = @IdAlmacen,
-                    cantidad = @Cantidad,
-                    fecha_asignacion = @FechaAsignacion,
-                    estado = @Estado
-                WHERE id_bsa = @IdBsa";
-
             using var connection = _context.CreateConnection();
-            var affectedRows = await connection.ExecuteAsync(sql, dto);
-            return affectedRows > 0;
+
+            var parameters = new
+            {
+                IdBsa = dto.IdBsa,
+                IdBienes = dto.IdBienes,
+                IdAlmacen = dto.IdAlmacen,
+                Cantidad = dto.Cantidad,
+                FechaAsignacion = dto.FechaAsignacion,
+                Estado = dto.Estado,
+                Usuario = usuario // 👈 capturado en el controlador
+            };
+
+            var result = await connection.ExecuteScalarAsync<int>(
+                "sp_UpdateBienesSedeAlmacen", // tu SP que maneja stock + historial
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return result == 1;
         }
+
 
         // Eliminar registro
-        public async Task<bool> DeleteAsync(int idBsa)
+        public async Task<bool> DeleteAsync(int idBsa, string usuario)
         {
-            var sql = "DELETE FROM BienesSedeAlmacen WHERE id_bsa = @IdBsa";
-
             using var connection = _context.CreateConnection();
-            var affectedRows = await connection.ExecuteAsync(sql, new { IdBsa = idBsa });
-            return affectedRows > 0;
+
+            var parameters = new
+            {
+                IdBsa = idBsa,
+                Usuario = usuario
+            };
+
+            var result = await connection.ExecuteScalarAsync<int>(
+                "sp_DeleteBienesSedeAlmacen",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return result == 1;
         }
+
 
         // Obtener bienes por almacen
         public async Task<IEnumerable<BienesSedeAlmacenDto>> GetByAlmacenAsync(int idAlmacen)
@@ -105,5 +127,41 @@ namespace Microservicio_Inventarios_Bienes.Repository
             using var connection = _context.CreateConnection();
             return await connection.QueryAsync<BienesSedeAlmacenDto>(sql, new { IdAlmacen = idAlmacen });
         }
+
+
+
+        public async Task<PagedResult<BienesSedeAlmacenDto>> GetPagedAsync(
+       string? searchTerm, int? idAlmacen, DateTime? fechaInicio, DateTime? fechaFin, int page, int pageSize)
+        {
+            using var connection = _context.CreateConnection();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "sp_GetBienesSedeAlmacenPaged",
+                new
+                {
+                    SearchTerm = searchTerm,
+                    IdAlmacen = idAlmacen,
+                    FechaInicio = fechaInicio,
+                    FechaFin = fechaFin,
+                    Page = page,
+                    PageSize = pageSize
+                },
+                commandType: System.Data.CommandType.StoredProcedure
+            );
+
+            var items = await multi.ReadAsync<BienesSedeAlmacenDto>();
+            var totalCount = await multi.ReadFirstAsync<int>();
+
+            return new PagedResult<BienesSedeAlmacenDto>
+            {
+                Items = items,
+                TotalCount = totalCount
+            };
+        }
+
+
+
     }
+
+
 }

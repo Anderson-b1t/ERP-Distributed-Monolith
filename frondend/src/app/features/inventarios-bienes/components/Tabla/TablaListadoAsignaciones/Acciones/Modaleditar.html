@@ -1,0 +1,71 @@
+<div class="modal-header">
+  <h5 class="modal-title">Editar Asignación</h5>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <div class="modal-body">
+    <!-- Bien -->
+    <div class="mb-3">
+      <label class="form-label">Bien</label>
+      <input type="text" class="form-control" [value]="asignacion.nombreBien" disabled />
+    </div>
+
+    <!-- Empleado -->
+   <div class="mb-3 position-relative">
+  <label class="form-label">Empleado</label>
+  <!-- Solo mostramos texto, no formControlName aquí -->
+  <input
+    type="text"
+    class="form-control"
+    [formControl]="textoEmpleadoCtrl"
+    placeholder="Buscar empleado por DNI o nombre"
+  />
+  <ul class="list-group position-absolute w-100" *ngIf="empleadosFiltrados.length > 0">
+    <li
+      class="list-group-item list-group-item-action"
+      *ngFor="let emp of empleadosFiltrados"
+      (click)="seleccionarEmpleado(emp)"
+    >
+      {{ emp.nombres }} {{ emp.apellidos }} ({{ emp.dni }})
+    </li>
+  </ul>
+</div>
+
+
+    <div class="mb-3">
+      <label class="form-label">Almacén / Sede</label>
+      <input type="text" class="form-control" [value]="asignacion.nombreAlmacen" readonly />
+    </div>
+
+    <!-- Cantidad -->
+    <div class="mb-3">
+      <label class="form-label">Cantidad Entregada</label>
+      <input type="number" class="form-control" formControlName="cantidadEntregada" />
+    </div>
+
+    <!-- Fecha Asignación -->
+    <div class="mb-3">
+      <label class="form-label">Fecha Asignación</label>
+      <input type="datetime-local" class="form-control" formControlName="fechaAsignacion" />
+    </div>
+
+    <!-- Fecha Devolución -->
+    <div class="mb-3">
+      <label class="form-label">Fecha Devolución</label>
+      <input type="datetime-local" class="form-control" formControlName="fechaDevolucion" />
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss()">
+      Cancelar
+    </button>
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Guardar</button>
+  </div>
+</form>

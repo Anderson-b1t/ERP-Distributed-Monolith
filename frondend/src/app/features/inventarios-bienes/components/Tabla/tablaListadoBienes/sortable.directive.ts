@@ -1,5 +1,5 @@
 import { Directive, EventEmitter, Input, Output } from '@angular/core';
-import { RecepcionBinesDto } from '../../Dto/RecepcionBinesDto';
+import { RecepcionBinesDto } from '../../../Dto/RecepcionBinesDto';
 
 export type SortColumn = keyof RecepcionBinesDto | '';
 export type SortDirection = 'asc' | 'desc' | '';

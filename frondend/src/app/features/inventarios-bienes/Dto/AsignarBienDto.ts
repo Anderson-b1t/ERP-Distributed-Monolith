@@ -7,7 +7,14 @@ export interface AsignarBienDto {
   cantidadEntregada: number;
   fechaAsignacion: string; // ISO string
   fechaDevolucion?: string | null; // Nullable
+
+  // Nuevos campos que trae el backend
+  nombreBien: string;
+  dniEmpleado: string;
+  nombreEmpleado: string;
+  nombreAlmacen: string;
 }
+
 
 // DTO para crear un nuevo registro
 export interface CreateAsignarBienDto {
@@ -21,3 +28,23 @@ export interface CreateAsignarBienDto {
 
 // DTO para actualizar (igual que Create)
 export interface UpdateAsignarBienDto extends CreateAsignarBienDto {}
+
+export interface BienCantidadDto {
+  idBien: number;
+  cantidad: number;
+}
+
+export interface TransferirBienesDto {
+  idAlmacenOrigen: number;
+  idAlmacenDestino: number;
+  bienes: BienCantidadDto[];
+}
+
+export interface PagedResponse<T> {
+  data: T[];
+  total: number;
+}
+
+export interface TransferenciaResponse {
+  mensaje: string;
+}

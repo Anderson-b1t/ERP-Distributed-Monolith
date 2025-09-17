@@ -53,18 +53,21 @@
             return await _repository.CreateAsync(dto, usuario);
         }
 
-
-        public async Task<bool> UpdateAsync(int id, UpdateAsignarBienDto dto)
+        public async Task<bool> UpdateAsync(int id, UpdateAsignarBienDto dto, string usuario)
         {
-            return await _repository.UpdateAsync(id, dto);
+
+            return await _repository.UpdateAsync(id, dto, usuario);
         }
 
-        public async Task<bool> DeleteAsync(int id)
+
+        public async Task<bool> DeleteAsync(int id, string usuario)
         {
-            return await _repository.DeleteAsync(id);
+        
+            return await _repository.DeleteAsync(id, usuario);
         }
 
-    
+
+
         public async Task<bool> AsignarBienesAAlmacenAsync(
          int idBien,
          int idAlmacenOrigen,
@@ -109,6 +112,17 @@
 
             // Llamar al repositorio que ejecuta SP con rollback
             return await _repository.TransferirBienesEnBloqueAsync(dto, usuario, idArea,idEmpleado);
+        }
+
+
+        public async Task<PagedResponse<AsignarBienDto>> GetPagedAsync(
+              string? search,
+              DateTime? fechaInicio,
+              DateTime? fechaFin,
+              int page,
+              int pageSize)
+        {
+            return await _repository.GetPagedAsync(search, fechaInicio, fechaFin, page, pageSize);
         }
 
 

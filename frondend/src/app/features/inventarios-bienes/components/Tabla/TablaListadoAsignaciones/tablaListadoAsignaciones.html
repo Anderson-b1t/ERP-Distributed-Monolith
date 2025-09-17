@@ -1,0 +1,133 @@
+<div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes">
+  <h5 class="fw-bold mb-3 text-center">Lista de Asignaciones Sede Principal</h5>
+
+  <form>
+    <!-- Filtros -->
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+      <!-- Buscar -->
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <label class="fw-bold mb-0" for="search-asignacion">Buscar:</label>
+        <input
+          id="search-asignacion"
+          type="text"
+          class="form-control"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="page = 1; cargarAsignaciones()"
+          placeholder="Nombre o Código del bien"
+          name="searchTerm"
+        />
+      </div>
+
+      <!-- Rango de Fechas -->
+      <div class="calendar-container d-flex align-items-center gap-2">
+        <!-- Fecha inicio -->
+        <div class="input-group" style="width: 180px">
+          <input
+            class="form-control form-control-sm"
+            placeholder="Fecha inicio"
+            ngbDatepicker
+            #dpInicio="ngbDatepicker"
+            [(ngModel)]="fechaInicio"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="onDateRangeChange()"
+          />
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            (click)="dpInicio.toggle()"
+            type="button"
+          >
+            <i class="bi bi-calendar"></i>
+          </button>
+        </div>
+
+        <!-- Fecha fin -->
+        <div class="input-group" style="width: 180px">
+          <input
+            class="form-control form-control-sm"
+            placeholder="Fecha fin"
+            ngbDatepicker
+            #dpFin="ngbDatepicker"
+            [(ngModel)]="fechaFin"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="onDateRangeChange()"
+          />
+          <button class="btn btn-outline-secondary btn-sm" (click)="dpFin.toggle()" type="button">
+            <i class="bi bi-calendar"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover">
+        <thead class="table-dark text-white">
+          <tr>
+            <th>#</th>
+            <th>Bien</th>
+            <th>Empleado</th>
+            <th>Almacén</th>
+            <th>Cantidad</th>
+            <th>Fecha Asignación</th>
+            <th>Fecha Devolución</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let asignacion of asignaciones$ | async; let i = index">
+            <th scope="row">{{ (page - 1) * pageSize + i + 1 }}</th>
+            <td>{{ asignacion.nombreBien }}</td>
+            <td>{{ asignacion.nombreEmpleado + '(' + asignacion.dniEmpleado + ')' }}</td>
+            <td>{{ asignacion.nombreAlmacen }}</td>
+            <td>{{ asignacion.cantidadEntregada }}</td>
+            <td>{{ formatDateFromBackend(asignacion.fechaAsignacion) }}</td>
+            <td>
+              {{
+                asignacion.fechaDevolucion ? formatDateFromBackend(asignacion.fechaDevolucion) : '-'
+              }}
+            </td>
+            <td>
+              <i
+                class="bi bi-pencil-square text-primary me-2"
+                style="cursor: pointer"
+                (click)="editarAsignacion(asignacion)"
+                title="Editar"
+              ></i>
+              <i
+                class="bi bi-trash-fill text-danger"
+                style="cursor: pointer"
+                (click)="eliminarAsignacion(asignacion)"
+                title="Eliminar"
+              ></i>
+            </td>
+          </tr>
+
+          <tr *ngIf="(asignaciones$ | async)?.length === 0">
+            <td colspan="8" class="text-center">No se encontraron registros</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginación -->
+    <div class="d-flex justify-content-between p-2 align-items-center">
+      <ngb-pagination
+        [collectionSize]="totalAsignaciones"
+        [(page)]="page"
+        [pageSize]="pageSize"
+        (pageChange)="cargarAsignaciones()"
+      ></ngb-pagination>
+
+      <select
+        class="form-select w-auto"
+        [(ngModel)]="pageSize"
+        (ngModelChange)="page = 1; cargarAsignaciones()"
+        [ngModelOptions]="{ standalone: true }"
+      >
+        <option [ngValue]="5">5 por página</option>
+        <option [ngValue]="10">10 por página</option>
+        <option [ngValue]="20">20 por página</option>
+      </select>
+    </div>
+  </form>
+</div>

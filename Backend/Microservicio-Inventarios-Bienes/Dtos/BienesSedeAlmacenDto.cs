@@ -5,7 +5,9 @@
 
         public int IdBsa { get; set; }
         public int IdBienes { get; set; }
+        public string NombreBien { get; set; } = string.Empty;
         public int IdAlmacen { get; set; }
+        public string NombreAlmacen { get; set; } = string.Empty;
         public int Cantidad { get; set; }
         public DateTime FechaAsignacion { get; set; }
         public string Estado { get; set; } = "Activo";
@@ -26,4 +28,14 @@
     {
         public int IdBsa { get; set; } // Para identificar qué registro actualizar
     }
+
+
+    public class PagedResult<T>
+    {
+        public IEnumerable<T> Items { get; set; } = new List<T>();
+        public int TotalCount { get; set; }
+    }
+
+
+
 }

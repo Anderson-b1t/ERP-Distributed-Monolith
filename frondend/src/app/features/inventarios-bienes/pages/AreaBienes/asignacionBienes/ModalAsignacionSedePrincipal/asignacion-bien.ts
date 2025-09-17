@@ -49,6 +49,9 @@ export class AsignacionBien {
   bienEncontrado: RecepcionBinesDto | null = null;
   textoEmpleadoCtrl = new FormControl('');
 
+sedePrincipal: TipoSedeDto | null=null;
+  almacenesSedePrincipal: SedeDto[] = [];
+
   private empleadoService = inject(EmpleadoService);
   private sedeService = inject(SedeService);
   private asignarBienService = inject(AsignarBienService);
@@ -62,7 +65,7 @@ export class AsignacionBien {
     this.formularioAsignarBien = this.fb.group({
       idBienes: [null, Validators.required],
       idEmpleado: [null, Validators.required],
-      tipoSeleccionado: [null, Validators.required], // idTipoSede
+      tipoSeleccionado: [null], // idTipoSede
       idAlmacen: [null, Validators.required], // idSede
       cantidadEntregada: [0, [Validators.required, Validators.min(1)]],
       fechaAsignacion: [new Date().toISOString(), Validators.required],
@@ -96,7 +99,7 @@ export class AsignacionBien {
         console.log(`👉 ${campo}: valor =`, control?.value, ' | válido =', control?.valid);
       });
     });
-
+  this.cargarSedePrincipal();
     this.cargarTipos();
   }
 
@@ -110,6 +113,42 @@ export class AsignacionBien {
       error: (err) => console.error(err),
     });
   }
+
+cargarSedePrincipal() {
+  this.sedeService.getTipos().subscribe({
+    next: (tipos) => {
+      const sedePrincipalEncontrada = tipos.find(tipo => 
+        tipo.nombre.toLowerCase().includes('principal') || 
+        tipo.nombre.toLowerCase().includes('pincipal')
+      );
+      
+      this.sedePrincipal = sedePrincipalEncontrada || null;
+      
+      if (this.sedePrincipal) {
+        this.sedeService.getSedesPorTipo(this.sedePrincipal.idTipoSede).subscribe({
+          next: (sedes) => {
+            this.almacenesSedePrincipal = sedes;
+            
+            // ✅ Seleccionar automáticamente el primer almacén
+            if (this.almacenesSedePrincipal.length > 0) {
+              this.formularioAsignarBien.patchValue({
+                idAlmacen: this.almacenesSedePrincipal[0].idSede
+              });
+            }
+            
+            this.cdr.detectChanges();
+          },
+          error: (err) => console.error('Error cargando almacenes:', err)
+        });
+      } else {
+        console.warn('⚠️ No se encontró la sede principal');
+        this.almacenesSedePrincipal = [];
+      }
+    },
+    error: (err) => console.error('Error cargando tipos:', err)
+  });
+}
+
 
   // Cuando cambia el tipo de sede
   onTipoChange() {

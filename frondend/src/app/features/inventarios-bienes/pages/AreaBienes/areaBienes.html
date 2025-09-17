@@ -34,6 +34,41 @@
           </a>
         </li>
 
+        <!-- Dropdown Reportes -->
+        <li class="nav-item dropdown" *ngIf="role === 'Administrador'">
+          <a
+            class="nav-link dropdown-toggle nav-hover text-white"
+            href="#"
+            id="reportesDropdown"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-clipboard-check me-2 text-align"></i>
+
+            Asiganciones
+          </a>
+          <ul class="dropdown-menu shadow-sm rounded">
+            <li>
+              <a
+                class="dropdown-item"
+                routerLink="/inventarios-bienes/areaBienes/tablaListadoAsignaciones"
+              >
+              <i class="fa-solid fa-building-columns me-2 text-success"></i> Listado Sede Principal
+
+
+              </a>
+            </li>
+
+            <li>
+              <a class="dropdown-item" routerLink="/inventarios-bienes/areaBienes/tablaListadoCampametos">
+               <i class="fa-solid fa-campground me-2 text-warning"></i> Listado Campamentos
+
+              </a>
+            </li>
+          </ul>
+        </li>
+
         <!-- Dropdown Registro Almacén -->
         <li class="nav-item dropdown">
           <a
@@ -89,12 +124,15 @@
             role="button"
             aria-expanded="false"
           >
-        <i class="fa-solid fa-list-check me-2 text-warning" title="Requerimientos" role="img" aria-label="Requerimientos"></i>
+            <i
+              class="fa-solid fa-list-check me-2 text-warning"
+              title="Requerimientos"
+              role="img"
+              aria-label="Requerimientos"
+            ></i>
             Requerimientos
           </a>
         </li>
-
-       
 
         <!-- Dropdown Reportes -->
         <li class="nav-item dropdown" *ngIf="role === 'Administrador'">
@@ -116,9 +154,6 @@
             </li>
           </ul>
         </li>
-
-
-
       </ul>
     </div>
   </div>

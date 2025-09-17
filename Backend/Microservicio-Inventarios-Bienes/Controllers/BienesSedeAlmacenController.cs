@@ -54,21 +54,49 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 
         // PUT: api/BienesSedeAlmacen/5
         [HttpPut("{id}")]
-        public async Task<ActionResult> Update(int id, [FromBody] UpdateBienesSedeAlmacenDto dto)
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateBienesSedeAlmacenDto dto)
         {
-            dto.IdBsa = id;
-            var updated = await _service.UpdateAsync(dto);
-            if (!updated) return NotFound();
-            return NoContent();
+            if (id != dto.IdBsa)
+                return BadRequest("El id no coincide con el DTO");
+
+            // 👇 aquí capturas el usuario logeado
+            var usuario = User.Identity?.Name ?? "Sistema";
+
+            var actualizado = await _service.UpdateAsync(dto, usuario);
+
+            if (!actualizado)
+                return NotFound("No se pudo actualizar la asignación");
+
+            return Ok("Actualización exitosa");
         }
 
         // DELETE: api/BienesSedeAlmacen/5
         [HttpDelete("{id}")]
-        public async Task<ActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var deleted = await _service.DeleteAsync(id);
-            if (!deleted) return NotFound();
-            return NoContent();
+            var usuario = User.Identity?.Name ?? "Sistema"; // 👈 capturado del login
+
+            var eliminado = await _service.DeleteAsync(id, usuario);
+
+            if (!eliminado)
+                return NotFound("No se pudo eliminar la asignación");
+
+            return Ok("Asignación eliminada correctamente");
         }
+
+
+        [HttpGet("paged")]
+        public async Task<ActionResult<PagedResult<BienesSedeAlmacenDto>>> GetPaged(
+    [FromQuery] string? search,
+    [FromQuery] int? idAlmacen,
+    [FromQuery] DateTime? fechaInicio,
+    [FromQuery] DateTime? fechaFin,
+    [FromQuery] int page = 1,
+    [FromQuery] int pageSize = 10)
+        {
+            var result = await _service.GetPagedAsync(search, idAlmacen, fechaInicio, fechaFin, page, pageSize);
+            return Ok(result);
+        }
+
     }
 }

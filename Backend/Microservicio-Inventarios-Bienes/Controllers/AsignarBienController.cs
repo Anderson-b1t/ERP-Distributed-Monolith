@@ -62,18 +62,30 @@ namespace Microservicio_Inventarios_Bienes.Controllers
             }
         }
 
+
+
         // PUT: api/AsignarBien/5
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateAsignarBienDto dto)
         {
             try
             {
-                await _service.UpdateAsync(id, dto);
+              
+                var usuario = User?.Identity?.Name ?? "Desconocido";
+
+                var result = await _service.UpdateAsync(id, dto, usuario);
+                if (!result)
+                    return NotFound("No se pudo actualizar la asignación.");
+
                 return NoContent();
             }
             catch (KeyNotFoundException ex)
             {
                 return NotFound(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
             }
         }
 
@@ -83,17 +95,29 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         {
             try
             {
-                await _service.DeleteAsync(id);
+                
+                var usuario = User?.Identity?.Name ?? "Desconocido";
+
+                var result = await _service.DeleteAsync(id, usuario);
+                if (!result)
+                    return NotFound("No se pudo eliminar la asignación.");
+
                 return NoContent();
             }
             catch (KeyNotFoundException ex)
             {
                 return NotFound(ex.Message);
             }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
-        // POST: api/AsignarBien/Transferir
-        [Authorize]
+
+
+            // POST: api/AsignarBien/Transferir
+            [Authorize]
         [HttpPost("Transferir")]
         public async Task<IActionResult> Transferir([FromBody] TransferirBienesDto dto)
         {
@@ -152,6 +176,19 @@ namespace Microservicio_Inventarios_Bienes.Controllers
                 return BadRequest("No se pudo transferir los bienes. Algún bien puede tener stock insuficiente.");
 
             return Ok(new { mensaje = "Bienes transferidos correctamente." });
+        }
+
+
+        [HttpGet("paged")]
+        public async Task<ActionResult<PagedResponse<AsignarBienDto>>> GetPaged(
+        [FromQuery] string? search,
+        [FromQuery] DateTime? fechaInicio,
+        [FromQuery] DateTime? fechaFin,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10)
+        {
+            var result = await _service.GetPagedAsync(search, fechaInicio, fechaFin, page, pageSize);
+            return Ok(result);
         }
 
     }

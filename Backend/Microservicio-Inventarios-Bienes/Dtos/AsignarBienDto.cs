@@ -9,6 +9,11 @@
         public int CantidadEntregada { get; set; }
         public DateTime FechaAsignacion { get; set; }
         public DateTime? FechaDevolucion { get; set; }
+
+        public string? NombreBien { get; set; }
+        public string? NombreEmpleado { get; set; }
+        public string? DniEmpleado { get; set; }
+        public string? NombreAlmacen { get; set; }
     }
     // DTO para crear/actualizar
     public class CreateAsignarBienDto
@@ -39,6 +44,13 @@
         public int IdBien { get; set; }
         public int Cantidad { get; set; }
     }
+
+    public class PagedResponse<T>
+    {
+        public IEnumerable<T> Data { get; set; } = new List<T>();
+        public int Total { get; set; }
+    }
+
 
 
 
