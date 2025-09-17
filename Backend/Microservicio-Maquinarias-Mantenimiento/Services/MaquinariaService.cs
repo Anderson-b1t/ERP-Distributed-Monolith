@@ -4,11 +4,11 @@ using Microservicio_Maquinarias_Mantenimiento.Services.IServices;
 
 namespace Microservicio_Maquinarias_Mantenimiento.Services
 {
-    public class ListadoMaquinariaService: IListadoMaquinariaService
+    public class MaquinariaService: IMaquinariaService
     {
         private readonly IMaquinariaRepository _repository;
 
-        public ListadoMaquinariaService(IMaquinariaRepository rep) { 
+        public MaquinariaService(IMaquinariaRepository rep) { 
             _repository = rep; 
         
         }

@@ -39,14 +39,14 @@ builder.Services.AddSingleton<DapperContext>();
 
 
 builder.Services.AddScoped<IMaquinariaRepository, MaquinariaRepository>();
-builder.Services.AddScoped<IConCombustibleRepository, ConCombustibleRepository>();
-builder.Services.AddScoped<IConRepuestosRepository, ConRepuestosRepository>();
+builder.Services.AddScoped<ICombustibleRepository, CombustibleRepository>();
+builder.Services.AddScoped<IRepuestoInsumoRepository, RepuestoInsumoRepository>();
 
 
 
-builder.Services.AddScoped<IListadoMaquinariaService, ListadoMaquinariaService>();
-builder.Services.AddScoped<IConCombustibleService, ConCombustibleService>();
-builder.Services.AddScoped<IConRepuestosService, ConRepuestosService>();
+builder.Services.AddScoped<IMaquinariaService, MaquinariaService>();
+builder.Services.AddScoped<ICombustibleService, CombustibleService>();
+builder.Services.AddScoped<IRepuestoInsumoService, RepuestoInsumoService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

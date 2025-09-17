@@ -1,9 +1,12 @@
 export interface CombustibleDto{
-  id_bienes: number;
+  idCombustible: number;
   nombre: string;        // ← minúscula (como el backend)
   marca?: string;        // ← minúscula
-  codigo?: string;       // ← minúscula  
-  descripcion?: string;  // ← con "i" (como el backend)
+  codigo?: string;
+  unidad?:string;
+  descripcion?: string;  
+  cantidad?:number;
   imagen?: string | null;
+  idAlmacen?:string;
     
 }

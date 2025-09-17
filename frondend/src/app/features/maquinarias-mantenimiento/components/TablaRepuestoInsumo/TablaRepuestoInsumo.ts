@@ -36,21 +36,29 @@ repuestoInsumo$ = this._servicioRepuestoInsumo.listPagRepuestoInsumo$;
 total$ = this._servicioRepuestoInsumo.total$;
 loading$ = this._servicioRepuestoInsumo.loading$;
 
-constructor(private modalService: NgbModal) { }
+constructor(private modalService: NgbModal) { 
+
+
+}
 
 ngOnInit() {
 // Inicializas valores desde el servicio
-this.busquedaPor = this._servicioRepuestoInsumo.BusquedaPor;
-this.numPagina = this._servicioRepuestoInsumo.NumPagina;
-this.tamPaginado = this._servicioRepuestoInsumo.TamPaginado;
+// this.busquedaPor = this._servicioRepuestoInsumo.BusquedaPor;
+// this.numPagina = this._servicioRepuestoInsumo.NumPagina;
+// this.tamPaginado = this._servicioRepuestoInsumo.TamPaginado;
 
-  this.cargarDatos();
+this.cargarDatos();
 }
 
 // -------- Métodos cargar datos -------- //
 cargarDatos() {
-  this._servicioRepuestoInsumo.
-  getRegistrosPaginadosRepuestoInsumo(
+
+  // ✅ sincronizas el estado del componente con el servicio
+  this._servicioRepuestoInsumo.NumPagina = this.numPagina;
+  this._servicioRepuestoInsumo.TamPaginado = this.tamPaginado;
+  this._servicioRepuestoInsumo.BusquedaPor = this.busquedaPor;
+
+  this._servicioRepuestoInsumo.getRegistrosPaginadosRepuestoInsumo(
     this._servicioRepuestoInsumo.NumPagina,
     this._servicioRepuestoInsumo.TamPaginado,
     this._servicioRepuestoInsumo.BusquedaPor

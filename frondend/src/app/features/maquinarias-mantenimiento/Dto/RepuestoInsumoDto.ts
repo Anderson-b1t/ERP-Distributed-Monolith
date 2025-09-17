@@ -1,9 +1,11 @@
 export interface RepuestoInsumoDto{
-  id_bienes: number;
+  idRepuestoInsumo: number;
   nombre: string;        // ← minúscula (como el backend)
   marca?: string;        // ← minúscula
-  codigo?: string;       // ← minúscula  
-  descripcion?: string;  // ← con "i" (como el backend)
+  codigo?: string;
+  unidad?:string;
+  descripcion?: string;  
+  cantidad?:number;
   imagen?: string | null;
-    
+  idAlmacen?:string;
 }

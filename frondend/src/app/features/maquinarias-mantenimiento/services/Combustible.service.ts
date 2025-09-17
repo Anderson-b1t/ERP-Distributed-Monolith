@@ -17,7 +17,7 @@ export class CombustibleService {
 
   //endpoints
   private endpoint: string = environment.apiURL;
-  private Urlbase: string = `${this.endpoint}Maquinaria`;
+  private Urlbase: string = `${this.endpoint}Combustible`;
 
   constructor(private http: HttpClient, private mensaje: MensajeService) {}
 
@@ -42,7 +42,7 @@ export class CombustibleService {
   
     return this.http
       .get<{ registros: CombustibleDto[]; total: number }>(
-        `${this.Urlbase}/pagMaquinaria?page=${NumPagina}&pageSize=${TamPaginado}&searchTerm=${encodeURIComponent(BusquedaPor)}`
+        `${this.Urlbase}/pagCombustible?page=${NumPagina}&pageSize=${TamPaginado}&searchTerm=${encodeURIComponent(BusquedaPor)}`
       )
       .pipe(
         tap((res) => {

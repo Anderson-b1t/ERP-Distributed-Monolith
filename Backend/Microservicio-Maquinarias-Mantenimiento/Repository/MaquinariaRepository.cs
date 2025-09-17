@@ -68,8 +68,8 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
                 dto.Descripcion,
                 Imagen = "", // ← Manejo de null para SQL
                 dto.IdAlmacen,
-                Fecha = DateTime.Now,
-                //Fecha=dto.fecha,
+                //Fecha = DateTime.Now,
+                Fecha=dto.Fecha,
                 Usuario = user
             };
 

@@ -11,8 +11,8 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
     public class MaquinariaController : ControllerBase
     {
  
-        private readonly IListadoMaquinariaService _service;
-        public MaquinariaController(IListadoMaquinariaService ser)
+        private readonly IMaquinariaService _service;
+        public MaquinariaController(IMaquinariaService ser)
         {
             _service = ser;
 
