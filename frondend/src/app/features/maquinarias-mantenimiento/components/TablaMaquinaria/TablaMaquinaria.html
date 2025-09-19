@@ -33,9 +33,41 @@
             <button type="button" class="btn btn-warning" (click)="RegistrarNuvaMaquina()">
               + Agregar Maquina
             </button>
-            <button type="button" class="btn btn-primary" (click)="recargarDatos()">
-              <i class="bi bi-arrow-clockwise"></i> Actualizar
-            </button>
+
+
+            <div ngbDropdown (click)="$event.stopPropagation()" class="position-static">
+              <button type="button" class="btn btn-primary" ngbDropdownToggle>
+                <i class="bi bi-arrow-clockwise"></i> Filtros / búsqueda avanzada
+              </button>
+              <div ngbDropdownMenu class="dropdown-menu-custom">
+                <button ngbDropdownItem class="dropdown-item-custom">
+                  <i class="bi bi-check-circle-fill text-success me-2"></i> Estado activo
+                </button>
+                <div class="dropdown-divider"></div>
+
+                <button ngbDropdownItem class="dropdown-item-custom">
+                  <i class="bi bi-x-circle-fill text-danger me-2"></i> Estado inactivo
+                </button>
+                <div class="dropdown-divider"></div>
+
+                <button ngbDropdownItem class="dropdown-item-custom">
+                  <i class="bi bi-tools text-warning me-2"></i> Requieren mantenimiento
+                </button>
+                <div class="dropdown-divider"></div>
+
+                <button ngbDropdownItem class="dropdown-item-custom">
+                  <i class="bi bi-wrench-adjustable-circle text-primary me-2"></i> En mantenimiento
+                </button>
+                <div class="dropdown-divider"></div>
+
+                <button ngbDropdownItem class="dropdown-item-custom">
+                  <i class="bi bi-gear-wide-connected text-info me-2"></i> Trabajando
+                </button>
+              </div>
+
+             </div>
+
+
           </div>
         </div>
 
@@ -92,21 +124,38 @@
                   </td>
         
                   <td>
-                    <!-- DROPDOWN CORREGIDO -->
-                    <div ngbDropdown (click)="$event.stopPropagation()" class="position-static">
-                      <button type="button" class="btn btn-outline-primary btn-sm btn-acciones-custom" ngbDropdownToggle>
-                        Acciones
-                      </button>
-                      <div ngbDropdownMenu class="dropdown-menu-custom">
-                        <button ngbDropdownItem (click)="AsignarCombustible(maq.id_bienes)" class="dropdown-item-custom">
-                          <i class="bi bi-pencil-square me-2"></i> A_Combustible
+                      <!-- DROPDOWN CORREGIDO -->
+                      <div ngbDropdown (click)="$event.stopPropagation()" class="position-static">
+                        <button type="button" class="btn btn-outline-primary btn-sm btn-acciones-custom" ngbDropdownToggle>
+                          Acciones
                         </button>
-                        <div class="dropdown-divider"></div>
-                        <button ngbDropdownItem (click)="AsiganrRepuesto(maq.id_bienes)" class="dropdown-item-custom">
-                          <i class="bi bi-pencil-square me-2"></i> A_repuesto
-                        </button>
+                        <div ngbDropdownMenu class="dropdown-menu-custom">
+
+                          <!-- Asignar Combustible -->
+                          <button ngbDropdownItem (click)="AsignarCombustible(maq.id_bienes)" class="dropdown-item-custom">
+                            <i class="bi bi-fuel-pump-fill text-warning me-2"></i> Asignar Combustible
+                          </button>
+                          <div class="dropdown-divider"></div>
+
+                          <!-- Asignar Repuestos -->
+                          <button ngbDropdownItem (click)="AsiganrRepuesto(maq.id_bienes)" class="dropdown-item-custom">
+                            <i class="bi bi-gear-fill text-info me-2"></i> Asignar Repuestos
+                          </button>
+                          <div class="dropdown-divider"></div>
+
+                          <!-- Dar de baja -->
+                          <button ngbDropdownItem (click)="DarDeBaja(maq.id_bienes)" class="dropdown-item-custom">
+                            <i class="bi bi-trash-fill text-danger me-2"></i> Dar de baja
+                          </button>
+                          <div class="dropdown-divider"></div>
+
+                          <!-- Editar -->
+                          <button ngbDropdownItem (click)="Editar(maq.id_bienes)" class="dropdown-item-custom">
+                            <i class="bi bi-pencil-square text-primary me-2"></i> Editar
+                          </button>
+                        </div>
                       </div>
-                    </div>
+
                   </td>
                 </tr>
               }

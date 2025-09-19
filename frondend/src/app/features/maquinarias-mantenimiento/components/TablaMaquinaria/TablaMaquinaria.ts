@@ -163,7 +163,14 @@ loading$ = this._servicioMaquinaria.loading$;
       
   }
   // OPTIMIZAR 
+Editar(id_repuesto?:number){
 
+
+}
+DarDeBaja(id_repuesto?:number){
+
+
+}
 getImagenUrl(path: string | null | undefined): string {
   return (!path || path.trim() === '') ? this.DEFAULT_IMG : `https://localhost:7264${path}`;
 }
