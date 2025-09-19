@@ -43,12 +43,7 @@ loading$ = this._servicioMaquinaria.loading$;
 
   constructor(private modalService: NgbModal) { }
 
-   ngOnInit() {
-    // // Inicializas valores desde el servicio
-    // this.busquedaPor = this._servicioMaquinaria.BusquedaPor;
-    // this.numPagina = this._servicioMaquinaria.NumPagina;
-    // this.tamPaginado = this._servicioMaquinaria.TamPaginado;
-    
+   ngOnInit() {   
       this.cargarDatos();
     }
 
@@ -113,40 +108,25 @@ loading$ = this._servicioMaquinaria.loading$;
   //   }
   // }
 
-  AsignarCombustible(id_maquina?:number){
-        const modalRef = this.modalService.open(ModalAsignacionComb, {
-        size: 'md',
-        backdrop: 'static', });
-    
-        // modalRef.componentInstance.bien = { ...bien }; // pasar copia
-    
-        // modalRef.result.then(
-        // (bienActualizado) => {
-        //     if (bienActualizado) {
-        //       this.bienes$ = this.bienes$.pipe(
-        //         map((lista) =>
-        //           lista.map((b) => (b.idBienes === bienActualizado.idBienes ? bienActualizado : b)),
-        //         ),
-        //       );
-        //       this._mensajeService.exito('Bien actualizado correctamente');
-        //     }
-        //   },
-        //   () => {
-        //     // Cancelado
-        //   },);
+AsignarCombustible(id_maquina?: number) {
+  const modalRef = this.modalService.open(ModalAsignacionComb, {
+    size: 'md',
+    backdrop: 'static',
+  });
 
-  }
+  // Pasamos la máquina al modal
+  modalRef.componentInstance.maquinaId = id_maquina ?? null;
 
-  AsiganrRepuesto(id_repuesto?:number){
-    
-  }
-  abrirPreview(imagen: string) {
-    this.imagenSeleccionada = imagen;
-  }
+  modalRef.result.then(
+    (result) => {
+      if (result === 'guardar') {
+        this.cargarDatos(); // Refresca la tabla principal solo si guardó
+      }
+    },
+    () => {} // Cancelado → no hacer nada
+  );
+}
 
-  cerrarPreview() {
-    this.imagenSeleccionada = null;
-  }
 
   RegistrarNuvaMaquina(){
       const modalRef = this.modalService.open(ModalRegistroMaquinaria, {
@@ -162,6 +142,18 @@ loading$ = this._servicioMaquinaria.loading$;
       );
       
   }
+  AsiganrRepuesto(id_repuesto?:number){
+    
+  }
+  abrirPreview(imagen: string) {
+    this.imagenSeleccionada = imagen;
+  }
+
+  cerrarPreview() {
+    this.imagenSeleccionada = null;
+  }
+
+
   // OPTIMIZAR 
 Editar(id_repuesto?:number){
 

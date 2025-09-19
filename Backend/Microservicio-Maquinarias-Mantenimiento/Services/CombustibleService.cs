@@ -54,49 +54,17 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
             Registros = registros,
             Total = total
         };
+        }
 
-            //// Filtro por búsqueda
-            //if (!string.IsNullOrWhiteSpace(searchTerm))
-            //{
-            //    listConCombustible = listConCombustible
-            //        .Where(r => r.Nombre.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)
-            //                || (r.Codigo?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) == true)
-            //                )
-            //        .ToList();
-            //}
+        public async Task<IEnumerable<CombustibleDto>> SoloListadoCombustibleSER() { 
+            return await _repository.ListadoCombustibleREPO();
 
+        }
 
-            //// Total antes de la paginación
-            //var total = listConCombustible.Count();
-
-            //// Paginación
-            //var pagina = listConCombustible
-            //    .Skip((page - 1) * pageSize)
-            //    .Take(pageSize)
-            //    .ToList();
-
-            //// Mapeo a DTO
-            //var registros = pagina.Select(entidad => new CombustibleDto
-            //{
-            //    IdCombustible = entidad.IdCombustible,
-            //    Nombre = entidad.Nombre,
-            //    Marca = entidad.Marca,
-            //    Codigo = entidad.Codigo,
-            //    Unidad = entidad.Unidad,
-            //    Descripcion=entidad.Descripcion,
-            //    Cantidad= entidad.Cantidad,
-            //    Imagen=entidad.Imagen,
-            //}).ToList();
-
-            //// Respuesta estándar
-            //return new PagRespuestaDto<CombustibleDto>
-            //{
-            //    Registros = registros,
-            //    Total = total
-            //};
-
-
-
+        public async Task<int> CreateRegConCombustibleSER(RegConCombustibleDto dto, string user)
+        {
+            // Aquí podrías agregar validaciones adicionales
+            return await _repository.CreateNewRegConCombustible(dto, user);
         }
     }
 }

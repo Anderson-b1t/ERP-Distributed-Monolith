@@ -40,6 +40,26 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
             return Ok(respuesta);
         }
 
+        [HttpGet]
+        [Route("soloCombustible")]
+        public async Task<ActionResult<CombustibleDto>> getSoloListadoCTRL() {
+            var registros = await _service.SoloListadoCombustibleSER();
+
+            if (registros == null || !registros.Any())
+                return NotFound();
+            return Ok(registros);
+
+        }
+
+        [HttpPost]
+        [Route("regConCombustible")]
+        public async Task<ActionResult<int>> CreateMaquinariaCTRL([FromBody] RegConCombustibleDto dto)
+        {
+            var user = User.Identity?.Name ?? "Desconocido";
+            var newId = await _service.CreateRegConCombustibleSER(dto, user);
+            return newId;
+        }
+
 
     }
 }

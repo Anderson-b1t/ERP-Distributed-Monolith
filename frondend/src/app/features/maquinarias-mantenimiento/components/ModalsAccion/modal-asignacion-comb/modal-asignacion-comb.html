@@ -1,45 +1,94 @@
-<div class="modal-header">
-  <h5 class="modal-title">Aignacion Combustible</h5>
-  <button type="button" class="btn-close" aria-label="Close" ></button>
-    <!-- <button type="button" class="btn-close" aria-label="Close" (click)="cerrar()"></button> -->
+<div class="modal-header bg-primary text-white">
+  <h4 class="modal-title mb-0 flex-grow-1">Registrar Consumo de Combustible</h4>
+  <button
+    type="button"
+    class="btn-close btn-close-white"
+    aria-label="Cerrar"
+    (click)="activeModal.dismiss('cerrar')">
+  </button>
 </div>
 
 <div class="modal-body">
-  <form >
-      <!-- <form [formGroup]="formularioEditar"></form> -->
+  <form [formGroup]="formularioRegConComb" (ngSubmit)="registrarConsumoCombustible()" class="needs-validation">
+
+    <!-- Máquina -->
     <div class="mb-3">
-      <label for="nombre" class="form-label">Nombre Maquina</label>
-      <input type="text" id="nombre" class="form-control" formControlName="nombre">
+      <label class="form-label">Máquina seleccionada</label>
+      <input type="text" formControlName="maquinaSelec" class="form-control" readonly />
     </div>
 
+    <!-- Combustible -->
     <div class="mb-3">
-      <label for="marca" class="form-label">Marca</label>
-      <input type="text" id="marca" class="form-control" formControlName="marca">
+      <label for="combustible" class="form-label">Seleccione combustible</label>
+      <select class="form-select" id="combustible" formControlName="combustibleSeleccionado">
+        <option value="" disabled selected>-- Seleccione --</option>
+        @for (c of combustibles; track c.idCombustible) {
+          <option [value]="c.idCombustible">{{ c.nombre }}</option>
+        }
+      </select>
     </div>
 
+    <!-- Cantidad -->
     <div class="mb-3">
-      <label for="cantidadTotal" class="form-label">Cantidad</label>
-      <input type="number" id="cantidadTotal" class="form-control" formControlName="cantidadTotal">
+      <label class="form-label">Cantidad</label>
+      <input type="number" min="0" step="any" formControlName="cantidad" class="form-control" />
     </div>
 
+    <!-- Unidad -->
     <div class="mb-3">
-      <label for="unidad" class="form-label">Unidad</label>
-      <input type="text" id="unidad" class="form-control" formControlName="unidad">
+      <label class="form-label">Unidad</label>
+      <input type="text" formControlName="unidad" class="form-control" readonly />
     </div>
 
+    <!-- Fecha -->
     <div class="mb-3">
-      <label for="fecha" class="form-label">Fecha</label>
-      <input type="date" id="fecha" class="form-control" formControlName="fecha">
+      <label class="form-label">Fecha</label>
+      <div class="input-group">
+        <input
+          type="text"
+          formControlName="fecha"
+          #fechaInput
+          class="form-control"
+          placeholder="dd/mm/yyyy"
+          autocomplete="off"
+        />
+        <button type="button" class="btn btn-outline-secondary" (click)="abrirCalendario(0)">
+          <i class="fas fa-calendar"></i>
+        </button>
+      </div>
     </div>
 
+    <!-- Checkbox Observación -->
+    <div class="form-check mb-2">
+      <input
+        type="checkbox"
+        class="form-check-input"
+        id="activarDescripcion"
+        (change)="toggleOBSERVACION($event)"
+      />
+      <label class="form-check-label" for="activarDescripcion">Agregar observación</label>
+    </div>
+
+    <!-- Observación -->
+    <div class="mb-3">
+      <label class="form-label">Observación</label>
+      <textarea
+        formControlName="observacion"
+        class="form-control"
+        rows="3"
+        placeholder="Escriba su observación"
+        [disabled]="formularioRegConComb.get('observacion')?.disabled ?? true"
+      ></textarea>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer">
+      <button type="submit" class="btn btn-primary" [disabled]="formularioRegConComb.invalid">
+        <i class="fas fa-save me-1"></i> Registrar
+      </button>
+      <button type="button" class="btn btn-outline-secondary" (click)="activeModal.dismiss('cancelar')">
+        Cancelar
+      </button>
+    </div>
   </form>
-</div>
-
-<div class="modal-footer">
-      <!-- <button type="button" class="btn btn-secondary" (click)="cerrar()">Cancelar</button> -->
-  <button type="button" class="btn btn-secondary" >Cancelar</button>
-  <!-- <button type="button" class="btn btn-primary" (click)="guardar()" [disabled]="formularioEditar.invalid"> -->
-    <button type="button" class="btn btn-primary" >
-    Guardar Asignacion
-  </button>
 </div>

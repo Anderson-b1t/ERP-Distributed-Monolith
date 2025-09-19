@@ -3,6 +3,7 @@ using Microservicio_Maquinarias_Mantenimiento.Dtos;
 using Microservicio_Maquinarias_Mantenimiento.Models;
 using Microservicio_Maquinarias_Mantenimiento.Repository.IRepository;
 using MicroservicioMaquinariasMantenimiento.Data;
+using System.Data;
 
 namespace Microservicio_Maquinarias_Mantenimiento.Repository
 {
@@ -45,6 +46,35 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
                 Console.WriteLine($"Error al obtener combustibles: {ex.Message}");
                 return new List<CombustibleDto>();
             }
+        }
+
+        public async Task<int> CreateNewRegConCombustible(RegConCombustibleDto dto, string user)
+        {
+            using var connection = _context.CreateConnection();
+
+
+            var parameters = new
+
+            {
+                dto.id_combustible,
+                IdAsignacionBien=0,
+                dto.id_bienes,//id maquina
+                dto.cantidadAsignada,
+                dto.fecha,
+                dto.ruta,
+                dto.observaciones,
+       
+                //dto.IdAlmacen,
+        
+            
+               // Usuario = user
+            };
+
+            return await connection.ExecuteScalarAsync<int>(
+                "create ",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
         }
     }
 }
