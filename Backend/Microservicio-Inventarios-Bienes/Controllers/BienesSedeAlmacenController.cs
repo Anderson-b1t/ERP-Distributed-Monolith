@@ -70,6 +70,7 @@ namespace Microservicio_Inventarios_Bienes.Controllers
             return Ok("Actualización exitosa");
         }
 
+       
         // DELETE: api/BienesSedeAlmacen/5
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
@@ -98,5 +99,25 @@ namespace Microservicio_Inventarios_Bienes.Controllers
             return Ok(result);
         }
 
+        [HttpGet("pagedConfirmacion")]
+        public async Task<ActionResult<PagedResult<BienesSedeAlmacenDto>>> GetPGetPagedConfirmadosAsyncaged(
+ [FromQuery] string? search,
+ [FromQuery] int? idAlmacen,
+ [FromQuery] DateTime? fechaInicio,
+ [FromQuery] DateTime? fechaFin,
+ [FromQuery] int page = 1,
+ [FromQuery] int pageSize = 10)
+        {
+            var result = await _service.GetPagedConfirmadosAsync(search, idAlmacen, fechaInicio, fechaFin, page, pageSize);
+            return Ok(result);
+        }
+
+
+
+
+        
+
     }
+
+
 }

@@ -23,6 +23,7 @@ import { CreateAsignarBienDto } from '../../../../Dto/AsignarBienDto';
 import { AsignarBienService } from '../../../../services/asignacion.service';
 import { EmpleadoService } from '@/src/app/features/recursos-humanos/services/registroPersonal.service';
 import { RecepcionBinesDto } from '../../../../Dto/RecepcionBinesDto';
+import { AuthService } from '@/src/app/features/Aut/services/Auth.service';
 
 @Component({
   selector: 'app-asignacion-bien',
@@ -48,8 +49,8 @@ export class AsignacionBien {
   formularioAsignarBien!: FormGroup;
   bienEncontrado: RecepcionBinesDto | null = null;
   textoEmpleadoCtrl = new FormControl('');
-
-sedePrincipal: TipoSedeDto | null=null;
+  idAlmacen!: number;
+  sedePrincipal: TipoSedeDto | null = null;
   almacenesSedePrincipal: SedeDto[] = [];
 
   private empleadoService = inject(EmpleadoService);
@@ -61,6 +62,7 @@ sedePrincipal: TipoSedeDto | null=null;
   constructor(
     private fb: FormBuilder,
     private cdr: ChangeDetectorRef,
+    private authService: AuthService,
   ) {
     this.formularioAsignarBien = this.fb.group({
       idBienes: [null, Validators.required],
@@ -73,35 +75,64 @@ sedePrincipal: TipoSedeDto | null=null;
     });
   }
 
-  ngOnInit() {
-    if (this.bienEncontrado) {
-      this.formularioAsignarBien.patchValue({
-        idBienes: this.bienEncontrado.id_Bienes, // ✅ ya queda cargado en el form
-        idAlmacen: this.bienEncontrado.idAlmacen, // opcional si lo necesitas
-      });
-
-      console.log('🟢 ID del bien cargado en el formulario:', this.bienEncontrado.id_Bienes);
-    }
-
-    this.textoEmpleadoCtrl.valueChanges.subscribe((valor) => {
-      this.textoEmpleado = valor || '';
-      this.buscarEmpleado();
-    });
-
-    // 🔹 Escuchar cambios de todo el formulario
-    this.formularioAsignarBien.valueChanges.subscribe((val) => {
-      console.log('📋 Valores actuales del formulario:', val);
-      console.log('✅ ¿Es válido?:', this.formularioAsignarBien.valid);
-
-      // Ver campo por campo
-      Object.keys(this.formularioAsignarBien.controls).forEach((campo) => {
-        const control = this.formularioAsignarBien.get(campo);
-        console.log(`👉 ${campo}: valor =`, control?.value, ' | válido =', control?.valid);
-      });
-    });
-  this.cargarSedePrincipal();
-    this.cargarTipos();
+ngOnInit() {
+  // Obtener idAlmacen del usuario logueado
+  const almacenId = this.authService.getIdAlmacen();
+  if (!almacenId) {
+    console.error('No se encontró el almacén del usuario logueado.');
+    return;
   }
+  this.idAlmacen = almacenId;
+
+  // Obtener la sede asociada al almacén
+  this.sedeService.getSedePorAlmacen(this.idAlmacen).subscribe({
+    next: (sede: SedeDto) => {
+      console.log('Sede del almacén logueado:', sede);
+
+      // Obtener todos los tipos de sede y filtrar
+      this.sedeService.getTipos().subscribe({
+        next: (tipos: TipoSedeDto[]) => {
+          const tipo = tipos.find(t => t.idTipoSede === sede.idTipoSede);
+          this.sedePrincipal = tipo ?? null;
+          this.cdr.detectChanges();
+          console.log('Tipo de sede asignado:', this.sedePrincipal);
+
+          // 🔹 Lógica de select según tipo de sede
+          if (this.sedePrincipal?.nombre.toLowerCase().includes('campamento')) {
+            // Si es campamento, solo traer la sede asociada al almacen del usuario
+            this.almacenesSedePrincipal = [sede];
+          } else {
+            // Si es sede principal, traer todas las sedes de ese tipo
+            this.sedeService.getSedesPorTipo(this.sedePrincipal!.idTipoSede).subscribe({
+              next: (sedes) => {
+                this.almacenesSedePrincipal = sedes;
+                   this.cdr.detectChanges();
+              },
+              error: (err) => console.error('Error cargando sedes de tipo:', err),
+            });
+          }
+
+          // Patch del formulario
+          this.formularioAsignarBien.patchValue({
+            idAlmacen: this.idAlmacen,
+            idBienes: this.bienEncontrado?.id_Bienes ?? null,
+          });
+
+          this.cdr.detectChanges();
+        },
+        error: (err) => console.error('Error cargando tipos de sede:', err),
+      });
+    },
+    error: (err) => console.error('Error al cargar la sede del almacén:', err),
+  });
+
+  // Suscripción al control de búsqueda de empleado
+  this.textoEmpleadoCtrl.valueChanges.subscribe((valor) => {
+    this.textoEmpleado = valor || '';
+    this.buscarEmpleado();
+  });
+}
+
 
   // Cargar tipos de sede
   cargarTipos() {
@@ -114,41 +145,41 @@ sedePrincipal: TipoSedeDto | null=null;
     });
   }
 
-cargarSedePrincipal() {
-  this.sedeService.getTipos().subscribe({
-    next: (tipos) => {
-      const sedePrincipalEncontrada = tipos.find(tipo => 
-        tipo.nombre.toLowerCase().includes('principal') || 
-        tipo.nombre.toLowerCase().includes('pincipal')
-      );
-      
-      this.sedePrincipal = sedePrincipalEncontrada || null;
-      
-      if (this.sedePrincipal) {
-        this.sedeService.getSedesPorTipo(this.sedePrincipal.idTipoSede).subscribe({
-          next: (sedes) => {
-            this.almacenesSedePrincipal = sedes;
-            
-            // ✅ Seleccionar automáticamente el primer almacén
-            if (this.almacenesSedePrincipal.length > 0) {
-              this.formularioAsignarBien.patchValue({
-                idAlmacen: this.almacenesSedePrincipal[0].idSede
-              });
-            }
-            
-            this.cdr.detectChanges();
-          },
-          error: (err) => console.error('Error cargando almacenes:', err)
-        });
-      } else {
-        console.warn('⚠️ No se encontró la sede principal');
-        this.almacenesSedePrincipal = [];
-      }
-    },
-    error: (err) => console.error('Error cargando tipos:', err)
-  });
-}
+  cargarSedePrincipal() {
+    this.sedeService.getTipos().subscribe({
+      next: (tipos) => {
+        const sedePrincipalEncontrada = tipos.find(
+          (tipo) =>
+            tipo.nombre.toLowerCase().includes('principal') ||
+            tipo.nombre.toLowerCase().includes('pincipal'),
+        );
 
+        this.sedePrincipal = sedePrincipalEncontrada || null;
+
+        if (this.sedePrincipal) {
+          this.sedeService.getSedesPorTipo(this.sedePrincipal.idTipoSede).subscribe({
+            next: (sedes) => {
+              this.almacenesSedePrincipal = sedes;
+
+              // ✅ Seleccionar automáticamente el primer almacén
+              if (this.almacenesSedePrincipal.length > 0) {
+                this.formularioAsignarBien.patchValue({
+                  idAlmacen: this.almacenesSedePrincipal[0].idSede,
+                });
+              }
+
+              this.cdr.detectChanges();
+            },
+            error: (err) => console.error('Error cargando almacenes:', err),
+          });
+        } else {
+          console.warn('⚠️ No se encontró la sede principal');
+          this.almacenesSedePrincipal = [];
+        }
+      },
+      error: (err) => console.error('Error cargando tipos:', err),
+    });
+  }
 
   // Cuando cambia el tipo de sede
   onTipoChange() {
@@ -224,33 +255,31 @@ cargarSedePrincipal() {
   }
 
   // Asignar bien
-  onAsignarBien() {
-    console.log('🚦 Estado del formulario:', this.formularioAsignarBien.valid);
-    console.log('📋 Valores al intentar enviar:', this.formularioAsignarBien.value);
-    if (this.formularioAsignarBien.invalid) {
-      this.mensajeService.error('Complete todos los campos requeridos');
-      return;
-    }
-
-    const asignacion: CreateAsignarBienDto = {
-      idBienes: this.formularioAsignarBien.value.idBienes,
-      idEmpleado: this.formularioAsignarBien.value.idEmpleado,
-      idAlmacen: this.formularioAsignarBien.value.idAlmacen,
-      cantidadEntregada: this.formularioAsignarBien.value.cantidadEntregada,
-      fechaAsignacion: this.formularioAsignarBien.value.fechaAsignacion,
-      fechaDevolucion: this.formularioAsignarBien.value.fechaDevolucion,
-    };
-    console.log('📦 Datos que se envían al backend:', asignacion);
-
-    this.asignarBienService.createAsignacion(asignacion).subscribe({
-      next: () => {
-        if (this.bienEncontrado) {
-          this.bienEncontrado.cantidadTotal -= asignacion.cantidadEntregada;
-        }
-        this.mensajeService.exito('Bien asignado correctamente ✅');
-        this.activeModal.close(asignacion);
-      },
-      error: () => this.mensajeService.error('No se pudo asignar el bien ❌'),
-    });
+onAsignarBien() {
+  if (this.formularioAsignarBien.invalid) {
+    this.mensajeService.error('Complete todos los campos requeridos');
+    return;
   }
+
+  const asignacion: CreateAsignarBienDto = {
+    idBienes: this.formularioAsignarBien.value.idBienes,
+    idEmpleado: this.formularioAsignarBien.value.idEmpleado,
+    idAlmacen: this.idAlmacen, // ✅ Se usa el almacen logueado
+    cantidadEntregada: this.formularioAsignarBien.value.cantidadEntregada,
+    fechaAsignacion: this.formularioAsignarBien.value.fechaAsignacion,
+    fechaDevolucion: this.formularioAsignarBien.value.fechaDevolucion,
+  };
+
+  this.asignarBienService.createAsignacion(asignacion).subscribe({
+    next: () => {
+      if (this.bienEncontrado) {
+        this.bienEncontrado.cantidadTotal -= asignacion.cantidadEntregada;
+      }
+      this.mensajeService.exito('Bien asignado correctamente ✅');
+      this.activeModal.close(asignacion);
+    },
+    error: () => this.mensajeService.error('No se pudo asignar el bien ❌'),
+  });
+}
+
 }

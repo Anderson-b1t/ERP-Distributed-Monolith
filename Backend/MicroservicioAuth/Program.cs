@@ -23,6 +23,13 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ILoginLogsService, LoginLogsService>();
 builder.Services.AddScoped<IPasswordResetsService, PasswordResetsService>();
 
+// 🔹 Registrar HttpClient para comunicarse con el microservicio de Recursos Humanos
+builder.Services.AddHttpClient("RHService", client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7264/"); // URL base del microservicio RH
+    client.DefaultRequestHeaders.Add("Accept", "application/json");
+});
+
 // 🔹 JWT Authentication
 var secretKey = builder.Configuration["Jwt:Key"]; // Obtener la clave desde la configuración
 var issuer = builder.Configuration["Jwt:Issuer"]; // Obtener el Issuer desde la configuración

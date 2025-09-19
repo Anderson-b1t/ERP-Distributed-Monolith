@@ -16,7 +16,8 @@ namespace Microservicio_Inventarios_Bienes.Service.IService
         Task<PagedResult<BienesSedeAlmacenDto>>
 GetPagedAsync(string? searchTerm, int? idAlmacen, DateTime? fechaInicio, DateTime? fechaFin, int page, int pageSize);
 
-
+        Task<PagedResult<BienesSedeAlmacenDto>> GetPagedConfirmadosAsync(
+     string? searchTerm, int? idAlmacen, DateTime? fechaInicio, DateTime? fechaFin, int page, int pageSize);
 
     }
 }

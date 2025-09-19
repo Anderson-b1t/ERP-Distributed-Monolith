@@ -51,5 +51,11 @@ namespace Microservicio_Inventarios_Bienes.Service
             return await _repository.GetPagedAsync(searchTerm, idAlmacen, fechaInicio, fechaFin, page, pageSize);
         }
 
+
+      public async  Task<PagedResult<BienesSedeAlmacenDto>> GetPagedConfirmadosAsync(
+     string? searchTerm, int? idAlmacen, DateTime? fechaInicio, DateTime? fechaFin, int page, int pageSize)
+        {
+            return await _repository.GetPagedConfirmadosAsync(searchTerm, idAlmacen, fechaInicio, fechaFin, page, pageSize);
+        }
     }
 }

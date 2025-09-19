@@ -12,40 +12,38 @@
 
 <div class="modal-body" *ngIf="bienEncontrado">
   <form [formGroup]="formularioAsignarBien" (ngSubmit)="onAsignarBien()">
-    <!-- Selección Tipo de Sede -->
+
+    <!-- Info de la sede obtenida por el idAlmacen del usuario logueado -->
     <div class="mb-3 alert alert-info" *ngIf="sedePrincipal">
-      <strong> {{ sedePrincipal.nombre }}</strong>
+      <strong>{{ sedePrincipal.nombre }}</strong>
       <div>Seleccione un almacén de esta sede</div>
     </div>
 
-    <!-- Selección Sede -->
+    <!-- Selector de almacenes de la sede del almacén logueado -->
+    <div class="mb-3">
+      <label for="almacenSelect" class="form-label">Almacén</label>
+      <select 
+        id="almacenSelect" 
+        class="form-select" 
+        formControlName="idAlmacen"
+        [disabled]="almacenesSedePrincipal.length === 0"
+      >
+        <option *ngFor="let almacen of almacenesSedePrincipal" [ngValue]="almacen.idSede">
+          {{ almacen.nombre }}
+        </option>
+      </select>
 
-    <!-- Selector de almacenes de la sede principal -->
- <div class="mb-3">
-  <label for="almacenSelect" class="form-label">Almacén</label>
-  <select 
-    id="almacenSelect" 
-    class="form-select" 
-    formControlName="idAlmacen"
-    [disabled]="almacenesSedePrincipal.length === 0"
-  >
-    <!-- Opcional: Remover la opción null si quieres selección automática -->
-    <!-- <option [ngValue]="null">-- Selecciona un almacén --</option> -->
-    <option *ngFor="let almacen of almacenesSedePrincipal" [ngValue]="almacen.idSede">
-      {{ almacen.nombre }}
-    </option>
-  </select>
-  
-  <div *ngIf="formularioAsignarBien.get('idAlmacen')?.invalid && 
-              formularioAsignarBien.get('idAlmacen')?.touched" 
-       class="text-danger mt-1">
-    ⚠️ Selecciona un almacén
-  </div>
-  
-  <div *ngIf="almacenesSedePrincipal.length === 0" class="text-info mt-1">
-    ⏳ Cargando almacenes...
-  </div>
-</div>
+      <div *ngIf="formularioAsignarBien.get('idAlmacen')?.invalid && 
+                  formularioAsignarBien.get('idAlmacen')?.touched" 
+           class="text-danger mt-1">
+        ⚠️ Selecciona un almacén
+      </div>
+
+      <div *ngIf="almacenesSedePrincipal.length === 0" class="text-info mt-1">
+        ⏳ Cargando almacenes...
+      </div>
+    </div>
+
     <!-- Búsqueda de Empleado -->
     <div class="mb-3">
       <label for="buscarEmpleado">Empleado (DNI o Nombre)</label>
@@ -57,7 +55,6 @@
         placeholder="Escribe DNI o nombre"
         autocomplete="off"
       />
-
       <ul class="list-group position-absolute" *ngIf="empleadosFiltrados.length > 0">
         <li
           *ngFor="let emp of empleadosFiltrados"

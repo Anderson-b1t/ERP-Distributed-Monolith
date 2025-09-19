@@ -47,5 +47,19 @@ namespace Microservicio_Infraestructura.Service
             return await _repository.GetByTipoSedeAsync(idTipo);
         }
 
+
+      
+       public async Task<IEnumerable<SedeDto>> GetSedesWithTipoAsync()
+
+        {
+            return await _repository.GetSedesWithTipoAsync();
+        }
+
+        
+        public async Task<SedeDto?> GetByAlmacenIdAsync(int idAlmacen)
+
+        {
+            return await _repository.GetByAlmacenIdAsync(idAlmacen);
+        }
     }
 }

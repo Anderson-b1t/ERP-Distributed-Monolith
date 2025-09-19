@@ -1,12 +1,14 @@
-﻿namespace Microservicio_Inventarios_Bienes.Service
-{
-    using Microservicio_Inventarios_Bienes.Dtos;
-    using Microservicio_Inventarios_Bienes.Repositories;
-    using Microservicio_Inventarios_Bienes.Repository.IRepository;
-    using Microservicio_Inventarios_Bienes.Service.IService;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
+﻿
+using Microservicio_Inventarios_Bienes.Dtos;
+using Microservicio_Inventarios_Bienes.Repositories;
+using Microservicio_Inventarios_Bienes.Repository.IRepository;
+using Microservicio_Inventarios_Bienes.Service.IService;
 
+
+
+namespace Microservicio_Inventarios_Bienes.Service
+{
+ 
     public class TipoBienService : ITipoBienService
     {
         private readonly ITipoBienRepository _repository;

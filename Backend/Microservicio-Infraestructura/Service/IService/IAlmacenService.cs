@@ -9,5 +9,7 @@ namespace Microservicio_Infraestructura.IService
         Task<int> CreateAsync(AlmacenDto almacen);
         Task<bool> UpdateAsync(AlmacenDto almacen);
         Task<bool> DeleteAsync(int id);
+        Task<IEnumerable<AlmacenDto>> GetAlmacenesCampamentosAsync();
+        
     }
 }

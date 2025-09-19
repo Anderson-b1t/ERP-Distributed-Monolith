@@ -110,5 +110,49 @@ namespace Microservicio_Infraestructura.Repository
             return sedes;
         }
 
+        public async Task<IEnumerable<SedeDto>> GetSedesWithTipoAsync()
+        {
+            var sql = @"
+        SELECT 
+            s.id_sede        AS IdSede,
+            s.nombre         AS Nombre,
+            s.id_tipo_sede   AS IdTipoSede,
+            s.direccion      AS Direccion,
+            s.fecha_apertura AS FechaApertura,
+            s.fecha_inicio   AS FechaInicio,
+            s.fecha_fin      AS FechaFin,
+            ts.nombre        AS TipoSedeNombre
+        FROM Sede s
+        INNER JOIN TipoSede ts ON s.id_tipo_sede = ts.id_tipo_sede;
+    ";
+
+            using var connection = _context.CreateConnection();
+            return await connection.QueryAsync<SedeDto>(sql);
+        }
+
+        public async Task<SedeDto?> GetByAlmacenIdAsync(int idAlmacen)
+        {
+            var sql = @"
+        SELECT 
+            s.id_sede        AS IdSede,
+            s.nombre         AS Nombre,
+            s.id_tipo_sede   AS IdTipoSede,
+            s.direccion      AS Direccion,
+            s.fecha_apertura AS FechaApertura,
+            s.fecha_inicio   AS FechaInicio,
+            s.fecha_fin      AS FechaFin,
+            ts.nombre        AS TipoSedeNombre
+        FROM Almacen a
+        INNER JOIN Sede s ON a.id_sede = s.id_sede
+        INNER JOIN TipoSede ts ON s.id_tipo_sede = ts.id_tipo_sede
+        WHERE a.id_almacen = @IdAlmacen;
+    ";
+
+            using var connection = _context.CreateConnection();
+            return await connection.QueryFirstOrDefaultAsync<SedeDto>(sql, new { IdAlmacen = idAlmacen });
+        }
+
+
+
     }
 }

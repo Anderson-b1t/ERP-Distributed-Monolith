@@ -11,6 +11,7 @@ import { SedeService } from '@/src/app/features/infraestructura/services/Sede.se
 import { AlmacenDto } from '@/src/app/features/infraestructura/Dto/Almcacen.Dto';
 import { BienCantidadDto, TransferirBienesDto } from '../../../../Dto/AsignarBienDto';
 import { AlmacenService } from '@/src/app/features/infraestructura/services/Almacen.service';
+import { AuthService } from '@/src/app/features/Aut/services/Auth.service';
 
 
 @Component({
@@ -165,7 +166,8 @@ export class ModalCampamentosAsignacion implements OnInit {
 
   constructor(
     public activeModal: NgbActiveModal,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+       private authService: AuthService
   ) {}
 
   ngOnInit() {
@@ -187,6 +189,7 @@ export class ModalCampamentosAsignacion implements OnInit {
   // Método para cargar y filtrar almacenes
   cargarAlmacenesFiltrados() {
     this.cargandoAlmacenes = true;
+    
     
     // Primero cargar todos los almacenes
     this.almacenService.getAll().subscribe({
@@ -277,57 +280,84 @@ export class ModalCampamentosAsignacion implements OnInit {
            algunaCantidadValida;
   }
 
-  realizarTransferencia() {
-    if (!this.formularioValido()) {
-      this.mensajeService.error('Complete todos los campos requeridos');
-      return;
-    }
+realizarTransferencia() {
 
-    this.cargando = true;
-    this.mensajeError = '';
 
-    // Preparar DTO para la transferencia
-    const bienesTransferir: BienCantidadDto[] = this.bienesSeleccionados
-      .map((bien, index) => ({
-        idBien: bien.id_Bienes,
-        cantidad: this.cantidadesTransferir[index]
-      }))
-      .filter(bien => bien.cantidad > 0);
+console.log('Formulario válido:', this.formularioValido());
+console.log('bienesSeleccionados:', this.bienesSeleccionados);
+console.log('cantidadesTransferir:', this.cantidadesTransferir);
+console.log('almacenOrigenId:', this.almacenOrigenId);
+console.log('almacenDestinoId:', this.almacenDestinoId);
 
-    if (bienesTransferir.length === 0) {
-      this.mensajeService.error('Seleccione al menos una cantidad válida');
-      this.cargando = false;
-      return;
-    }
 
-    const transferenciaDto: TransferirBienesDto = {
-      idAlmacenOrigen: this.almacenOrigenId!,
-      idAlmacenDestino: this.almacenDestinoId!,
-      bienes: bienesTransferir
-    };
 
-    // Realizar transferencia en bloque
-    this.asignarBienService.transferirBienesEnBloque(transferenciaDto).subscribe({
-      next: (response) => {
-        this.cargando = false;
-        this.mensajeService.exito('Transferencia realizada con éxito');
-        
-        const resultado = {
-          exitoso: true,
-          mensaje: response.mensaje,
-          transferencia: transferenciaDto,
-          fecha: this.fechaTransferencia
-         
-        };
-        
-        this.activeModal.close(resultado);
-      },
-      error: (error) => {
-        this.cargando = false;
-        this.mensajeError = error.error?.mensaje || 'Error al realizar la transferencia';
-        this.mensajeService.error(this.mensajeError);
-        console.error('Error en transferencia:', error);
-      }
-    });
+  // 1️⃣ Validar formulario
+  if (!this.formularioValido()) {
+    this.mensajeService.error('Complete todos los campos requeridos y asegúrese de ingresar cantidades mayores a cero.');
+    return;
   }
+
+  this.cargando = true;
+  this.cdr.detectChanges();
+  this.mensajeError = '';
+
+  // 2️⃣ Obtener idEmpleado del AuthService
+  const idEmpleado = this.authService.getUsuarioActual()?.id_Empleado;
+  if (!idEmpleado) {
+    this.mensajeService.error('No se pudo determinar el empleado logueado');
+    this.cargando = false;
+    return;
+  }
+
+  // 3️⃣ Convertir IDs de almacén a número (por si vinieran como string)
+  const idAlmacenOrigenNum = Number(this.almacenOrigenId);
+  const idAlmacenDestinoNum = Number(this.almacenDestinoId);
+
+  // 4️⃣ Preparar lista de bienes a transferir (solo >0)
+  const bienesTransferir: BienCantidadDto[] = this.bienesSeleccionados
+    .map((bien, index) => ({
+      idBien: bien.id_Bienes,
+      cantidad: Number(this.cantidadesTransferir[index] || 0)
+    }))
+    .filter(bien => bien.cantidad > 0);
+
+  if (bienesTransferir.length === 0) {
+    this.mensajeService.error('Seleccione al menos una cantidad válida para transferir.');
+    this.cargando = false;
+    return;
+  }
+
+  // 5️⃣ Construir DTO final
+  const transferenciaDto: TransferirBienesDto = {
+    idAlmacenOrigen: idAlmacenOrigenNum,
+    idAlmacenDestino: idAlmacenDestinoNum,
+ 
+    bienes: bienesTransferir
+  };
+
+  console.log('DTO preparado para backend:', transferenciaDto);
+
+  // 6️⃣ Enviar al backend
+  this.asignarBienService.transferirBienesEnBloque(transferenciaDto).subscribe({
+    next: (response) => {
+      this.cargando = false;
+      this.cdr.detectChanges();
+      this.mensajeService.exito('Transferencia realizada con éxito');
+      this.activeModal.close({ 
+        exitoso: true, 
+        mensaje: response.mensaje || 'Transferencia completada', 
+        transferencia: transferenciaDto 
+      });
+    },
+    error: (error) => {
+      this.cargando = false;
+      this.cdr.detectChanges();
+      this.mensajeError = error.error?.mensaje || 'Error al realizar la transferencia';
+      this.mensajeService.error(this.mensajeError);
+      console.error('Error en transferencia:', error);
+    }
+  });
+}
+
+
 }

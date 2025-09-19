@@ -17,6 +17,8 @@
         public DateTime Fecha_Creacion { get; set; }
 
         public string Estado { get; set; } = "Activo";
+
+        public ICollection<UsuarioAlmacen> UsuarioAlmacenes { get; set; } = new List<UsuarioAlmacen>();
     }
 
 }

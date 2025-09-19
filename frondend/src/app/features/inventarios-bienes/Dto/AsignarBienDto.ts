@@ -37,8 +37,10 @@ export interface BienCantidadDto {
 export interface TransferirBienesDto {
   idAlmacenOrigen: number;
   idAlmacenDestino: number;
+
   bienes: BienCantidadDto[];
 }
+
 
 export interface PagedResponse<T> {
   data: T[];

@@ -71,5 +71,24 @@ namespace Microservicio_Infraestructura.Controllers
 
             return NoContent();
         }
+
+
+        [HttpGet("with-tipo")]
+        public async Task<ActionResult<IEnumerable<SedeDto>>> GetSedesWithTipo()
+        {
+            var sedes = await _service.GetSedesWithTipoAsync();
+            return Ok(sedes);
+        }
+
+        [HttpGet("por-almacen/{idAlmacen}")]
+        public async Task<ActionResult<SedeDto>> GetByAlmacen(int idAlmacen)
+        {
+            var sede = await _service.GetByAlmacenIdAsync(idAlmacen);
+            if (sede == null)
+                return NotFound(new { message = "No se encontró la sede para este almacén" });
+
+            return Ok(sede);
+        }
+
     }
 }

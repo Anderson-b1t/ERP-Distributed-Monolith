@@ -12,6 +12,7 @@ export class SedeService {
   private endpoint = environment.apiURL;
   private Urlbase = `${this.endpoint}tipoSede`;
   private Urlbase1 = `${this.endpoint}Sede/PorTipo`;
+   private Urlbase2 = `${this.endpoint}Sede/with-tipo`;
 
   constructor(private http: HttpClient) {}
 
@@ -22,4 +23,10 @@ export class SedeService {
   getSedesPorTipo(idTipo: number): Observable<SedeDto[]> {
     return this.http.get<SedeDto[]>(`${this.Urlbase1}/${idTipo}`);
   }
+   getSedesWithTipo(): Observable<SedeDto[]> {
+    return this.http.get<SedeDto[]>(`${this.Urlbase2}`);
+  }
+  getSedePorAlmacen(idAlmacen: number): Observable<SedeDto> {
+  return this.http.get<SedeDto>(`${this.endpoint}Sede/por-almacen/${idAlmacen}`);
+}
 }

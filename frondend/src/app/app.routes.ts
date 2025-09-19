@@ -38,15 +38,26 @@ export const routes: Routes = [
         data: { roles: ['Almacenero'] }, // 👈 Admin NO puede
       },
       // 👷‍♂️ Solo RRH (exclusivo)
-      // {
-      //   path: 'dashboard-rec-hum',
-      //   loadComponent: () =>
-      //     import('./features/recursos-humanos/pages/Dashboard-rec-hum/dashboard-rec-hum').then(
-      //       (m) => m.DashboardRecHum,
-      //     ),
-      //   canActivate: [RoleGuard],
-      //   data: { roles: ['RH'] }, // 👈 Admin NO puede
-      // },
+      {
+        path: 'dashboard-rec-hum',
+        loadComponent: () =>
+          import('./features/recursos-humanos/pages/Dashboard-rec-hum/dashboard-rec-hum').then(
+            (m) => m.DashboardRecHum,
+          ),
+        canActivate: [RoleGuard],
+        data: { roles: ['RH'] }, // 👈 Admin NO puede
+      },
+
+      // 👷‍♂️ Solo RRH (exclusivo)
+      {
+        path: 'dasboardCampamentos',
+        loadComponent: () =>
+          import('./features/Campamentos/pages/DasboardCampamentos/dasboardCampamentos').then(
+            (m) => m.DashboardAreaBienes,
+          ),
+        canActivate: [RoleGuard],
+        data: { roles: ['AlmaceneroCampamento'] }, // 👈 Admin NO puede
+      },
 
       // ✅ Compartido por Admin y Almacenero
       {
@@ -69,23 +80,23 @@ export const routes: Routes = [
               {
                 path: 'tablaRegistrobien',
                 loadComponent: () =>
-                  import('./features/inventarios-bienes/components/Tabla/tablaListadoBienes/tablaRegistrobien').then(
-                    (m) => m.TablaRegistrobienComponent,
-                  ),
+                  import(
+                    './features/inventarios-bienes/components/Tabla/tablaListadoBienes/tablaRegistrobien'
+                  ).then((m) => m.TablaRegistrobienComponent),
               },
-                {
+              {
                 path: 'tablaListadoAsignaciones',
                 loadComponent: () =>
-                  import('./features/inventarios-bienes/components/Tabla/TablaListadoAsignaciones/tablaListadoAsignaciones').then(
-                    (m) => m.TablaListadoAsignaciones,
-                  ),
+                  import(
+                    './features/inventarios-bienes/components/Tabla/TablaListadoAsignaciones/tablaListadoAsignaciones'
+                  ).then((m) => m.TablaListadoAsignaciones),
               },
               {
                 path: 'tablaListadoCampametos',
                 loadComponent: () =>
-                  import('./features/inventarios-bienes/components/Tabla/TablaListadoCampametos/tablaListadoCampametos').then(
-                    (m) => m.TablaListadoCampametos,
-                  ),
+                  import(
+                    './features/inventarios-bienes/components/Tabla/TablaListadoCampametos/tablaListadoCampametos'
+                  ).then((m) => m.TablaListadoCampametos),
               },
               {
                 path: 'requerimientos',
@@ -143,7 +154,8 @@ export const routes: Routes = [
               import(
                 './features/maquinarias-mantenimiento/components/TablaCombustible/TablaCombustible'
               ).then((m) => m.TablaCombustible),
-          },{
+          },
+          {
             path: 'tablaRepuestoInsumo',
             loadComponent: () =>
               import(
@@ -185,12 +197,69 @@ export const routes: Routes = [
                     './features/recursos-humanos/pages/Personal/ConfigurarPersonal/configurarPersonal'
                   ).then((m) => m.ConfigurarPersonal),
               },
-               {
+              {
                 path: 'sedes-areas',
                 loadComponent: () =>
+                  import('./features/recursos-humanos/pages/Personal/sedes-areas/sedes-areas').then(
+                    (m) => m.SedesAreas,
+                  ),
+              },
+            ],
+          },
+        ],
+      },
+
+      ///////Area Campamento
+      {
+        path: 'AreaCampamenos',
+        canActivate: [RoleGuard],
+        data: { roles: ['Administrador', 'AlmaceneroCampamento'] }, // Ambos roles pueden acceder al "padre"
+        children: [
+          {
+            // 🔹 Solo Administrador
+            path: 'areaCampamenosVistaAdmin',
+            canActivate: [RoleGuard],
+            data: { roles: ['Administrador'] }, // Se asegura de que solo admin acceda
+            loadComponent: () =>
+              import(
+                './features/Campamentos/pages/AreaCampamenos/AreaCampamentoVistaAdmin/areaCampamenosVistaAdmin'
+              ).then((m) => m.AreaCampamenosVistaAdminComponent),
+            children: [
+              { path: '', redirectTo: 'tablaCampamentoAdmin', pathMatch: 'full' },
+              {
+                path: 'tablaCampamentoAdmin',
+                loadComponent: () =>
                   import(
-                    './features/recursos-humanos/pages/Personal/sedes-areas/sedes-areas'
-                  ).then((m) => m.SedesAreas),
+                    './features/Campamentos/components/Tablas/TablasCampamentoAdmin/tablaCampamentoAdmin'
+                  ).then((m) => m.TablaCampamentoAdminComponet),
+              },
+            ],
+          },
+          {
+            // 🔹 Solo AlmaceneroCampamento
+            path: 'areaCampamenosVsitaAlmac',
+            canActivate: [RoleGuard],
+            data: { roles: ['AlmaceneroCampamento'] },
+            loadComponent: () =>
+              import(
+                './features/Campamentos/pages/AreaCampamenos/AreaCamVistaAlmaceneroCam/areaCampamenosVsitaAlmac'
+              ).then((m) => m.AreaCampamenosVistaAlmaceneroComponent),
+            children: [
+              { path: '', redirectTo: 'tablaCampamentoBienes', pathMatch: 'full' },
+              {
+                path: 'tablaCampamentoBienes',
+                loadComponent: () =>
+                  import(
+                    './features/Campamentos/components/Tablas/TablaCampamentoBienes/tablaCampamentoBienes'
+                  ).then((m) => m.TablaCampamentoBienesComponent),
+              },
+
+              {
+                path: 'tablaCampamentoBienesRecepcion',
+                loadComponent: () =>
+                  import(
+                    './features/Campamentos/components/Tablas/TablaCampamentoBienesRecepcion/tablaCampamentoBienesRecepcion'
+                  ).then((m) => m.TablaCampamentoBienesRecepcionCompont),
               },
             ],
           },

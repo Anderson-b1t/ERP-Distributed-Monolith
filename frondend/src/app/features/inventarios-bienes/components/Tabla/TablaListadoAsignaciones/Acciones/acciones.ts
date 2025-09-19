@@ -24,6 +24,7 @@ import { AlmacenDto } from '@/src/app/features/infraestructura/Dto/Almcacen.Dto'
 import { MensajeService } from '@/src/app/core/services/eventos.service';
 import { EmpleadosDto } from '@/src/app/features/Aut/Dto/EmpleadosDto';
 import { AsignarBienService } from '../../../../services/asignacion.service';
+import { RecepcionBienesService } from '../../../../services/RecepcionBienes.service';
 
 @Component({
   selector: 'app-modal-editar-asignacion',
@@ -54,20 +55,31 @@ export class ModalEditarAsignacionComponent implements OnInit {
   private fb = inject(FormBuilder);
   private cdr = inject(ChangeDetectorRef);
   private mensajeService = inject(MensajeService);
+  public serviceRecepcion = inject(RecepcionBienesService);
 
   ngOnInit(): void {
-   this.form = this.fb.group({
-    idEmpleado: [this.asignacion.idEmpleado, Validators.required],
-    idAlmacen: [this.asignacion.idAlmacen, Validators.required],
-    cantidadEntregada: [this.asignacion.cantidadEntregada, [Validators.required, Validators.min(1)]],
-    fechaAsignacion: [this.formatToInputDate(this.asignacion.fechaAsignacion), Validators.required],
-    fechaDevolucion: [this.asignacion.fechaDevolucion ? this.formatToInputDate(this.asignacion.fechaDevolucion) : ''],
-  });
+    this.form = this.fb.group({
+      idEmpleado: [this.asignacion.idEmpleado, Validators.required],
+      idAlmacen: [this.asignacion.idAlmacen, Validators.required],
+      cantidadEntregada: [
+        this.asignacion.cantidadEntregada,
+        [Validators.required, Validators.min(1)],
+      ],
+      fechaAsignacion: [
+        this.formatToInputDate(this.asignacion.fechaAsignacion),
+        Validators.required,
+      ],
+      fechaDevolucion: [
+        this.asignacion.fechaDevolucion
+          ? this.formatToInputDate(this.asignacion.fechaDevolucion)
+          : '',
+      ],
+    });
 
-  // Mostrar textoEmpleadoCtrl después de que Angular termine la verificación
-  setTimeout(() => {
-    this.textoEmpleadoCtrl.setValue(this.asignacion.nombreEmpleado);
-  });
+    // Mostrar textoEmpleadoCtrl después de que Angular termine la verificación
+    setTimeout(() => {
+      this.textoEmpleadoCtrl.setValue(this.asignacion.nombreEmpleado);
+    });
     console.log('Datos de la asignación que llegan de la tabla:', this.asignacion);
 
     // cargar tipos de sede y seleccionar los datos actuales
@@ -144,55 +156,44 @@ export class ModalEditarAsignacionComponent implements OnInit {
     });
   }
 
-seleccionarEmpleado(emp: EmpleadosDto) {
-  // 1️⃣ Actualizamos el idEmpleado en el FormGroup
-  this.form.patchValue({ idEmpleado: emp.id_Empleado });
+  seleccionarEmpleado(emp: EmpleadosDto) {
+    // 1️⃣ Actualizamos el idEmpleado en el FormGroup
+    this.form.patchValue({ idEmpleado: emp.id_Empleado });
 
-  // 2️⃣ Mostramos el nombre en el input de búsqueda
-  this.textoEmpleadoCtrl.setValue(`${emp.nombres} ${emp.apellidos} (${emp.dni})`);
+    // 2️⃣ Mostramos el nombre en el input de búsqueda
+    this.textoEmpleadoCtrl.setValue(`${emp.nombres} ${emp.apellidos} (${emp.dni})`);
 
-  // 3️⃣ Limpiamos la lista de sugerencias
-  this.empleadosFiltrados = [];
+    // 3️⃣ Limpiamos la lista de sugerencias
+    this.empleadosFiltrados = [];
 
-  this.cdr.detectChanges();
+    this.cdr.detectChanges();
 
-  console.log('Empleado seleccionado:', emp);            // Ver empleado seleccionado
-  console.log('FormGroup actualizado:', this.form.value); // Ver idEmpleado actualizado
-}
-
+    console.log('Empleado seleccionado:', emp); // Ver empleado seleccionado
+    console.log('FormGroup actualizado:', this.form.value); // Ver idEmpleado actualizado
+  }
 
   guardar() {
-  if (this.form.invalid) return;
+    if (this.form.invalid) return;
 
-  const dto: UpdateAsignarBienDto = {
-    idBienes: this.asignacion.idBienes,
-    idEmpleado: this.form.value.idEmpleado, // aquí ya estará actualizado
-    idAlmacen: this.form.value.idAlmacen,
-    cantidadEntregada: this.form.value.cantidadEntregada,
-    fechaAsignacion: this.form.value.fechaAsignacion,
-    fechaDevolucion: this.form.value.fechaDevolucion || null,
-  };
+    const dto: UpdateAsignarBienDto = {
+      idBienes: this.asignacion.idBienes,
+      idEmpleado: this.form.value.idEmpleado, // aquí ya estará actualizado
+      idAlmacen: this.form.value.idAlmacen,
+      cantidadEntregada: this.form.value.cantidadEntregada,
+      fechaAsignacion: this.form.value.fechaAsignacion,
+      fechaDevolucion: this.form.value.fechaDevolucion || null,
+    };
 
-  console.log('Datos que se van a enviar para actualizar:', dto);
-
-  this.mensajeService.exito('Se actualizó con éxito la asignación');
-  this.activeModal.close(dto);
-}
+    console.log('Datos que se van a enviar para actualizar:', dto);
+    this.serviceRecepcion.getStockBajo();
+    this.mensajeService.exito('Se actualizó con éxito la asignación');
+    this.activeModal.close(dto);
+  }
 
   private formatToInputDate(fecha: string): string {
     return new Date(fecha).toISOString().slice(0, 16); // yyyy-MM-ddTHH:mm
   }
 }
-
-
-
-
-
-
-
-
-
-
 
 @Component({
   selector: 'app-modal-eliminar-asignacion',
@@ -208,6 +209,7 @@ export class ModalEliminarAsignacionComponent {
   private asignarBienService = inject(AsignarBienService);
   public activeModal = inject(NgbActiveModal);
   private mensajeService = inject(MensajeService);
+  public serviceRecepcion = inject(RecepcionBienesService);
 
   cancelar() {
     this.activeModal.dismiss();
@@ -222,7 +224,8 @@ export class ModalEliminarAsignacionComponent {
       next: () => {
         this.cargando = false;
         this.activeModal.close(true); // enviamos true para indicar que se eliminó
-        this.mensajeService.exito("se elimino correctamente");
+        this.serviceRecepcion.getStockBajo();
+        this.mensajeService.exito('se elimino correctamente');
       },
       error: (err) => {
         console.error('Error eliminando la asignación:', err);
@@ -232,4 +235,3 @@ export class ModalEliminarAsignacionComponent {
     });
   }
 }
-

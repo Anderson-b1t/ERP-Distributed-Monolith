@@ -73,5 +73,12 @@ namespace Microservicio_Infraestructura.Controllers
             // ⚡ Aquí devolvemos 204, pero tu middleware lo convierte a JSON con 200 ✅
             return NoContent();
         }
+
+        [HttpGet("almacenesCampamentos")]
+        public async Task<IActionResult> GetAlmacenesCampamentos()
+        {
+            var result = await _almacenService.GetAlmacenesCampamentosAsync();
+            return Ok(result);
+        }
     }
 }

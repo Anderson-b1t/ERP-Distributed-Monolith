@@ -50,19 +50,32 @@ onSubmit(): void {
       // Guardar token y emitir rol
       this.authService.setToken(response.token);
 
-      // Redirigir solo después de emitir rol
       const role = this.authService.getRole();
+
       setTimeout(() => {
-        if (role === 'Administrador') {
-          this.router.navigate(['/dashboard']);
-        } else if (role === 'Almacenero') {
-          this.router.navigate(['/dashboardAreaBienes']);
-          console.log("ver"+role)
-        }else if (role === 'RH') {
-          this.router.navigate(['/dashboard-rec-hum']);
-          console.log("ver"+role)
-        } else {
-          this.router.navigate(['/Aut']);
+        switch (role) {
+          case 'Administrador':
+            // Dashboard general del Admin
+            this.router.navigate(['/dashboard']);
+            break;
+
+          case 'Almacenero':
+            // Dashboard de área de bienes
+            this.router.navigate(['/dashboardAreaBienes']);
+            break;
+
+          case 'RH':
+            // Dashboard de Recursos Humanos
+            this.router.navigate(['/dashboard-rec-hum']);
+            break;
+          case 'AlmaceneroCampamento':
+            // Dashboard del área de campamentos, redirige según su almacén
+            this.router.navigate(['/dasboardCampamentos']);
+            break;
+
+          default:
+            this.router.navigate(['/Aut']);
+            break;
         }
       }, 0);
     },
@@ -78,5 +91,6 @@ onSubmit(): void {
     },
   });
 }
+
 
 }

@@ -27,6 +27,14 @@
       </a>
     </li>
 
+     <!-- SOLO Area Campamento -->
+    <li class="nav-item" *ngIf="role === 'AlmaceneroCampamento'">
+      <a class="nav-link text-white" routerLink="/dasboardCampamentos">
+        <i class="bi bi-speedometer2 me-2"></i>
+        <span class="link-text">Dashboard Área Campamento</span>
+      </a>
+    </li>
+
 
 
 
@@ -44,11 +52,18 @@
       </a>
     </li>
 
-    <!-- Solo administrador u otros roles -->
-    <li class="nav-item" *ngIf="role === 'Administrador'">
-      <a class="nav-link text-white" routerLink="/area-campamento">
+    <!-- Solo administrador  -->
+    <li class="nav-item" *ngIf="role === 'Administrador' ">
+      <a class="nav-link text-white" routerLink="/AreaCampamenos/areaCampamenosVistaAdmin">
         <i class="bi bi-house-door me-2"></i>
-        <span class="link-text">Área de Campamentos</span>
+        <span class="link-text">Área de Campamentos </span>
+      </a>
+    </li>
+ <!-- Solo AlmaceneroCampamento  -->
+       <li class="nav-item" *ngIf="role === 'AlmaceneroCampamento'">
+      <a class="nav-link text-white" routerLink="/AreaCampamenos/areaCampamenosVsitaAlmac">
+        <i class="bi bi-house-door me-2"></i>
+        <span class="link-text">Área de Campamentos </span>
       </a>
     </li>
 

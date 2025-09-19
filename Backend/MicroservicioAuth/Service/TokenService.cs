@@ -12,7 +12,7 @@ namespace MicroservicioAuth.Service
         private static string Audience = "ERP-IndustriaMadRichar&Dominick";
         private static int ExpirationMinutes = 50;
 
-        public static string GenerateToken(int idUsuario, string nombreUsuario, string rol, int idEmpleado, int? idArea)
+        public static string GenerateToken(int idUsuario, string nombreUsuario, string rol, int idEmpleado, int? idArea, int? idAlmacen = null)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
             var key = Encoding.ASCII.GetBytes(SecretKey);
@@ -27,6 +27,9 @@ namespace MicroservicioAuth.Service
 
             if (idArea.HasValue)
                 claims.Add(new Claim("id_area", idArea.Value.ToString()));
+
+            if (idAlmacen.HasValue)
+                claims.Add(new Claim("id_almacen", idAlmacen.Value.ToString())); 
 
             var tokenDescriptor = new SecurityTokenDescriptor
             {

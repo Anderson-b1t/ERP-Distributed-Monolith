@@ -158,10 +158,10 @@
 
 
         public async Task<bool> TransferirBienesEnBloqueAsync(
-      TransferirBienesDto dto,
-      string usuario,
-      int idEmpleado,
-      int idArea)
+         TransferirBienesDto dto,
+         string usuario,
+         int idEmpleado,
+         int idArea)
         {
             using var connection = _context.CreateConnection();
 
@@ -178,7 +178,7 @@
             parameters.Add("@IdAlmacenOrigen", dto.IdAlmacenOrigen);
             parameters.Add("@IdAlmacenDestino", dto.IdAlmacenDestino);
             parameters.Add("@Usuario", usuario);
-            parameters.Add("@IdEmpleado", idEmpleado);
+            parameters.Add("@IdEmpleado", idEmpleado); // 🔹 usar el parámetro recibido
             parameters.Add("@IdArea", idArea);
             parameters.Add("@Bienes", table.AsTableValuedParameter("BienCantidadType"));
 

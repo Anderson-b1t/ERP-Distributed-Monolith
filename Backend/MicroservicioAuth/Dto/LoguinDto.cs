@@ -15,6 +15,9 @@
         public int? IdArea { get; set; } 
 
         public string Token { get; set; } = null!;
+
+        public int? IdAlmacen { get; set; } 
+
     }
 
    

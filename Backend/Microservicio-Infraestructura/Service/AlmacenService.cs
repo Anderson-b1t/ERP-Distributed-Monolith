@@ -1,6 +1,7 @@
-﻿using Microservicio_Infraestructura.IService;
+﻿using Microservicio_Infraestructura.Dto;
 using Microservicio_Infraestructura.IRepository;
-using Microservicio_Infraestructura.Dto;
+using Microservicio_Infraestructura.IService;
+using Microservicio_Infraestructura.Repository;
 
 namespace Microservicio_Infraestructura.Service
 {
@@ -37,5 +38,11 @@ namespace Microservicio_Infraestructura.Service
         {
             return await _almacenRepository.DeleteAsync(id);
         }
+
+
+        public async Task<IEnumerable<AlmacenDto>> GetAlmacenesCampamentosAsync() { 
+
+                 return await _almacenRepository.GetAlmacenesCampamentosAsync();
     }
+}
 }

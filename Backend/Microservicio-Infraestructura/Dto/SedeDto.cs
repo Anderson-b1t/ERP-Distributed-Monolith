@@ -9,7 +9,8 @@
         public DateTime? FechaApertura { get; set; }
         public DateTime? FechaInicio { get; set; }
         public DateTime? FechaFin { get; set; }
-       
+        public string TipoSedeNombre { get; set; } = string.Empty;
+
     }
 
     public class CreateSedeDto

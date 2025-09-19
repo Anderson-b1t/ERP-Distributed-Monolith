@@ -1,9 +1,12 @@
-﻿namespace Microservicio_Inventarios_Bienes.Repository.IRepository
-{
-    using Microservicio_Inventarios_Bienes.Dtos;
-    using System.Collections.Generic;
-    using System.Threading.Tasks;
+﻿
 
+using Microservicio_Inventarios_Bienes.Dtos;
+
+
+
+
+namespace Microservicio_Inventarios_Bienes.Repository.IRepository
+{
     public interface IStockRepository
     {
         Task<IEnumerable<StockDto>> GetAllAsync();

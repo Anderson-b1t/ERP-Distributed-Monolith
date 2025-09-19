@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { jwtDecode } from 'jwt-decode';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
 import { LoginRequestDto, LoginResponseDto } from 'src/app/features/Aut/Dto/LoguinDto';
@@ -19,9 +19,8 @@ interface JwtPayload {
 export class AuthService {
   private readonly TOKEN_KEY = 'token';
   private readonly API_URL = `${environment.apiURL}auth/login`;
-
   private readonly url = `${environment.apiURL}Usuarios`;
-
+  private almacenIdKey = 'idAlmacen';
 
   private roleSubject = new BehaviorSubject<string>(''); // Inicial vacío
   public role$ = this.roleSubject.asObservable();
@@ -37,18 +36,29 @@ export class AuthService {
   ) {
     const token = this.getToken();
     if (token && !this.isTokenExpired(token)) {
-      const role = this.formatRole(this.getRoleFromToken());
+      const role = this.getRoleFromToken();
       this.roleSubject.next(role);
       this.cargarUsuario();
     }
   }
 
+ setAuthData(auth: any) {
+    if (auth.idAlmacen) {
+      localStorage.setItem(this.almacenIdKey, auth.idAlmacen.toString());
+    }
+    if (auth.token) {
+      this.setToken(auth.token);
+    }
+  }
+  getIdAlmacen(): number | null {
+    const id = localStorage.getItem(this.almacenIdKey);
+    return id ? Number(id) : null;
+  }
 
   getUsuarioActual(): UsuariosDto | null {
-  return this.usuarioSubject.value;
-}
+    return this.usuarioSubject.value;
+  }
 
-  
   cargarUsuario() {
     this.http.get<UsuariosDto>(`${environment.apiURL}usuarios/me`).subscribe({
       next: (user) => this.usuarioSubject.next(user),
@@ -63,14 +73,27 @@ export class AuthService {
   actualizarUsuario(data: UsuariosDto) {
     this.usuarioSubject.next(data);
   }
-
+  
   login(credentials: LoginRequestDto) {
-    return this.http.post<LoginResponseDto>(this.API_URL, credentials);
+    return this.http.post<LoginResponseDto>(this.API_URL, credentials).pipe(
+      tap((res) => {
+        // 🔹 Guardar token y rol
+        this.setToken(res.token);
+
+        // 🔹 Guardar idAlmacen
+        if (res.idAlmacen) {
+          this.setAuthData(res);
+        }
+
+        // 🔹 Opcional: cargar datos de usuario
+        this.cargarUsuario();
+      })
+    );
   }
 
   setToken(token: string): void {
     localStorage.setItem(this.TOKEN_KEY, token);
-    const role = this.formatRole(this.getRoleFromToken());
+    const role = this.getRoleFromToken();
     this.roleSubject.next(role);
   }
 
@@ -83,7 +106,7 @@ export class AuthService {
     this.roleSubject.next('');
     this.usuarioSubject.next(null);
 
-    this.router.navigate(['/login']);
+    this.router.navigate(['/Aut']);
   }
 
   private getRoleFromToken(): string {
@@ -96,11 +119,9 @@ export class AuthService {
       return '';
     }
   }
-
   getRole(): string {
-    return this.formatRole(this.getRoleFromToken());
+    return this.getRoleFromToken();
   }
-
   isTokenExpired(token: string): boolean {
     try {
       const decoded = jwtDecode<JwtPayload>(token);
@@ -108,10 +129,6 @@ export class AuthService {
     } catch {
       return true;
     }
-  }
-
-  private formatRole(role: string): string {
-    return role ? role.charAt(0).toUpperCase() + role.slice(1).toLowerCase() : '';
   }
 
   private getIdFromToken(): number | null {

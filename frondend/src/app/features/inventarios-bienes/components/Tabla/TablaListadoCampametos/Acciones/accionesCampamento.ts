@@ -20,14 +20,19 @@ import { SedeService } from '@/src/app/features/infraestructura/services/Sede.se
 import { TipoSedeDto } from '@/src/app/features/infraestructura/Dto/TipoSedeDto';
 import { SedeDto } from '@/src/app/features/infraestructura/Dto/SedeDto';
 import { AlmacenDto } from '@/src/app/features/infraestructura/Dto/Almcacen.Dto';
-import { MensajeService } from '@/src/app/core/services/eventos.service';
+
 import { EmpleadosDto } from '@/src/app/features/Aut/Dto/EmpleadosDto';
 import { AsignarBienService } from '../../../../services/asignacion.service';
-import { BienesSedeAlmacenDto, UpdateBienesSedeAlmacenDto } from '../../../../Dto/BienessedealmacenDto';
+import {
+  BienesSedeAlmacenDto,
+  UpdateBienesSedeAlmacenDto,
+} from '../../../../Dto/BienessedealmacenDto';
 import { BienesSedeAlmacenService } from '../../../../services/bienessedealmacen.service';
-
+import { finalize } from 'rxjs/operators';
+import { MensajeService } from '../../../../services/eventos.service';
+import { RecepcionBienesService } from '../../../../services/RecepcionBienes.service';
 @Component({
-  selector: 'app-modal-editar-asignacionCampamento',
+  selector: 'app-ModaleditarCampamento',
   standalone: true,
   imports: [
     CommonModule,
@@ -37,12 +42,10 @@ import { BienesSedeAlmacenService } from '../../../../services/bienessedealmacen
     NgbTypeaheadModule,
     NgbPaginationModule,
   ],
-  templateUrl: './Modaleditar.html',
+  templateUrl: './ModaleditarCampamento.html',
 })
 export class ModalEditarAsignaCampamentocionComponent implements OnInit {
-
   @Input() asignacion!: BienesSedeAlmacenDto;
-
 
   form!: FormGroup;
   empleadosFiltrados: any[] = [];
@@ -51,29 +54,30 @@ export class ModalEditarAsignaCampamentocionComponent implements OnInit {
   sedes: SedeDto[] = [];
   almacenes: AlmacenDto[] = [];
 
- 
   private sedeService = inject(SedeService);
   public activeModal = inject(NgbActiveModal);
-  private bienesSedeAlmacenService=inject(BienesSedeAlmacenService);
+  private bienesSedeAlmacenService = inject(BienesSedeAlmacenService);
   private fb = inject(FormBuilder);
   private cdr = inject(ChangeDetectorRef);
   private mensajeService = inject(MensajeService);
-
-
+   public serviceRecepcion = inject(RecepcionBienesService);
 
   ngOnInit(): void {
-  this.form = this.fb.group({
-    idBienes: [this.asignacion.idBienes, Validators.required],
-    idAlmacen: [this.asignacion.idAlmacen, Validators.required],
-    cantidad: [this.asignacion.cantidad, [Validators.required, Validators.min(1)]],
-    fechaAsignacion: [this.formatToInputDate(this.asignacion.fechaAsignacion), Validators.required],
-    estado: [this.asignacion.estado, Validators.required],
-  });
+    this.form = this.fb.group({
+      idBienes: [this.asignacion.idBienes, Validators.required],
+      idAlmacen: [this.asignacion.idAlmacen, Validators.required],
+      cantidad: [this.asignacion.cantidad, [Validators.required, Validators.min(1)]],
+      fechaAsignacion: [
+        this.formatToInputDate(this.asignacion.fechaAsignacion),
+        Validators.required,
+      ],
+      estado: [this.asignacion.estado, Validators.required],
+    });
 
-  console.log('Asignación recibida:', this.asignacion);
-}
+    console.log('Asignación recibida:', this.asignacion);
+  }
 
-onTipoChange(event: Event) {
+  onTipoChange(event: Event) {
     const select = event.target as HTMLSelectElement;
     const tipoId = Number(select.value);
 
@@ -93,46 +97,44 @@ onTipoChange(event: Event) {
     });
   }
 
+  guardar() {
+    if (this.form.invalid) return;
 
-guardar() {
-  if (this.form.invalid) return;
+    const dto: UpdateBienesSedeAlmacenDto = {
+      idBsa: this.asignacion.idBsa,
+      idBienes: this.form.value.idBienes,
+      idAlmacen: this.form.value.idAlmacen,
+      cantidad: this.form.value.cantidad,
+      fechaAsignacion: new Date(this.form.value.fechaAsignacion).toISOString(),
+      estado: this.form.value.estado,
+    };
 
-  const dto: UpdateBienesSedeAlmacenDto = {
-    idBsa: this.asignacion.idBsa,
-    idBienes: this.form.value.idBienes,
-    idAlmacen: this.form.value.idAlmacen,
-    cantidad: this.form.value.cantidad,
-    fechaAsignacion: this.form.value.fechaAsignacion,
-    estado: this.form.value.estado,
-  };
+    console.log('DTO a enviar:', dto);
 
-  console.log('DTO a enviar:', dto);
-
-  this.bienesSedeAlmacenService.update(dto.idBsa, dto).subscribe({
-    next: () => {
-      this.mensajeService.exito('Se actualizó con éxito la asignación');
-      this.activeModal.close(dto);
-    },
-    error: (err) => {
-      console.error('Error en update:', err);
-      this.mensajeService.error('Error al actualizar la asignación');
-    },
-  });
-}
-
+    this.bienesSedeAlmacenService.update(dto.idBsa, dto).subscribe({
+      next: (mensaje) => {
+        console.log('Respuesta del back:', mensaje);
+        this.serviceRecepcion.getStockBajo();
+        this.mensajeService.exito(mensaje); // Usa lo que diga el API
+        this.activeModal.close(dto);
+      },
+      error: (err) => {
+        console.error('Error en update:', err);
+        this.mensajeService.error('Error al actualizar la asignación');
+      },
+    });
+  }
 
   private formatToInputDate(fecha: string): string {
-    return new Date(fecha).toISOString().slice(0, 16); 
+    return new Date(fecha).toISOString().slice(0, 16);
   }
 }
 
-
-
 @Component({
-  selector: 'app-modal-eliminar-asignacion',
- standalone: true,
+  selector: 'app-ModalEliminarCampamento',
+  standalone: true,
   imports: [CommonModule, NgbModule],
-  templateUrl: './ModalEliminar.html',
+  templateUrl: './ModalEliminarCampamento.html',
 })
 export class ModalEliminarAsignacionCampamentoComponent {
   @Input() asignacion!: BienesSedeAlmacenDto;
@@ -142,8 +144,8 @@ export class ModalEliminarAsignacionCampamentoComponent {
   private bienesSedeAlmacenService = inject(BienesSedeAlmacenService);
   public activeModal = inject(NgbActiveModal);
   private mensajeService = inject(MensajeService);
-
- 
+  private cdr = inject(ChangeDetectorRef);
+    public serviceRecepcion = inject(RecepcionBienesService);
 
   cancelar() {
     this.activeModal.dismiss();
@@ -153,21 +155,23 @@ export class ModalEliminarAsignacionCampamentoComponent {
     if (!this.asignacion) return;
 
     this.cargando = true;
+    this.cdr.markForCheck();
 
     this.bienesSedeAlmacenService.delete(this.asignacion.idBsa).subscribe({
       next: () => {
         this.cargando = false;
+        this.cdr.detectChanges();
+        this.activeModal.close(true);
+        this.serviceRecepcion.getStockBajo();
         this.mensajeService.exito('Se eliminó correctamente la asignación');
-        this.activeModal.close(true); 
       },
       error: (err) => {
-        console.error('Error eliminando la asignación:', err);
+        console.error('[Modal] Error eliminando la asignación:', err);
         this.cargando = false;
-        this.mensajeService.error('No se pudo eliminar la asignación.');
+        this.cdr.detectChanges();
+        this.activeModal.close(false);
+        this.mensajeService.error('No se pudo eliminar la asignación');
       },
     });
   }
-
-
-
 }

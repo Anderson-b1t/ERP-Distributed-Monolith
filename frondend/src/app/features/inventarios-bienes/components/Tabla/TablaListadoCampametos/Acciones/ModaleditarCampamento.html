@@ -31,12 +31,10 @@
   </div>
 
   <div class="mb-3">
-    <label class="form-label">Estado</label>
-    <select class="form-select" formControlName="estado">
-      <option value="Activo">Activo</option>
-      <option value="Inactivo">Inactivo</option>
-    </select>
-  </div>
+  <label class="form-label">Estado</label>
+  <input type="text" class="form-control" [value]="asignacion.estado" disabled />
+</div>
+
 </div>
 
 

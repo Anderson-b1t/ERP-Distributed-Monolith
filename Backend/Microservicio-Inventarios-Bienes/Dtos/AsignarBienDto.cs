@@ -34,10 +34,12 @@
 
     public class TransferirBienesDto
     {
-        public int IdAlmacenOrigen { get; set; }   //  Origen
-        public int IdAlmacenDestino { get; set; }  //  Destino
+        public int IdAlmacenOrigen { get; set; }   // Origen
+        public int IdAlmacenDestino { get; set; }  // Destino
+        public int IdEmpleado { get; set; }        // 🔹 agregar
         public List<BienCantidadDto> Bienes { get; set; } = new List<BienCantidadDto>();
     }
+
 
     public class BienCantidadDto
     {

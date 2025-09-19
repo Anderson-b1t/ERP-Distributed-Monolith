@@ -1,0 +1,86 @@
+<!-- Sub-navbar -->
+<nav class="navbar navbar-expand-lg shadow-sm px-3 custom-navbar">
+  <div class="container-fluid">
+    <!-- Logo -->
+    <a class="navbar-brand fw-bold d-flex align-items-center text-white">
+      <i class="fa-solid fa-campground me-2"></i>
+      <span>Área Campamentos</span>
+    </a>
+
+    <!-- Botón responsive -->
+    <button
+      class="navbar-toggler bg-light"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarContent"
+      aria-controls="navbarContent"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Contenido colapsable -->
+    <div class="collapse navbar-collapse" id="navbarContent">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <!-- Almacén -->
+        <li class="nav-item dropdown me-3">
+          <a class="nav-link nav-hover text-white" role="button" routerLink="/AreaCampamenos/areaCampamenosVsitaAlmac/tablaCampamentoBienes">
+            <i class="fa-solid fa-boxes-stacked me-2 text-info"></i> Almacén
+          </a>
+        </li>
+
+        <!-- Asignaciones -->
+        <li class="nav-item dropdown me-3">
+          <a class="nav-link nav-hover text-white" role="button" routerLink="/AreaCampamenos/areaCampamenosVsitaAlmac/tablaCampamentoBienesRecepcion">
+            <i class="fa-solid fa-truck me-2 text-warning"></i>
+            Recpcion Bienes
+          </a>
+        </li>
+
+        <!-- Asignaciones -->
+        <li class="nav-item dropdown me-3">
+          <a class="nav-link nav-hover text-white" role="button" routerLink="ConsumoConbustible">
+            <i class="fa-solid fa-clipboard-list me-2 text-warning"></i> Asignaciones
+          </a>
+        </li>
+
+        <!-- Requerimientos -->
+        <li class="nav-item dropdown me-3">
+          <a
+            class="nav-link dropdown-toggle nav-hover text-white"
+            href="#"
+            id="requerimientosDropdown"
+            role="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-file-signature me-2 text-success"></i> Requerimientos
+          </a>
+          <ul class="dropdown-menu shadow-sm rounded">
+            <li>
+              <a class="dropdown-item" routerLink="ConsumoConbustible">
+                <i class="fa-solid fa-gas-pump me-2 text-primary"></i> Combustible
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" routerLink="tatablaMaquinaria">
+                <i class="fa-solid fa-gears me-2 text-secondary"></i> Repuestos
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" routerLink="tatablaMaquinaria">
+                <i class="fa-solid fa-screwdriver-wrench me-2 text-secondary"></i> Otro tipo
+              </a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Contenido de tablas -->
+<div class="container mt-4">
+  <router-outlet></router-outlet>
+</div>

@@ -1,4 +1,10 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  inject,
+  OnInit,
+} from '@angular/core';
 import {
   NgbDatepickerModule,
   NgbDateStruct,
@@ -14,33 +20,37 @@ import {
   BienesSedeAlmacenDto,
   UpdateBienesSedeAlmacenDto,
 } from '../../../Dto/BienessedealmacenDto';
-import { BienesSedeAlmacenService, PagedResult } from '../../../services/bienessedealmacen.service';
+import { BienesSedeAlmacenService } from '../../../services/bienessedealmacen.service';
 import { AlmacenService } from '@/src/app/features/infraestructura/services/Almacen.service';
 import { AlmacenDto } from '@/src/app/features/infraestructura/Dto/Almcacen.Dto';
 
+import { MensajeService } from '../../../services/eventos.service';
 import {
   ModalEditarAsignaCampamentocionComponent,
   ModalEliminarAsignacionCampamentoComponent,
-} from './Acciones/acciones';
-import { MensajeService } from '../../../services/eventos.service';
+} from './Acciones/accionesCampamento';
+import { RecepcionBienesService } from '../../../services/RecepcionBienes.service';
 
 @Component({
   selector: 'app-tabla-listado-campamentos',
   standalone: true,
   imports: [
-     CommonModule,
-      FormsModule,
-      AsyncPipe,
-      NgbPaginationModule,
-      NgbDropdownModule,
-      NgbDatepickerModule,
-  ],
+    CommonModule,
+    FormsModule,
+    AsyncPipe,
+    NgbPaginationModule,
+    NgbDropdownModule,
+    NgbDatepickerModule
+  
+],
   templateUrl: './tablaListadoCampametos.html',
   styleUrls: ['./tablaListadoCampametos.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TablaListadoCampametos implements OnInit {
   bienesPorSede$!: Observable<BienesSedeAlmacenDto[]>;
 
+  bienesPorSedeConfirmacion$!: Observable<BienesSedeAlmacenDto[]>;
   searchTerm = '';
   fechaInicio: NgbDateStruct | null = null;
   fechaFin: NgbDateStruct | null = null;
@@ -48,11 +58,15 @@ export class TablaListadoCampametos implements OnInit {
   almacenes: AlmacenDto[] = []; // 👈 no como {} ni null
 
   almacenSeleccionado: number | null = null;
-
+  public serviceRecepcion = inject(RecepcionBienesService);
   page = 1;
   pageSize = 10;
   totalBienesPorSede = 0;
 
+
+pageConfirmacion = 1;
+pageSizeConfirmacion = 10;
+totalBienesPorSedeconfirmacion = 0;
   constructor(
     private bienesService: BienesSedeAlmacenService,
     private modalService: NgbModal,
@@ -65,22 +79,45 @@ export class TablaListadoCampametos implements OnInit {
   ngOnInit(): void {
     this.cargarAlmacenes();
     this.cargarBienesPorSede();
+    this.cargarBienesPorSedeConfir();
   }
 
   cargarAlmacenes() {
-    this.alamacenesService.getAll().subscribe({
+    this.alamacenesService.getAlmacenesCampamentos().subscribe({
       next: (data) => {
-        console.log('Almacenes cargados:', data); // ahora sí será un array
         this.almacenes = data;
+        console.log('Almacenes de campamentos cargados:', this.almacenes);
+        this.cdr.markForCheck();
       },
       error: (err) => console.error('Error al cargar almacenes', err),
     });
   }
 
+  onRecepcionConfirmada(idRecepcion: number) {
+  console.log('Item confirmado con id:', idRecepcion);
+  
+  
+  this.cargarBienesPorSedeConfir();
+}
+
+
   onAlmacenChange() {
     this.page = 1;
+
     this.cargarBienesPorSede();
+
   }
+
+    onAlmacenChangeconfir() {
+
+    this.pageConfirmacion = 1;
+ 
+    this.cargarBienesPorSedeConfir();
+  }
+
+
+
+  
 
   cargarBienesPorSede() {
     const fechaInicioStr = this.fechaInicio ? this.formatDateStruct(this.fechaInicio) : null;
@@ -102,6 +139,27 @@ export class TablaListadoCampametos implements OnInit {
 
     this.cdr.detectChanges();
   }
+
+  cargarBienesPorSedeConfir() {
+  const fechaInicioStr = this.fechaInicio ? this.formatDateStruct(this.fechaInicio) : null;
+  const fechaFinStr = this.fechaFin ? this.formatDateStruct(this.fechaFin) : null;
+
+  this.bienesPorSedeConfirmacion$ = this.bienesService
+    .getPagedConfirm(
+      this.searchTerm,
+      this.almacenSeleccionado,
+      fechaInicioStr,
+      fechaFinStr,
+      this.pageConfirmacion,
+      this.pageSizeConfirmacion
+    )
+    .pipe(
+      tap((resp) => (this.totalBienesPorSedeconfirmacion = resp.totalCount)),
+      map((resp) => resp.items)
+    );
+
+  this.cdr.detectChanges();
+}
 
   onDateRangeChange(): void {
     this.page = 1;
@@ -153,6 +211,7 @@ export class TablaListadoCampametos implements OnInit {
         this.bienesService.update(asignacion.idBsa, resultado).subscribe({
           next: () => {
             this.cargarBienesPorSede();
+            this.serviceRecepcion.getStockBajo();
             this.mensajeService.exito('Asignación actualizada correctamente');
           },
           error: (err) => {
@@ -164,21 +223,19 @@ export class TablaListadoCampametos implements OnInit {
     });
   }
 
- 
-eliminarBSA(item: BienesSedeAlmacenDto) {
-  const modalRef = this.modalService.open(ModalEliminarAsignacionCampamentoComponent, {
-    size: 'sm',
-    backdrop: 'static',
-  });
+  eliminarBSA(asignacion: BienesSedeAlmacenDto) {
+    const modalRef = this.modalService.open(ModalEliminarAsignacionCampamentoComponent, {
+      backdrop: 'static',
+      keyboard: false,
+    });
 
-  // Pasar el bien real al modal
-  modalRef.componentInstance.asignacion = item;
+    modalRef.componentInstance.asignacion = asignacion;
 
-  modalRef.closed.subscribe((eliminado) => {
-    if (eliminado) {
-      this.cargarBienesPorSede();
-    }
-  });
-}
-
+    modalRef.closed.subscribe((resultado) => {
+      console.log('[Padre] Valor recibido al cerrar modal:', resultado);
+      if (resultado) {
+        this.cargarBienesPorSede(); // 🔹 refresca la tabla
+      }
+    });
+  }
 }

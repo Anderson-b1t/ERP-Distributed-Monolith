@@ -1,0 +1,124 @@
+<nav class="navbar navbar-expand-lg shadow-sm px-3 custom-navbar">
+  <div class="container-fluid">
+    <!-- Logo -->
+    <a class="navbar-brand fw-bold d-flex align-items-center text-white"  >
+      <i class="fa-solid fa-chart-pie me-2 text-primary"></i>
+    Dashboard Área Campamento
+    </a>
+
+    <!-- Botón responsive -->
+    <button
+      class="navbar-toggler bg-light"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarContent"
+      aria-controls="navbarContent"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Contenido colapsable -->
+    <div class="collapse navbar-collapse" id="navbarContent">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        
+      
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="container mt-4">
+  
+
+  <!-- Tarjetas resumen -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card p-3 text-center shadow-sm rounded-3">
+        <h6 class="text-muted">Bienes Totales</h6>
+        <h3 class="fw-bold text-primary">{{ bienesTotales }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card p-3 text-center shadow-sm rounded-3">
+        <h6 class="text-muted">Consumidos</h6>
+        <h3 class="fw-bold text-danger">{{ bienesConsumidos }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card p-3 text-center shadow-sm rounded-3">
+        <h6 class="text-muted">Disponibles</h6>
+        <h3 class="fw-bold text-success">{{ bienesDisponibles }}</h3>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card p-3 text-center shadow-sm rounded-3">
+        <h6 class="text-muted">Maquinaria Total</h6>
+        <h3 class="fw-bold text-warning">{{ maquinariaTotal }}</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gráficos simples usando divs -->
+  <div class="row">
+    <div class="col-md-6 mb-4">
+      <div class="card p-3 shadow-sm rounded">
+        <h5>📊 Bienes (Consumidos vs Disponibles)</h5>
+        <div class="progress mt-3" style="height: 30px;">
+          <div
+            class="progress-bar bg-danger"
+            role="progressbar"
+            [style.width.%]="bienesConsumidosPercent"
+          >
+            {{ bienesConsumidosPercent }}%
+          </div>
+          <div
+            class="progress-bar bg-success"
+            role="progressbar"
+            [style.width.%]="bienesDisponiblesPercent"
+          >
+            {{ bienesDisponiblesPercent }}%
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+      <div class="card p-3 shadow-sm rounded">
+        <h5>⚙️ Maquinarias (Operativas vs Inactivas)</h5>
+        <div class="progress mt-3" style="height: 30px;">
+          <div
+            class="progress-bar bg-success"
+            role="progressbar"
+            [style.width.%]="maquinariaOperativaPercent"
+          >
+            {{ maquinariaOperativaPercent }}%
+          </div>
+          <div
+            class="progress-bar bg-warning"
+            role="progressbar"
+            [style.width.%]="maquinariaInactivaPercent"
+          >
+            {{ maquinariaInactivaPercent }}%
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -44,4 +44,9 @@ getRaw() {
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.Urlbase}/${id}`);
   }
+
+  getAlmacenesCampamentos(): Observable<AlmacenDto[]> {
+  return this.http.get<AlmacenDto[]>(`${this.Urlbase}/almacenesCampamentos`);
+}
+
 }

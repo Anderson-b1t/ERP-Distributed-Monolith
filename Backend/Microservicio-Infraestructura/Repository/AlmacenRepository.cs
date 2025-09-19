@@ -77,5 +77,19 @@ namespace Microservicio_Infraestructura.Repository
             var rows = await connection.ExecuteAsync(sql, new { Id = id });
             return rows > 0;
         }
+
+        public async Task<IEnumerable<AlmacenDto>> GetAlmacenesCampamentosAsync()
+        {
+            using var connection = _context.CreateConnection();
+
+            var query = @"
+            SELECT a.id_almacen, a.id_sede, a.nombre, a.ubicacion, a.estado
+            FROM Almacen a
+            INNER JOIN Sede s ON a.id_sede = s.id_sede
+            WHERE s.id_tipo_sede = 2"; // Solo campamentos
+
+            var result = await connection.QueryAsync<AlmacenDto>(query);
+            return result;
+        }
     }
 }

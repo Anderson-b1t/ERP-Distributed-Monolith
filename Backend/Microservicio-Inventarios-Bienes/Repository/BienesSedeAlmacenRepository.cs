@@ -90,25 +90,31 @@ namespace Microservicio_Inventarios_Bienes.Repository
         }
 
 
-        // Eliminar registro
+       
         public async Task<bool> DeleteAsync(int idBsa, string usuario)
         {
             using var connection = _context.CreateConnection();
 
-            var parameters = new
+            var parameters = new DynamicParameters();
+            parameters.Add("@IdBsa", idBsa);
+            parameters.Add("@Usuario", usuario);
+
+            try
             {
-                IdBsa = idBsa,
-                Usuario = usuario
-            };
+                var result = await connection.QueryFirstOrDefaultAsync<int>(
+                    "sp_DeleteBienesSedeAlmacen",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
 
-            var result = await connection.ExecuteScalarAsync<int>(
-                "sp_DeleteBienesSedeAlmacen",
-                parameters,
-                commandType: CommandType.StoredProcedure
-            );
-
-            return result == 1;
+                return result == 1; // devuelve true si todo fue correcto
+            }
+            catch (SqlException ex)
+            {
+                throw new InvalidOperationException(ex.Message, ex);
+            }
         }
+
 
 
         // Obtener bienes por almacen
@@ -160,6 +166,36 @@ namespace Microservicio_Inventarios_Bienes.Repository
         }
 
 
+
+
+        public async Task<PagedResult<BienesSedeAlmacenDto>> GetPagedConfirmadosAsync(
+     string? searchTerm, int? idAlmacen, DateTime? fechaInicio, DateTime? fechaFin, int page, int pageSize)
+        {
+            using var connection = _context.CreateConnection();
+
+            using var multi = await connection.QueryMultipleAsync(
+                "sp_GetBienesSedeAlmacenConfirmadosPaged",
+                new
+                {
+                    SearchTerm = searchTerm,
+                    IdAlmacen = idAlmacen,
+                    FechaInicio = fechaInicio,
+                    FechaFin = fechaFin,
+                    Page = page,
+                    PageSize = pageSize
+                },
+                commandType: System.Data.CommandType.StoredProcedure
+            );
+
+            var items = await multi.ReadAsync<BienesSedeAlmacenDto>();
+            var totalCount = await multi.ReadFirstAsync<int>();
+
+            return new PagedResult<BienesSedeAlmacenDto>
+            {
+                Items = items,
+                TotalCount = totalCount
+            };
+        }
 
     }
 

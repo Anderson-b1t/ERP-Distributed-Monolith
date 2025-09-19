@@ -5,5 +5,7 @@ export interface SedeDto {
   direccion?: string;   
   fechaApertura?: string; 
   fechaInicio?: string;   
-  fechaFin?: string;      
+  fechaFin?: string; 
+  TipoSedeNombre: string;  
+     
 }

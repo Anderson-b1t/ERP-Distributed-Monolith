@@ -10,5 +10,8 @@ namespace Microservicio_Infraestructura.IRepository
         Task<bool> UpdateAsync(SedeDto dto);
         Task<bool> DeleteAsync(int id);
         Task<IEnumerable<SedeDto>> GetByTipoSedeAsync(int idTipo);
+
+        Task<IEnumerable<SedeDto>> GetSedesWithTipoAsync();
+        Task<SedeDto?> GetByAlmacenIdAsync(int idAlmacen);
     }
 }

@@ -8,4 +8,5 @@ export interface LoginResponseDto {
   nombreUsuario: string;
   rol: string;
   token: string;
+  idAlmacen: number;
 }

@@ -1,5 +1,5 @@
 <div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes">
-  <h5 class="fw-bold mb-3 text-center">Lista de Asignaciones Campamentos</h5>
+  <h5 class="fw-bold mb-3 text-center">Lista de envios pendientes </h5>
 
   <form>
     <!-- 🔹 Filtros -->
@@ -52,26 +52,26 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let item of bienesPorSede$ | async; let i = index">
+          <tr *ngFor="let asignacion of bienesPorSede$ | async; let i = index">
             <th scope="row">{{ (page - 1) * pageSize + i + 1 }}</th>
 
-            <td>{{ item.nombreBien }}</td>
+            <td>{{ asignacion.nombreBien }}</td>
 
-            <td>{{ item.nombreAlmacen }}</td>
-            <td>{{ item.cantidad }}</td>
-            <td>{{ formatDateFromBackend(item.fechaAsignacion) }}</td>
-            <td>{{ item.estado }}</td>
+            <td>{{ asignacion.nombreAlmacen }}</td>
+            <td>{{ asignacion.cantidad }}</td>
+            <td>{{ formatDateFromBackend(asignacion.fechaAsignacion) }}</td>
+            <td>{{ asignacion.estado }}</td>
             <td>
               <i
                 class="bi bi-pencil-square text-primary me-2"
                 style="cursor: pointer"
-                (click)="editarBSA(item)"
+                (click)="editarBSA(asignacion)"
                 title="Editar"
               ></i>
               <i
                 class="bi bi-trash-fill text-danger"
                 style="cursor: pointer"
-                (click)="eliminarBSA(item)"
+                (click)="eliminarBSA(asignacion)"
                 title="Eliminar"
               ></i>
             </td>
@@ -106,3 +106,102 @@
     </div>
   </form>
 </div>
+
+
+
+<div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes">
+  <h5 class="fw-bold mb-3 text-center">Lista de envios confirmados </h5>
+
+  <form>
+    <!-- 🔹 Filtros -->
+    <div class="d-flex flex-wrap align-items-center justify-content-start gap-3 mb-3">
+      <!-- Buscar -->
+      <div class="d-flex align-items-center gap-2">
+        <label class="fw-bold mb-0" for="search-bienes">Buscar:</label>
+        <input
+          id="search-bienes"
+          type="text"
+          class="form-control"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="page = 1; cargarBienesPorSedeConfir()"
+          placeholder="Buscar por bien"
+          name="searchTerm"
+        />
+      </div>
+
+      <!-- Select almacén -->
+      <div class="d-flex align-items-center gap-2">
+        <label class="fw-bold mb-0" for="select-almacen">Almacén:</label>
+        <select
+          id="select-almacen"
+          class="form-select"
+          [(ngModel)]="almacenSeleccionado"
+          (ngModelChange)="onAlmacenChangeconfir()"
+          [ngModelOptions]="{ standalone: true }"
+        >
+          <option [ngValue]="null">-- Todos los almacenes --</option>
+          <option *ngFor="let alm of almacenes" [ngValue]="alm.id_Almacen">
+            {{ alm.nombre }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover">
+        <thead class="table-dark text-white">
+          <tr>
+            <th>#</th>
+
+            <th>Nombre Bien</th>
+            <th>Nombre Almacén</th>
+            <th>Cantidad</th>
+            <th>Fecha Asignación</th>
+            <th>Estado</th>
+         
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let asignacion of bienesPorSedeConfirmacion$ | async; let i = index">
+            <th scope="row">{{ (page - 1) * pageSize + i + 1 }}</th>
+
+            <td>{{ asignacion.nombreBien }}</td>
+
+            <td>{{ asignacion.nombreAlmacen }}</td>
+            <td>{{ asignacion.cantidad }}</td>
+            <td>{{ formatDateFromBackend(asignacion.fechaAsignacion) }}</td>
+            <td>{{ asignacion.estado }}</td>
+            
+          </tr>
+
+          <tr *ngIf="(bienesPorSede$ | async)?.length === 0">
+            <td colspan="10" class="text-center">No se encontraron registros</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginación -->
+    <div class="d-flex justify-content-between p-2 align-items-center">
+      <ngb-pagination
+        [collectionSize]="totalBienesPorSedeconfirmacion"
+        [(page)]="pageConfirmacion"
+        [pageSize]="pageSizeConfirmacion"
+        (pageChange)="cargarBienesPorSedeConfir()"
+      ></ngb-pagination>
+
+      <select
+        class="form-select w-auto"
+        [(ngModel)]="pageSizeConfirmacion"
+        (ngModelChange)="pageConfirmacion = 1; cargarBienesPorSedeConfir()"
+        [ngModelOptions]="{ standalone: true }"
+      >
+        <option [ngValue]="5">5 por página</option>
+        <option [ngValue]="10">10 por página</option>
+        <option [ngValue]="20">20 por página</option>
+      </select>
+    </div>
+  </form>
+</div>
+
