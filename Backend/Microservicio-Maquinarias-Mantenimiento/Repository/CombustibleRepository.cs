@@ -50,31 +50,27 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
 
         public async Task<int> CreateNewRegConCombustible(RegConCombustibleDto dto, string user)
         {
+
             using var connection = _context.CreateConnection();
 
-
             var parameters = new
-
             {
-                dto.id_combustible,
-                IdAsignacionBien=0,
-                dto.id_bienes,//id maquina
-                dto.cantidadAsignada,
-                dto.fecha,
-                dto.ruta,
-                dto.observaciones,
-       
-                //dto.IdAlmacen,
-        
-            
-               // Usuario = user
+                id_maquina = dto.id_maquina,
+                id_combustible = dto.id_combustible,
+                CantidadAsignada = dto.cantidadAsignada,
+                Fecha = dto.fecha,
+                Ruta = dto.ruta,
+                Observaciones = dto.observaciones
             };
 
-            return await connection.ExecuteScalarAsync<int>(
-                "create ",
+            int nuevoId = await connection.ExecuteScalarAsync<int>(
+                "sp_InsertarConsumoCombustible",
                 parameters,
                 commandType: CommandType.StoredProcedure
             );
+
+            return nuevoId;
+
         }
     }
 }

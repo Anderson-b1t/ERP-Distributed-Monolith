@@ -17,7 +17,7 @@ export class ConCombustibleService {
 
   //endpoints
   private endpoint: string = environment.apiURL;
-  private Urlbase: string = `${this.endpoint}ConCombustible`;
+  private Urlbase: string = `${this.endpoint}Combustible`;
 //   private urlBase2 = 'https://localhost:7264/api/RecepcionBines';
 
 

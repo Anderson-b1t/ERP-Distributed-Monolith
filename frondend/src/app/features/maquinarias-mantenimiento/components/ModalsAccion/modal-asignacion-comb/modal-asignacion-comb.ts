@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { ChangeDetectorRef, Component, ElementRef, inject, Input, OnInit, QueryList, ViewChild, ViewChildren } from "@angular/core";
+import { ChangeDetectorRef, Component, ElementRef, inject, Input, OnInit, QueryList, ViewChild, ViewChildren, ViewEncapsulation } from "@angular/core";
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { CombustibleDto } from "../../../Dto/CombustibleDto";
 import { CombustibleService } from "../../../services/Combustible.service";
@@ -16,7 +16,8 @@ import { Spanish } from "flatpickr/dist/l10n/es";
   standalone: true,
   imports: [ReactiveFormsModule, CommonModule],
   templateUrl: './modal-asignacion-comb.html',
-  styleUrl: './modal-asignacion-comb.css'
+  styleUrl: './modal-asignacion-comb.css',
+  encapsulation: ViewEncapsulation.None,
 })
 export class ModalAsignacionComb implements OnInit {
   @ViewChild('fileInput') fileInput!: any; 
@@ -24,23 +25,29 @@ export class ModalAsignacionComb implements OnInit {
   @ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef>;
   @Input() maquinaId: number | null = null;
 
-  formularioRegConComb: FormGroup;
-  combustibles: CombustibleDto[] = [];
-  fechaActual: Date = new Date();
+  fpInstance: any;
 
   private _servicioCombustible = inject(CombustibleService);
   private _registroConsumoCombus = inject(ConCombustibleService);
   private _mensaje = inject(MensajeService);
 
-  fpInstances: flatpickr.Instance[] = [];
 
-  constructor(private fb: FormBuilder, public activeModal: NgbActiveModal,private cdr: ChangeDetectorRef) {
+  fpInstances: flatpickr.Instance[] = [];
+  formularioRegConComb: FormGroup;
+  combustibles: CombustibleDto[] = [];
+  fechaActual: Date = new Date();
+
+
+  constructor(private fb: FormBuilder, 
+    public activeModal: NgbActiveModal,
+    private cdr: ChangeDetectorRef
+  ) {
     this.formularioRegConComb = this.fb.group({
-      maquinaSelec: ['', Validators.required],
+      maquinaSelec: [''],
       combustibleSeleccionado: ['', Validators.required],
       cantidad: ['', Validators.required],
-      unidad: ['galones', Validators.required],
-      fecha: [this.formatDDMMYYYY(new Date()), Validators.required],
+      unidad: ['galones'],
+      fecha: [this.formatDDMMYYYY(new Date())],
       observacion: [{ value: null, disabled: true }]
     });
   }
@@ -69,7 +76,7 @@ export class ModalAsignacionComb implements OnInit {
     const fechaISO = new Date(yyyy, mm - 1, dd).toISOString();
 
     const request: RegConCombustibleDto = {
-      id_bienes: this.formularioRegConComb.value.maquinaSelec,
+      id_maquina: this.formularioRegConComb.value.maquinaSelec,
       id_combustible: this.formularioRegConComb.value.combustibleSeleccionado,
       cantidadAsignada: this.formularioRegConComb.value.cantidad,
       fecha: fechaISO,

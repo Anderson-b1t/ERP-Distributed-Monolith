@@ -52,8 +52,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
         }
 
         [HttpPost]
-        [Route("regConCombustible")]
-        public async Task<ActionResult<int>> CreateMaquinariaCTRL([FromBody] RegConCombustibleDto dto)
+        public async Task<ActionResult<int>> CreateRegistroConCombustibleCTRL([FromBody] RegConCombustibleDto dto)
         {
             var user = User.Identity?.Name ?? "Desconocido";
             var newId = await _service.CreateRegConCombustibleSER(dto, user);

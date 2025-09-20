@@ -11,7 +11,7 @@ observaciones?:string;
 export interface RegConCombustibleDto{
 // idConCombustible:number;
 // idAsignacionBien:number;	
-id_bienes:number;
+id_maquina:number;
 id_combustible:number;
 cantidadAsignada:number;
 fecha:string;	
