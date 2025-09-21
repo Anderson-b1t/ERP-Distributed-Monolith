@@ -2,6 +2,7 @@
 using Microservicio_Inventarios_Bienes.Data;
 using Microservicio_Inventarios_Bienes.Dtos;
 using Microservicio_Inventarios_Bienes.Repository.IRepository;
+using System.Data;
 
 namespace Microservicio_Inventarios_Bienes.Repository
 {
@@ -30,32 +31,29 @@ namespace Microservicio_Inventarios_Bienes.Repository
         }
 
         // 2. Confirmar la recepción
-        public async Task<bool> ConfirmarRecepcionAsync(ConfirmarRecepcionDto dto, string usuario)
+        public async Task<(bool Success, string Message)> ConfirmarRecepcionAsync(ConfirmarRecepcionDto dto, string usuario)
         {
-            var sql = @"
-    BEGIN TRANSACTION;
-
- 
-    UPDATE RecepcionBienesCampamento
-    SET CantidadRecibida = @CantidadRecibida,
-        Observacion = @Observacion,
-        FechaConfirmacion = GETDATE(),
-        Estado = 'Confirmado'
-    WHERE IdRecepcion = @IdRecepcion AND Estado = 'Pendiente';
-
-   
-    UPDATE BienesSedeAlmacen
-    SET Estado = 'Confirmado'
-    WHERE id_bsa = (SELECT IdBsa FROM RecepcionBienesCampamento WHERE IdRecepcion = @IdRecepcion);
-
-    COMMIT TRANSACTION;
-    ";
-
             using var connection = _context.CreateConnection();
-            var rows = await connection.ExecuteAsync(sql, dto);
 
-            return rows > 0;
+            var result = await connection.QueryFirstOrDefaultAsync<dynamic>(
+                "sp_ConfirmarRecepcionAlmacen",
+                new
+                {
+                    dto.IdRecepcion,
+                    dto.CantidadRecibida,
+                    dto.Observacion,
+                    Usuario = usuario
+                },
+                commandType: CommandType.StoredProcedure
+            );
+
+            if (result == null)
+                return (false, "No se obtuvo respuesta del procedimiento.");
+
+            return ((int)result.Success == 1, (string)result.Message);
         }
+
+
 
     }
 }

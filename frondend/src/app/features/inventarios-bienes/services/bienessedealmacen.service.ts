@@ -22,6 +22,8 @@ export class BienesSedeAlmacenService {
   private Urlbase = `${this.endpoint}BienesSedeAlmacen`;
 
   constructor(private http: HttpClient) {}
+
+  
   getAll(): Observable<BienesSedeAlmacenDto[]> {
     return this.http.get<BienesSedeAlmacenDto[]>(`${this.Urlbase}`);
   }

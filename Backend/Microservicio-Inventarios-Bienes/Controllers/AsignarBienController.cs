@@ -2,6 +2,7 @@
 using Microservicio_Inventarios_Bienes.Service.IService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -62,6 +63,31 @@ namespace Microservicio_Inventarios_Bienes.Controllers
             }
         }
 
+
+        [HttpPost("asignar/{idalmacen}")]
+        public async Task<IActionResult> AsignarBienCampamento(
+      [FromBody] CreateAsignarBienDto dto,
+      [FromRoute] int idalmacen)
+        {
+            try
+            {
+                // 🔹 ejemplo de cómo sacar usuario logueado de los claims
+                var usuario = User?.Identity?.Name ?? "sistema";
+
+                var idAsignacion = await _service.CreateAsyncCampamento(dto, usuario, idalmacen);
+
+                return Ok(new { IdAsignacion = idAsignacion, Message = "Asignación registrada correctamente." });
+            }
+            catch (SqlException ex)
+            {
+                // Errores de SQL (RAISERROR desde el SP)
+                return BadRequest(new { Error = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { Error = "Error interno en el servidor.", Detail = ex.Message });
+            }
+        }
 
 
         // PUT: api/AsignarBien/5
@@ -166,6 +192,14 @@ namespace Microservicio_Inventarios_Bienes.Controllers
             int idEmpleado = int.Parse(User.FindFirst("id_empleado")?.Value ?? "0");
             int idArea = int.Parse(User.FindFirst("id_area")?.Value ?? "0");
 
+            // --- DEBUG: Loguear todos los claims ---
+            Console.WriteLine("=== Claims del usuario logueado ===");
+            foreach (var claim in User.Claims)
+            {
+                Console.WriteLine($"{claim.Type}: {claim.Value}");
+            }
+            Console.WriteLine("===================================");
+
             if (idEmpleado == 0 || idArea == 0)
                 return BadRequest("No se pudo obtener información del usuario logueado.");
 
@@ -190,6 +224,40 @@ namespace Microservicio_Inventarios_Bienes.Controllers
             var result = await _service.GetPagedAsync(search, fechaInicio, fechaFin, page, pageSize);
             return Ok(result);
         }
+
+
+
+
+        [HttpGet("paginadoAsig")]
+        public async Task<ActionResult<PagedResponse<AsignarBienDto>>> GetAsignacionesPaginadas(
+           [FromQuery] int page = 1,
+           [FromQuery] int pageSize = 10,
+           [FromQuery] int? idAlmacen = null,
+           [FromQuery] string? searchTerm = "",
+           [FromQuery] DateTime? fechaInicio = null,
+           [FromQuery] DateTime? fechaFin = null
+       )
+        {
+            var (registros, total) = await _service.GetAsignacionesPaginadasAsync(
+                page,
+                pageSize,
+                idAlmacen,
+                searchTerm,
+                fechaInicio,
+                fechaFin
+            );
+
+            var response = new PagedResponse<AsignarBienDto>
+            {
+                Data = registros,
+                Total = total
+            };
+
+            return Ok(response);
+        }
+
+
+
 
     }
 }

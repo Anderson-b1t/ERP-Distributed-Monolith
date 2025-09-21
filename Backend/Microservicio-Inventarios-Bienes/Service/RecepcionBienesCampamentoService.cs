@@ -20,7 +20,7 @@ namespace Microservicio_Inventarios_Bienes.Service
         }
 
         // 2️⃣ Confirmar la recepción de un bien
-        public Task<bool> ConfirmarAsync(ConfirmarRecepcionDto dto, string usuario)
+        public Task<(bool Success, string Message)> ConfirmarRecepcionAsync(ConfirmarRecepcionDto dto, string usuario)
         {
             return _repository.ConfirmarRecepcionAsync(dto, usuario);
         }

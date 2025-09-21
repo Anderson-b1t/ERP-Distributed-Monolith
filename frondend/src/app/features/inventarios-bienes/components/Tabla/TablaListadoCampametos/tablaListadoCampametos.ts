@@ -30,6 +30,8 @@ import {
   ModalEliminarAsignacionCampamentoComponent,
 } from './Acciones/accionesCampamento';
 import { RecepcionBienesService } from '../../../services/RecepcionBienes.service';
+import { RecepcionBienesCampamento } from '@/src/app/features/Campamentos/Dto/RecepcionBienesCampamentoDto';
+import { RecepcionBienesCampamentoService } from '@/src/app/features/Campamentos/services/RecepcionBienesCampamento.service';
 
 @Component({
   selector: 'app-tabla-listado-campamentos',
@@ -51,14 +53,18 @@ export class TablaListadoCampametos implements OnInit {
   bienesPorSede$!: Observable<BienesSedeAlmacenDto[]>;
 
   bienesPorSedeConfirmacion$!: Observable<BienesSedeAlmacenDto[]>;
+   
+  recempcionbienescampamento$!: Observable<RecepcionBienesCampamento[]>;
+
   searchTerm = '';
   fechaInicio: NgbDateStruct | null = null;
   fechaFin: NgbDateStruct | null = null;
 
   almacenes: AlmacenDto[] = []; // 👈 no como {} ni null
-
+ recepcion: RecepcionBienesCampamento[]=[]; /////cargar aca la observable 
   almacenSeleccionado: number | null = null;
   public serviceRecepcion = inject(RecepcionBienesService);
+   public serviceRecepcioncampamento = inject(RecepcionBienesCampamentoService); 
   page = 1;
   pageSize = 10;
   totalBienesPorSede = 0;
@@ -77,10 +83,21 @@ totalBienesPorSedeconfirmacion = 0;
   ) {}
 
   ngOnInit(): void {
+
+
+
     this.cargarAlmacenes();
     this.cargarBienesPorSede();
     this.cargarBienesPorSedeConfir();
+    this.cargarRecepciones();
   }
+
+cargarRecepciones() {
+  if (!this.almacenSeleccionado) return;
+
+  this.recempcionbienescampamento$ = this.serviceRecepcioncampamento
+    .getPendientes(this.almacenSeleccionado);
+}
 
   cargarAlmacenes() {
     this.alamacenesService.getAlmacenesCampamentos().subscribe({
@@ -113,6 +130,7 @@ totalBienesPorSedeconfirmacion = 0;
     this.pageConfirmacion = 1;
  
     this.cargarBienesPorSedeConfir();
+     this.cargarRecepciones(); 
   }
 
 
@@ -158,6 +176,9 @@ totalBienesPorSedeconfirmacion = 0;
       map((resp) => resp.items)
     );
 
+
+
+
   this.cdr.detectChanges();
 }
 
@@ -172,6 +193,10 @@ totalBienesPorSedeconfirmacion = 0;
     const d = String(date.day).padStart(2, '0');
     return `${date.year}-${m}-${d}`;
   }
+
+
+
+
 
   formatDateFromBackend(fecha?: string): string {
     if (!fecha) return '-';
@@ -190,7 +215,7 @@ totalBienesPorSedeconfirmacion = 0;
     hours = hours ? hours : 12;
     const hoursStr = String(hours).padStart(2, '0');
 
-    return `${month}/${day}/${year} ${hoursStr}:${minutes}:${seconds} ${ampm}`;
+    return `${day}/${month}/${year} ${hoursStr}:${minutes}:${seconds} ${ampm}`;
   }
 
   // ✅ MÉTODO EDITAR CORREGIDO

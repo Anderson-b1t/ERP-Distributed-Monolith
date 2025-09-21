@@ -19,6 +19,7 @@ import { MensajeService } from '@/src/app/core/services/eventos.service';
 import { AsignarBienService } from '@/src/app/features/inventarios-bienes/services/asignacion.service';
 import { AsignacionBien } from '@/src/app/features/inventarios-bienes/pages/AreaBienes/asignacionBienes/ModalAsignacionSedePrincipal/asignacion-bien';
 import { RecepcionBienesService } from '@/src/app/features/inventarios-bienes/services/RecepcionBienes.service';
+import { RecepcionEventService } from '../../../services/RecepcionEvent.service';
 
 @Component({
   selector: 'app-tablaCampamentoBienes',
@@ -34,8 +35,8 @@ export class TablaCampamentoBienesComponent implements OnInit {
   page = 1;
   pageSize = 10;
   searchTerm = '';
-  filtrarStockBajo = false;
 
+  filtrarStockBajo: boolean = false;
   idAlmacen!: number;
 
   // Selección de bienes
@@ -50,7 +51,7 @@ export class TablaCampamentoBienesComponent implements OnInit {
     private asignarBienService: AsignarBienService,
     private _mensajeService: MensajeService,
     private modalService: NgbModal,
-    public serviceRecepcion: RecepcionBienesService
+    private recepcionEvent: RecepcionEventService,
   ) {}
 
   ngOnInit(): void {
@@ -61,19 +62,30 @@ export class TablaCampamentoBienesComponent implements OnInit {
     }
     this.idAlmacen = almacen;
     this.cargarDatos();
+    this.recepcionEvent.recepcionConfirmada$.subscribe((idRecepcion) => {
+      console.log('Recepción confirmada, recargando tabla...', idRecepcion);
+      this.cargarDatos();
+    });
   }
 
   cargarDatos(): void {
+    console.log('Enviando al backend:', {
+      page: this.page,
+      pageSize: this.pageSize,
+      searchTerm: this.searchTerm,
+      filtrarStockBajo: this.filtrarStockBajo,
+    });
+
     this.service
       .getRegistrosPaginados(
         this.page,
         this.pageSize,
         this.idAlmacen,
         this.searchTerm,
-        this.filtrarStockBajo
+        this.filtrarStockBajo,
       )
       .subscribe((res: PaginacionResponse) => {
-        const bienesSoloImagen = res.registros.map(b => ({
+        const bienesSoloImagen = res.registros.map((b) => ({
           ...b,
           imagen: this.service.getImagenCompleta(this.service.getNombreArchivo(b.imagen)),
         }));
@@ -122,7 +134,7 @@ export class TablaCampamentoBienesComponent implements OnInit {
       this.seleccionados.push(bien.id_Bienes);
       this.bienSeleccionado = null;
     } else {
-      this.seleccionados = this.seleccionados.filter(id => id !== bien.id_Bienes);
+      this.seleccionados = this.seleccionados.filter((id) => id !== bien.id_Bienes);
     }
 
     this.todosSeleccionados = this.seleccionados.length === (this.bienes$.value?.length || 0);
@@ -132,7 +144,7 @@ export class TablaCampamentoBienesComponent implements OnInit {
     const checked = (event.target as HTMLInputElement).checked;
 
     if (checked) {
-      this.seleccionados = this.bienes$.value.map(b => b.id_Bienes);
+      this.seleccionados = this.bienes$.value.map((b) => b.id_Bienes);
       this.bienSeleccionado = null;
     } else {
       this.seleccionados = [];
@@ -163,22 +175,28 @@ export class TablaCampamentoBienesComponent implements OnInit {
     modalRef.componentInstance.bienEncontrado = bien;
 
     modalRef.result.then(
-      asignacion => {
+      (asignacion) => {
         if (asignacion) {
           bien.cantidadTotal = (bien.cantidadTotal ?? 0) - (asignacion.cantidadEntregada || 0);
-          this.cargarDatos();
-          this.serviceRecepcion.getStockBajo();
           this.bienSeleccionado = null;
+          this.cdr.detectChanges();
+          this.cargarDatos();
+          
         }
       },
-      reason => {
+      (reason) => {
         console.log('Modal descartado, razón:', reason);
         this._mensajeService.info('Asignación cancelada');
-      }
+      },
     );
   }
 
   puedeAsignar(): boolean {
     return this.seleccionados.length > 0 || !!this.bienSeleccionado;
+  }
+
+  onRecepcionConfirmada(idRecepcion: number) {
+    // Opción 1: recargar toda la tabla
+    this.cargarDatos();
   }
 }

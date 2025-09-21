@@ -1,94 +1,131 @@
 <div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes">
-  <h5 class="fw-bold mb-3 text-center">Lista de Bienes</h5>
+  <div class="card">
 
-  <!-- Filtros -->
-  <div class="d-flex gap-2 mb-3">
-    <input
-      type="text"
-      class="form-control"
-      [(ngModel)]="searchTerm"
-      placeholder="Buscar..."
-      (ngModelChange)="page = 1; cargarDatos()"
-    />
-    <input type="checkbox" [(ngModel)]="filtrarStockBajo" (change)="cargarDatos()" /> Stock bajo
-  </div>
+    <!-- Header -->
+    <div class="card-header bg-light text-center d-flex justify-content-between align-items-center">
+      <h5 class="fw-bold mb-0 text-center">
+        Lista de Bienes
+      </h5>
+    </div>
 
-  <!-- Botón de asignar -->
-  <div class="d-flex gap-2 flex-wrap mb-3">
-    <button
-      type="button"
-      class="btn btn-secondary"
-      [disabled]="!puedeAsignar()"
-      (click)="AsignarBienSeleccionado()"
-    >
-      - Asignar Bien
-    </button>
-  </div>
+    <!-- Filtros y acciones -->
+    <div class="card-body d-flex flex-wrap gap-3 align-items-center justify-content-between">
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <!-- Buscador -->
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          style="min-width: 220px"
+          [(ngModel)]="searchTerm"
+          placeholder="Buscar..."
+          (ngModelChange)="page = 1; cargarDatos()"
+        />
 
-  <!-- Tabla -->
-  <div class="table-responsive">
-    <table class="table table-bordered table-hover">
-      <thead class="table-dark text-white">
-        <tr>
-          <th>
-            <input type="checkbox" [checked]="todosSeleccionados" (change)="onToggleAll($event)" />
-          </th>
-          <th>#</th>
-          <th>Nombre</th>
-          <th>Marca</th>
-          <th>Código</th>
-          <th>Cantidad</th>
-          <th>Unidad</th>
-          <th>Fecha</th>
-          <th>Categoría</th>
-          <th>Imagen</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          *ngFor="let bien of bienes$ | async; let i = index"
-          (click)="seleccionarBien(bien)"
-          [class.table-active]="bienSeleccionado?.id_Bienes === bien.id_Bienes"
+        <!-- Checkbox stock bajo -->
+        <div class="form-check mb-0">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            id="stockBajoCheck"
+            [(ngModel)]="filtrarStockBajo"
+            (change)="cargarDatos()"
+          />
+          <label class="form-check-label" for="stockBajoCheck">Stock bajo</label>
+        </div>
+      </div>
+
+      <!-- Botón asignar -->
+      <div>
+        <button
+          type="button"
+          class="btn btn-sm btn-secondary"
+          [disabled]="!puedeAsignar()"
+          (click)="AsignarBienSeleccionado()"
         >
-          <td>
-            <input
-              type="checkbox"
-              [checked]="seleccionados.includes(bien.id_Bienes)"
-              (click)="$event.stopPropagation()"
-              (change)="toggleCheck(bien, $event)"
-            />
-          </td>
-          <td>{{ i + 1 }}</td>
-          <td>{{ bien.nombre }}</td>
-          <td>{{ bien.marca }}</td>
-          <td>{{ bien.codigo }}</td>
-          <td>{{ bien.cantidadTotal || 0 }}</td>
-          <td>{{ bien.unidad }}</td>
-          <td>{{ formatDateFromBackend(bien.fecha) }}</td>
-          <td>{{ bien.categoriaNombre }}</td>
-          <td>
-            <img
-              *ngIf="bien.imagen"
-              [src]="bien.imagen"
-              style="width: 50px; height: 50px; object-fit: cover"
-              alt="Imagen del bien"
-            />
-          </td>
-        </tr>
+          <i class="fa fa-plus-circle me-1"></i> Asignar Bien
+        </button>
+      </div>
+    </div>
 
-        <tr *ngIf="(bienes$ | async)?.length === 0">
-          <td colspan="10" class="text-center">No se encontraron registros</td>
-        </tr>
-      </tbody>
-    </table>
+    <!-- Tabla -->
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle mb-0">
+          <thead class="table-dark text-white text-center">
+            <tr>
+              <th>
+                <input
+                  type="checkbox"
+                  [checked]="todosSeleccionados"
+                  (change)="onToggleAll($event)"
+                />
+              </th>
+              <th>#</th>
+              <th>Nombre</th>
+              <th>Marca</th>
+              <th>Código</th>
+              <th>Cantidad</th>
+              <th>Unidad</th>
+              <th>Fecha</th>
+              <th>Categoría</th>
+              <th>Imagen</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let bien of bienes$ | async; let i = index"
+              (click)="seleccionarBien(bien)"
+              [class.table-active]="bienSeleccionado?.id_Bienes === bien.id_Bienes"
+            >
+              <td class="text-center">
+                <input
+                  type="checkbox"
+                  [checked]="seleccionados.includes(bien.id_Bienes)"
+                  (click)="$event.stopPropagation()"
+                  (change)="toggleCheck(bien, $event)"
+                />
+              </td>
+              <td>{{ (page - 1) * pageSize + i + 1 }}</td>
+              <td>{{ bien.nombre }}</td>
+              <td>{{ bien.marca }}</td>
+              <td>{{ bien.codigo }}</td>
+              <td class="text-center">{{ bien.cantidadTotal || 0 }}</td>
+              <td>{{ bien.unidad }}</td>
+              <td class="text-center">{{ formatDateFromBackend(bien.fecha) }}</td>
+              <td>{{ bien.categoriaNombre }}</td>
+              <td class="text-center">
+                <img
+                  *ngIf="bien.imagen"
+                  [src]="bien.imagen"
+                  style="width: 50px; height: 50px; object-fit: cover"
+                  alt="Imagen del bien"
+                />
+              </td>
+            </tr>
+            <tr *ngIf="(bienes$ | async)?.length === 0">
+              <td colspan="10" class="text-center text-muted py-3">
+                No se encontraron registros
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Footer con paginación -->
+    <div class="card-footer d-flex justify-content-center">
+      <ngb-pagination
+        [collectionSize]="(total$ | async) || 0"
+        [(page)]="page"
+        [pageSize]="pageSize"
+        (pageChange)="cargarDatos()"
+        [maxSize]="5"
+        [rotate]="true"
+        [ellipses]="false"
+        size="sm"
+      >
+      </ngb-pagination>
+    </div>
+
   </div>
-
-  <!-- Paginación -->
-  <ngb-pagination
-    [collectionSize]="(total$ | async) || 0"
-    [(page)]="page"
-    [pageSize]="pageSize"
-    (pageChange)="cargarDatos()"
-  >
-  </ngb-pagination>
 </div>

@@ -44,5 +44,25 @@ namespace Microservicio_Inventarios_Bienes.Controllers
                 total
             });
         }
+
+
+
+        [HttpGet("stock-bajo")]
+        public async Task<IActionResult> StockBajo([FromQuery] int? idAlmacen = null)
+        {
+            var resultado = await _service.GetStockBajoAsync(idAlmacen);
+            return Ok(new { registros = resultado, total = resultado.Count });
+        }
+
+
+        [HttpGet("StockBajo/{idAlmacen}")]
+        public async Task<IActionResult> GetStockBajo(int idAlmacen)
+        {
+            var result = await _service.GetStockBajoAsync( idAlmacen );
+            // page=1, pageSize grande para traer todos, searchTerm vacío, filtrarStockBajo=true
+            return Ok(result);
+        }
+
+
     }
 }

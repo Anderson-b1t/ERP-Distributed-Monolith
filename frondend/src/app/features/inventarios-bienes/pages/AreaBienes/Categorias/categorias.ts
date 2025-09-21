@@ -29,6 +29,8 @@ export class Categorias implements OnInit {
   categorias: CategoriaBienDto[] = [];
   categoriaSeleccionada: CategoriaBienDto | null = null;
   dragging = false;
+
+
   nuevaCategoriaDto: CreateCategoriaDto = {
     nombre: '',
     descripcion: '',
@@ -264,4 +266,7 @@ registrarCategoria(): void {
     this.draggedCategoria = null;
     this.dragging = false;
   }
+
+
+  
 }

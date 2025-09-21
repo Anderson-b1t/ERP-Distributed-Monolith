@@ -25,26 +25,41 @@
       <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
         <!-- Almacén -->
         <li class="nav-item dropdown me-3">
-          <a class="nav-link nav-hover text-white" role="button" routerLink="/AreaCampamenos/areaCampamenosVsitaAlmac/tablaCampamentoBienes">
+          <a
+            class="nav-link nav-hover text-white"
+            role="button"
+            routerLink="/AreaCampamenos/areaCampamenosVsitaAlmac/tablaCampamentoBienes"
+          >
             <i class="fa-solid fa-boxes-stacked me-2 text-info"></i> Almacén
           </a>
         </li>
 
         <!-- Asignaciones -->
         <li class="nav-item dropdown me-3">
-          <a class="nav-link nav-hover text-white" role="button" routerLink="/AreaCampamenos/areaCampamenosVsitaAlmac/tablaCampamentoBienesRecepcion">
+          <a
+            class="nav-link nav-hover text-white"
+            role="button"
+            routerLink="/AreaCampamenos/areaCampamenosVsitaAlmac/tablaAsignacionesCampaBienes"
+          >
+            <i class="fa-solid fa-people-arrows me-2 text-info"></i>
+            Asignaciones 
+          </a>
+        </li>
+
+        <!-- recepciones -->
+        <li class="nav-item dropdown me-3">
+          <a
+            class="nav-link nav-hover text-white"
+            role="button"
+            routerLink="/AreaCampamenos/areaCampamenosVsitaAlmac/tablaCampamentoBienesRecepcion"
+          >
             <i class="fa-solid fa-truck me-2 text-warning"></i>
             Recpcion Bienes
           </a>
         </li>
 
         <!-- Asignaciones -->
-        <li class="nav-item dropdown me-3">
-          <a class="nav-link nav-hover text-white" role="button" routerLink="ConsumoConbustible">
-            <i class="fa-solid fa-clipboard-list me-2 text-warning"></i> Asignaciones
-          </a>
-        </li>
-
+       
         <!-- Requerimientos -->
         <li class="nav-item dropdown me-3">
           <a
@@ -79,6 +94,17 @@
     </div>
   </div>
 </nav>
+
+<!-- Alerta de stock -->
+<div
+  *ngIf="mostrarAlerta"
+  class="alert alert-danger alert-dismissible fade show mt-3 shadow-sm rounded-3"
+  role="alert"
+>
+  <strong>¡Alerta!</strong> Te estás quedando sin Stock de algunos productos...!
+  <a (click)="MostarBajoStock()" class="alert-link">Mostrar</a>.
+  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+</div>
 
 <!-- Contenido de tablas -->
 <div class="container mt-4">

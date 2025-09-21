@@ -6,6 +6,7 @@ export interface BienesSedeAlmacenDto {
   nombreAlmacen: string;
   cantidad: number;
   fechaAsignacion: string; // viene como string desde el backend (ISO date)
+  fechaConfirmacion?:string ;
   estado: string;
 }
 

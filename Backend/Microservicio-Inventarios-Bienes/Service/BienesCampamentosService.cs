@@ -49,5 +49,10 @@ namespace Microservicio_Inventarios_Bienes.Service
         {
             return await _repository.DeleteAsync(idBc, usuario);
         }
+
+        public async Task<List<BienesCampamentosDto>> GetStockBajoAsync(int? idAlmacen = null)
+        {
+            return await _repository.GetStockBajoAsync(idAlmacen);
+        }
     }
 }

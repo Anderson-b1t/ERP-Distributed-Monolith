@@ -1,3 +1,5 @@
+import { PedidosBienesDto } from './pedido';
+
 export interface BienesCampamentosDto {
   id_Bienes: number;
   nombre?: string;
@@ -9,4 +11,10 @@ export interface BienesCampamentosDto {
   categoriaNombre?: string;
   descripcion?: string;
   imagen?: string;
+
+  // Para la UI
+  estadoPedido?: 'SinPedido' | 'Pendiente' | 'PendienteConfirmar' | 'Enviado'|'Visto';
+  recepcionConfirmada?: boolean;
+  stockBajo?: boolean;
+  pedido?: PedidosBienesDto | null; // 🔹 relación con pedido
 }

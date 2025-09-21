@@ -261,6 +261,13 @@ export const routes: Routes = [
                     './features/Campamentos/components/Tablas/TablaCampamentoBienesRecepcion/tablaCampamentoBienesRecepcion'
                   ).then((m) => m.TablaCampamentoBienesRecepcionCompont),
               },
+                {
+                path: 'tablaAsignacionesCampaBienes',
+                loadComponent: () =>
+                  import(
+                    './features/Campamentos/components/Tablas/TablaAsignacionesCampaBienes/tablaAsignacionesCampaBienes'
+                  ).then((m) => m.TablaAsignacionesCampaBienes),
+              },
             ],
           },
         ],

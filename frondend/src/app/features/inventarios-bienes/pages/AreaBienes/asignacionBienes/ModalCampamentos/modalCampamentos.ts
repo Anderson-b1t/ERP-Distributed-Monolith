@@ -281,16 +281,6 @@ export class ModalCampamentosAsignacion implements OnInit {
   }
 
 realizarTransferencia() {
-
-
-console.log('Formulario válido:', this.formularioValido());
-console.log('bienesSeleccionados:', this.bienesSeleccionados);
-console.log('cantidadesTransferir:', this.cantidadesTransferir);
-console.log('almacenOrigenId:', this.almacenOrigenId);
-console.log('almacenDestinoId:', this.almacenDestinoId);
-
-
-
   // 1️⃣ Validar formulario
   if (!this.formularioValido()) {
     this.mensajeService.error('Complete todos los campos requeridos y asegúrese de ingresar cantidades mayores a cero.');
@@ -331,14 +321,13 @@ console.log('almacenDestinoId:', this.almacenDestinoId);
   const transferenciaDto: TransferirBienesDto = {
     idAlmacenOrigen: idAlmacenOrigenNum,
     idAlmacenDestino: idAlmacenDestinoNum,
- 
     bienes: bienesTransferir
   };
 
   console.log('DTO preparado para backend:', transferenciaDto);
 
   // 6️⃣ Enviar al backend
-  this.asignarBienService.transferirBienesEnBloque(transferenciaDto).subscribe({
+  this.asignarBienService.transferirBienes(transferenciaDto).subscribe({
     next: (response) => {
       this.cargando = false;
       this.cdr.detectChanges();

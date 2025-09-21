@@ -72,6 +72,52 @@ namespace Microservicio_Inventarios_Bienes.Repository
             return (registros, total);
         }
 
+        public async Task<List<BienesCampamentosDto>> GetStockBajoAsync(int? idAlmacen = null)
+        {
+            using var conn = _context.CreateConnection();
+
+            // 1️⃣ Traer bienes con stock bajo
+            var parameters = new DynamicParameters();
+            parameters.Add("@IdAlmacen", idAlmacen, DbType.Int32);
+
+            var bienes = (await conn.QueryAsync<BienesCampamentosDto>(
+                "Sp_GetStockBajoCampamento",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            )).ToList();
+
+            if (!bienes.Any())
+                return bienes;
+
+            // 2️⃣ Traer pedidos del almacén actual
+            var pedidos = await conn.QueryAsync<dynamic>(
+                @"SELECT IdBienes, Estado 
+          FROM PedidosBienes 
+          WHERE (@IdAlmacen IS NULL OR IdAlmacenSolicitante = @IdAlmacen)",
+                new { IdAlmacen = idAlmacen }
+            );
+
+            var pedidosList = pedidos.ToList();
+
+            // 3️⃣ Asignar EstadoPedido según exista un pedido
+            foreach (var bien in bienes)
+            {
+                var pedido = pedidosList.FirstOrDefault(p => p.IdBienes == bien.Id_Bienes);
+
+                if (pedido == null)
+                    bien.EstadoPedido = "SinPedido";           // No hay pedido
+                else if (pedido.Estado == "Pendiente")
+                    bien.EstadoPedido = "PendienteConfirmar"; // Pedido enviado pero no confirmado
+                else if (pedido.Estado == "Confirmado")
+                    bien.EstadoPedido = "Enviado";             // Pedido confirmado
+                else
+                    bien.EstadoPedido = "SinPedido";           // Default
+            }
+
+            return bienes;
+        }
+
+
 
     }
 }

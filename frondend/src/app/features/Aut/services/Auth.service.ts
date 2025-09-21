@@ -55,6 +55,28 @@ export class AuthService {
     return id ? Number(id) : null;
   }
 
+
+  ///////////
+
+setAuthDatato(auth: any) {
+  // Guardar idAlmacen aunque sea null
+  localStorage.setItem(this.almacenIdKey, auth.idAlmacen !== null ? auth.idAlmacen.toString() : '');
+  if (auth.token) {
+    this.setToken(auth.token);
+  }
+}
+
+getIdAlmacenTo(): number | null {
+  const id = localStorage.getItem(this.almacenIdKey);
+  if (!id) return null; // si está vacío, devolver null
+  return Number(id);
+}
+
+
+
+
+  //////
+
   getUsuarioActual(): UsuariosDto | null {
     return this.usuarioSubject.value;
   }
@@ -83,7 +105,9 @@ export class AuthService {
         // 🔹 Guardar idAlmacen
         if (res.idAlmacen) {
           this.setAuthData(res);
+         
         }
+         this.setAuthDatato(res);
 
         // 🔹 Opcional: cargar datos de usuario
         this.cargarUsuario();

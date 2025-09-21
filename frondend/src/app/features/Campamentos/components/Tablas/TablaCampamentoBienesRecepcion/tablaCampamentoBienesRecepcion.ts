@@ -14,8 +14,9 @@ import {
 import { RecepcionBienesCampamentoService } from '../../../services/RecepcionBienesCampamento.service';
 import { AuthService } from '@/src/app/features/Aut/services/Auth.service';
 import { MensajeService } from '@/src/app/core/services/eventos.service';
-import {  EventEmitter, Output } from '@angular/core';
-
+import { EventEmitter, Output } from '@angular/core';
+import { BienesCampamentoService } from '../../../services/BienesCampamentos.service';
+import { RecepcionEventService } from '../../../services/RecepcionEvent.service';
 
 @Component({
   selector: 'app-tablaCampamentoBienesRecepcion',
@@ -27,13 +28,15 @@ import {  EventEmitter, Output } from '@angular/core';
 export class TablaCampamentoBienesRecepcionCompont {
   pendientes: RecepcionBienesCampamento[] = [];
   idAlmacen!: number;
-@Output() recepcionConfirmada = new EventEmitter<number>(); // emitirá el id del item confirmado
+  @Output() recepcionConfirmada = new EventEmitter<number>(); // emitirá el id del item confirmado
 
   constructor(
     private recepcionService: RecepcionBienesCampamentoService,
     private authService: AuthService,
     private cdr: ChangeDetectorRef,
     private mensajes: MensajeService,
+    private recep: BienesCampamentoService,
+    private recepcionEvent: RecepcionEventService,
   ) {}
 
   ngOnInit(): void {
@@ -58,27 +61,29 @@ export class TablaCampamentoBienesRecepcionCompont {
     });
   }
 
- confirmar(item: RecepcionBienesCampamento) {
-  const dto: ConfirmarRecepcion = {
-    idRecepcion: item.idRecepcion,
-    cantidadRecibida: item.cantidadRecibida!,
-    observacion: item.observacion,
-  };
+  confirmar(item: RecepcionBienesCampamento) {
+    const dto: ConfirmarRecepcion = {
+      idRecepcion: item.idRecepcion,
+      cantidadRecibida: item.cantidadRecibida!,
+      observacion: item.observacion,
+    };
 
-  this.recepcionService.confirmarRecepcion(dto).subscribe((res) => {
-    if (res.success) {
-      // Eliminar el item de la tabla al confirmar
-      this.pendientes = this.pendientes.filter((x) => x.idRecepcion !== item.idRecepcion);
+    this.recepcionService.confirmarRecepcion(dto).subscribe((res) => {
+      if (res.success) {
+        // Eliminar el item confirmado de la tabla
+        this.pendientes = this.pendientes.filter((x) => x.idRecepcion !== item.idRecepcion);
 
-      this.cdr.detectChanges();
-      this.mensajes.exito('Exito al confirmar la recepcion');
+        this.cdr.detectChanges();
+        this.mensajes.exito('Éxito al confirmar la recepción');
 
-      // 🔹 Emitir evento al padre
-      this.recepcionConfirmada.emit(item.idRecepcion);
-    } else {
-      this.mensajes.error('Error al confirmar la recepción.');
-    }
-  });
-}
+        this.cargarPendientes();
 
+        // 🔹 Emitir evento al padre si es necesario
+        this.recepcionConfirmada.emit(item.idRecepcion);
+        this.recepcionEvent.emitirRecepcion(item.idRecepcion);
+      } else {
+        this.mensajes.error('Error al confirmar la recepción.');
+      }
+    });
+  }
 }

@@ -27,15 +27,12 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         [HttpPost("confirmar")]
         public async Task<IActionResult> Confirmar([FromBody] ConfirmarRecepcionDto dto)
         {
-            // Aquí podrías tomar el usuario logueado desde el token JWT
             var usuario = User.Identity?.Name ?? "sistema";
 
-            var resultado = await _service.ConfirmarAsync(dto, usuario);
+            var resultado = await _service.ConfirmarRecepcionAsync(dto, usuario);
 
-            if (!resultado)
-                return BadRequest("No se pudo confirmar la recepción (ya confirmada o inexistente).");
-
-            return Ok(new { success = true, message = "Recepción confirmada correctamente." });
+            return Ok(new { success = resultado.Success, message = resultado.Message });
         }
+
     }
 }

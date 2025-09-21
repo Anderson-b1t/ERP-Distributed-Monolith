@@ -1,0 +1,120 @@
+<div class="card shadow-sm card-asignaciones">
+  <div class="card-header bg-light d-flex justify-content-between align-items-center">
+    <h5 class="mb-0 fw-bold">
+      <i class="fa-solid fa-user-check me-2 text-primary"></i>
+      Asignaciones de Bienes
+    </h5>
+
+    <!-- buscador -->
+    <div class="input-group w-auto">
+      <input
+        type="text"
+        class="form-control form-control-sm"
+        placeholder="Buscar empleado o bien..."
+        [(ngModel)]="searchTerm"
+        (keyup.enter)="cargarAsignaciones()"
+      />
+      <button class="btn btn-sm btn-outline-primary" (click)="cargarAsignaciones()">
+        <i class="fa fa-search"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- filtros por fecha -->
+  <div class="card-body py-2 px-3 d-flex gap-2 flex-wrap align-items-center">
+    <label class="mb-0">Desde:</label>
+    <input
+      type="date"
+      class="form-control form-control-sm"
+      [(ngModel)]="fechaInicio"
+      (change)="cargarAsignaciones()"
+    />
+    <label class="mb-0">Hasta:</label>
+    <input
+      type="date"
+      class="form-control form-control-sm"
+      [(ngModel)]="fechaFin"
+      (change)="cargarAsignaciones()"
+    />
+    <!-- Botón para limpiar fechas -->
+    <button class="btn btn-sm btn-outline-secondary" (click)="limpiarFechas()">Limpiar</button>
+  </div>
+
+  <!-- tabla -->
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover align-middle">
+       <thead class="table-dark text-white text-center">
+          <tr>
+            <th>#</th>
+            <th>Empleado</th>
+            <th>DNI</th>
+            <th>Bien</th>
+            <th>Cantidad</th>
+            <th>Almacén</th>
+            <th>Fecha Asignación</th>
+            <th>Fecha Devolución</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of asignaciones; let i = index">
+            <td class="text-center">{{ (page - 1) * pageSize + i + 1 }}</td>
+            <td>{{ item.nombreEmpleado }}</td>
+            <td>{{ item.dniEmpleado }}</td>
+            <td>{{ item.nombreBien }}</td>
+            <td class="text-center">{{ item.cantidadEntregada }}</td>
+            <td>{{ item.nombreAlmacen }}</td>
+            <td class="text-center">{{ item.fechaAsignacion | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+            <td class="text-center">
+              {{
+                item.fechaDevolucion
+                  ? (item.fechaDevolucion | date: 'dd/MM/yyyy HH:mm:ss')
+                  : '-'
+              }}
+            </td>
+           <td>
+              <i
+                class="bi bi-pencil-square text-primary me-2"
+                style="cursor: pointer"
+                (click)="editarAsignacion(item)"
+                title="Editar"
+              ></i>
+              <i
+                class="bi bi-trash-fill text-danger"
+                style="cursor: pointer"
+                (click)="eliminarAsignacion(item)"
+                title="Eliminar"
+              ></i>
+            </td>
+          </tr>
+          <tr *ngIf="asignaciones.length === 0">
+            <td colspan="8" class="text-center text-muted py-3">
+              No se encontraron asignaciones.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- paginador -->
+  <div class="card-footer d-flex justify-content-between align-items-center">
+    <small class="text-muted">
+      Mostrando {{ (page - 1) * pageSize + 1 }} -
+      {{ (page - 1) * pageSize + asignaciones.length }} de {{ totalCount }}
+    </small>
+
+    <ngb-pagination
+      [collectionSize]="totalCount"
+      [(page)]="page"
+      [pageSize]="pageSize"
+      (pageChange)="cargarAsignaciones()"
+      [maxSize]="5"
+      [rotate]="true"
+      [ellipses]="false"
+      size="sm"
+    >
+    </ngb-pagination>
+  </div>
+</div>

@@ -65,11 +65,42 @@
             };
 
             return await connection.ExecuteScalarAsync<int>(
-                "sp_AsignarBien",
+                "sp_AsignarBienSede",
                 parameters,
                 commandType: CommandType.StoredProcedure
             );
         }
+
+
+
+
+        public async Task<int> CreateAsyncCampamento(CreateAsignarBienDto dto, string usuario, int idalmacen)
+        {
+            using var connection = _context.CreateConnection();
+
+            var fechaAsignacion = DateTime.Now;
+
+            var parameters = new
+            {
+                dto.IdBienes,
+                IdEmpleadoAsignado = dto.IdEmpleado,
+                IdAlmacen = idalmacen,
+                dto.CantidadEntregada,
+                FechaAsignacion = fechaAsignacion,
+                dto.FechaDevolucion,
+                Usuario = usuario
+            };
+
+            return await connection.ExecuteScalarAsync<int>(
+                "sp_AsignarBienCampamento",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+        }
+
+
+
+
 
         public async Task<bool> UpdateAsync(int id, UpdateAsignarBienDto dto, string usuario)
         {
@@ -158,13 +189,14 @@
 
 
         public async Task<bool> TransferirBienesEnBloqueAsync(
-         TransferirBienesDto dto,
-         string usuario,
-         int idEmpleado,
-         int idArea)
+        TransferirBienesDto dto,
+        string usuario,
+        int idEmpleado,
+        int idArea)
         {
             using var connection = _context.CreateConnection();
 
+            // Crear DataTable para enviar al SP como TVP
             var table = new DataTable();
             table.Columns.Add("IdBien", typeof(int));
             table.Columns.Add("Cantidad", typeof(int));
@@ -174,12 +206,13 @@
                 table.Rows.Add(bien.IdBien, bien.Cantidad);
             }
 
+            // Parámetros para el SP
             var parameters = new DynamicParameters();
             parameters.Add("@IdAlmacenOrigen", dto.IdAlmacenOrigen);
             parameters.Add("@IdAlmacenDestino", dto.IdAlmacenDestino);
             parameters.Add("@Usuario", usuario);
-            parameters.Add("@IdEmpleado", idEmpleado); // 🔹 usar el parámetro recibido
-            parameters.Add("@IdArea", idArea);
+            parameters.Add("@IdEmpleado", idEmpleado, DbType.Int32, ParameterDirection.Input);
+            parameters.Add("@IdArea", idArea, DbType.Int32, ParameterDirection.Input);
             parameters.Add("@Bienes", table.AsTableValuedParameter("BienCantidadType"));
 
             try
@@ -193,7 +226,8 @@
             }
             catch (SqlException ex)
             {
-                throw new InvalidOperationException(ex.Message, ex);
+                // Aquí puedes loguear el error o devolver un mensaje más amigable
+                throw new InvalidOperationException($"Error al transferir bienes: {ex.Message}", ex);
             }
         }
 
@@ -269,6 +303,43 @@
                 Total = total
             };
         }
+
+
+
+ 
+
+        public async Task<(List<AsignarBienDto> registros, int total)> GetAsignacionesPaginadasAsync(
+            int page,
+            int pageSize,
+            int? idAlmacen,
+            string? searchTerm = "",
+            DateTime? fechaInicio = null,
+            DateTime? fechaFin = null
+        )
+        {
+            using var connection = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@IdAlmacen", idAlmacen, DbType.Int32); // NULL = todos los almacenes
+            parameters.Add("@Page", page, DbType.Int32);
+            parameters.Add("@PageSize", pageSize, DbType.Int32);
+            parameters.Add("@SearchTerm", string.IsNullOrEmpty(searchTerm) ? null : searchTerm, DbType.String);
+            parameters.Add("@FechaInicio", fechaInicio, DbType.Date);
+            parameters.Add("@FechaFin", fechaFin, DbType.Date);
+
+            // Ejecutar SP
+            var registros = (await connection.QueryAsync<AsignarBienDto>(
+                "sp_GetAsignacionesPaginadas",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            )).ToList();
+
+            // Total de registros para paginación
+            int total = registros.Any() ? registros.First().TotalCount : 0;
+
+            return (registros, total);
+        }
+
 
 
 

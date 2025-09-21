@@ -10,11 +10,13 @@ namespace Microservicio_Inventarios_Bienes.Service.IService
         Task<bool> DeleteAsync(int idBc, string usuario);
 
         Task<(List<BienesCampamentosDto> registros, int total)> GetRegistrosPaginadosAsync(
-  int page,
-  int pageSize,
-  int idAlmacen,
-  string? searchTerm = "",
-  bool filtrarStockBajo = false
-);
+          int page,
+          int pageSize,
+          int idAlmacen,
+          string? searchTerm = "",
+          bool filtrarStockBajo = false
+        );
+
+        Task<List<BienesCampamentosDto>> GetStockBajoAsync(int? idAlmacen = null);
     }
 }

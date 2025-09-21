@@ -53,6 +53,8 @@ builder.Services.AddScoped<IRecepcionBinesRepository, RecepcionBinesRepository>(
 builder.Services.AddScoped<IBienesSedeAlmacenRepository, BienesSedeAlmacenRepository>();
 builder.Services.AddScoped<IRecepcionBienesCampamentoRepository, RecepcionBienesCampamentoRepository>();
 builder.Services.AddScoped<IBienesCampamentosRepository, BienesCampamentosRepository>();
+builder.Services.AddScoped<IStockCampamentoRepository, StockCampamentoRepository>();
+builder.Services.AddScoped<IPedidosBienesRepository, PedidosBienesRepository>();
 
 
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
@@ -65,6 +67,8 @@ builder.Services.AddScoped<IRecepcionBinesService, RecepcionBinesService>();
 builder.Services.AddScoped<IBienesSedeAlmacenService, BienesSedeAlmacenService>();
 builder.Services.AddScoped<IRecepcionBienesCampamentoService, RecepcionBienesCampamentoService>();
 builder.Services.AddScoped<IBienesCampamentosService, BienesCampamentosService>();
+builder.Services.AddScoped<IStockCampamentoService, StockCampamentoService>();
+builder.Services.AddScoped<IPedidosBienesService, PedidosBienesService>();
 
 builder.Services.AddHttpClient();
 

@@ -10,6 +10,8 @@
         public string NombreAlmacen { get; set; } = string.Empty;
         public int Cantidad { get; set; }
         public DateTime FechaAsignacion { get; set; }
+       
+
         public string Estado { get; set; } = "Activo";
     }
 

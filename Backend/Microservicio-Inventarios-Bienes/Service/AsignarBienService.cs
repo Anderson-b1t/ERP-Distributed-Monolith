@@ -1,6 +1,7 @@
 ﻿namespace Microservicio_Inventarios_Bienes.Service
 {
     using Microservicio_Inventarios_Bienes.Dtos;
+    using Microservicio_Inventarios_Bienes.Models;
     using Microservicio_Inventarios_Bienes.Repositories;
     using Microservicio_Inventarios_Bienes.Repository;
     using Microservicio_Inventarios_Bienes.Repository.IRepository;
@@ -13,18 +14,24 @@
         private readonly IAsignarBienRepository _repository;
         private readonly IBienesRepository _bienesRepository;
         private readonly IStockRepository _stockRepository;
+
+      
+
+        private readonly IStockCampamentoRepository _stockCampamentoRepository;
         // Para obtener IdEmpleado e IdArea
 
         public AsignarBienService(
             IAsignarBienRepository repository,
             IBienesRepository bienesRepository,
-            IStockRepository stockRepository
+            IStockRepository stockRepository,
+            IStockCampamentoRepository stockCampamentoRepository
           )
         {
             _repository = repository;
             _bienesRepository = bienesRepository;
             _stockRepository = stockRepository;
 
+            _stockCampamentoRepository=stockCampamentoRepository;
         }
 
         public async Task<IEnumerable<AsignarBienDto>> GetAllAsync()
@@ -36,6 +43,10 @@
         {
             return await _repository.GetByIdAsync(id);
         }
+
+
+
+     
 
         public async Task<int> CreateAsync(CreateAsignarBienDto dto, string usuario)
         {
@@ -51,6 +62,24 @@
 
             
             return await _repository.CreateAsync(dto, usuario);
+        }
+
+
+       public async Task<int> CreateAsyncCampamento(CreateAsignarBienDto dto, string usuario, int idalmacen)
+        {
+            var bien = await _bienesRepository.GetByIdAsync(dto.IdBienes);
+            if (bien == null)
+                throw new KeyNotFoundException("El bien especificado no existe.");
+
+          
+            // 2️⃣ Validar stock disponible en el almacén de origen
+            var stockcampemento = await _stockCampamentoRepository.GetStockPorBienAsync(dto.IdBienes,idalmacen);
+            if (stockcampemento == null || stockcampemento.Cantidad < dto.CantidadEntregada)
+                throw new InvalidOperationException("No hay suficiente stock disponible para este bien en el almacén seleccionado.");
+
+
+            return await _repository.CreateAsyncCampamento(dto, usuario,idalmacen);
+
         }
 
         public async Task<bool> UpdateAsync(int id, UpdateAsignarBienDto dto, string usuario)
@@ -124,6 +153,27 @@
         {
             return await _repository.GetPagedAsync(search, fechaInicio, fechaFin, page, pageSize);
         }
+
+
+        public async Task<(List<AsignarBienDto> registros, int total)> GetAsignacionesPaginadasAsync(
+        int page,
+        int pageSize,
+        int? idAlmacen,   
+        string? searchTerm = "",
+        DateTime? fechaInicio = null,
+        DateTime? fechaFin = null
+    )
+        {
+            return await _repository.GetAsignacionesPaginadasAsync(
+                page,
+                pageSize,
+                idAlmacen,
+                searchTerm,
+                fechaInicio,
+                fechaFin
+            );
+        }
+
 
 
     }

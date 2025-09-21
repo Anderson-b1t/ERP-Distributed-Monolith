@@ -9,6 +9,7 @@
         Task<IEnumerable<AsignarBienDto>> GetAllAsync();
         Task<AsignarBienDto?> GetByIdAsync(int id);
         Task<int> CreateAsync(CreateAsignarBienDto dto, string usuario);
+        Task<int> CreateAsyncCampamento(CreateAsignarBienDto dto, string usuario, int idalmacen);
         Task<bool> UpdateAsync(int id, UpdateAsignarBienDto dto, string usuario);
         Task<bool> DeleteAsync(int id, string usuario);
         Task<bool> AsignarBienesAAlmacenAsync(
@@ -32,6 +33,14 @@
     int page,
     int pageSize);
 
+        Task<(List<AsignarBienDto> registros, int total)> GetAsignacionesPaginadasAsync(
+    int page,
+    int pageSize,
+    int? idAlmacen,
+    string? searchTerm = "",
+    DateTime? fechaInicio = null,
+    DateTime? fechaFin = null
+);
 
     }
 

@@ -14,7 +14,7 @@ namespace Microservicio_Inventarios_Bienes.Repository.IRepository
      string? searchTerm = "",
      bool filtrarStockBajo = false
  );
-
+        Task<List<BienesCampamentosDto>> GetStockBajoAsync(int? idAlmacen = null);
 
     }
 }
