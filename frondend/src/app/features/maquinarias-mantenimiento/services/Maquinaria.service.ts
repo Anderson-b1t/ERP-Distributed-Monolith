@@ -79,7 +79,7 @@ export class ServicioMaquinaria {
     );
 }
 
-  //----creacion de un nuveo bien de tipo maquina---//
+  //----creacion de un nuevo bien de tipo maquina---//
 createBienMaquina(dto: CreateRecepcionBinesDto) {
   var aux=dto.imagen
   dto.imagen="cargando img"

@@ -15,4 +15,16 @@
 
 
     }
+
+    public class RegConCombustibleDto
+    {
+
+    public int id_maquina{ get; set; }//id maquina
+    public int id_combustible { get; set; }//id combustible
+    public int cantidadAsignada { get; set; }
+     public string? fecha { get; set; }
+    public string? ruta { get; set; }
+    public string? observaciones{ get; set; }
+
+}
 }

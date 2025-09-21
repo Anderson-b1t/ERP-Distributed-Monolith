@@ -2,7 +2,7 @@ import { environment } from '@/src/environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { MensajeService } from './eventos.service';
-import { BehaviorSubject, catchError, tap, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, Observable, tap, throwError } from 'rxjs';
 import { CombustibleDto } from '../Dto/CombustibleDto';
 
 @Injectable({
@@ -64,4 +64,27 @@ export class CombustibleService {
         })
       );
   }
+
+getSololistadoCombustible(): Observable<CombustibleDto[]> {
+  this._loading.next(true);
+
+  return this.http.get<CombustibleDto[]>(`${this.Urlbase}/soloCombustible`).pipe(
+    tap((res) => {
+      this._listPagCombustible.next(res ?? []);
+      this._loading.next(false);
+
+      if (!res || res.length === 0) {
+        this.mensaje.info('No se encontraron combustibles');
+      }
+    }),
+    catchError((err) => {
+      this._loading.next(false);
+      this._listPagCombustible.next([]);
+      this.mensaje.error('Error al cargar listado de combustibles');
+      return throwError(() => err);
+    })
+  );
+}
+
+
 }
