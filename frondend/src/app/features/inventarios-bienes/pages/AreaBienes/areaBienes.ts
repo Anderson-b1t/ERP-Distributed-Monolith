@@ -59,8 +59,8 @@ export class AreaBines implements OnInit {
   // Búsqueda y filtro
   searchTerm: string = '';
   filtrarStockBajo: boolean = false;
-   role: string = '';
-     private roleSub: Subscription | undefined;
+  role: string = '';
+  private roleSub: Subscription | undefined;
 
   constructor(
     config: NgbModalConfig,
@@ -70,16 +70,13 @@ export class AreaBines implements OnInit {
     private fb: FormBuilder,
     private recargaService: RecargaService,
     private cdr: ChangeDetectorRef,
-    public authService: AuthService
+    public authService: AuthService,
   ) {}
 
   ngOnInit() {
-
-
-     this.roleSub = this.authService.role$.subscribe((role) => {
+    this.roleSub = this.authService.role$.subscribe((role) => {
       this.role = role ?? '';
-       this.cdr.detectChanges();
-    
+      this.cdr.detectChanges();
     });
     // Suscripción a eventos de abrir modal
     this.customModalService.abrirAsignacionBien$.subscribe(() => {
@@ -98,8 +95,6 @@ export class AreaBines implements OnInit {
     // Cargar registros paginados
     this.cargarRegistrosPaginados();
   }
-
-   
 
   ngOnDestroy() {
     this.destroy$.next();
@@ -122,20 +117,19 @@ export class AreaBines implements OnInit {
     );
   }
 
- AbrirRegistrarNuevo() {
-  const modalRef = this.modalService.open(RegistroBien, {
-    size: 'lg',
-    centered: true,
-    scrollable: true,
-    windowClass: 'registroBienModal'
-  });
+  AbrirRegistrarNuevo() {
+    const modalRef = this.modalService.open(RegistroBien, {
+      size: 'lg',
+      centered: true,
+      scrollable: true,
+      windowClass: 'registroBienModal',
+    });
 
-  modalRef.result.then(
-    (result) => console.log('Modal cerrado con:', result),
-    (reason) => console.log('Modal dismissed', reason)
-  );
-}
-
+    modalRef.result.then(
+      (result) => console.log('Modal cerrado con:', result),
+      (reason) => console.log('Modal dismissed', reason),
+    );
+  }
 
   AbrirActualizar() {
     const modalRef = this.modalService.open(Modalactualizarbien, {
@@ -151,27 +145,25 @@ export class AreaBines implements OnInit {
     );
   }
 
-SubirExcel() {
-  const modalRef = this.modalService.open(ModalSubirBien, {
-    backdrop: 'static',
-    windowClass: 'modal-super-grande',
-  });
+  SubirExcel() {
+    const modalRef = this.modalService.open(ModalSubirBien, {
+      backdrop: 'static',
+      windowClass: 'modal-super-grande',
+    });
 
-  // Nos suscribimos al evento del modal que ahora emite { idLote, nombre }
-  modalRef.componentInstance.loteSubido?.subscribe(({ idLote, nombre }: { idLote: string, nombre: string }) => {
-      console.log('[ÁreaBien] Nuevo lote recibido del modal:', { idLote, nombre });
+    // Nos suscribimos al evento del modal que ahora emite { idLote, nombre }
+    modalRef.componentInstance.loteSubido?.subscribe(
+      ({ idLote, nombre }: { idLote: string; nombre: string }) => {
+        console.log('[ÁreaBien] Nuevo lote recibido del modal:', { idLote, nombre });
 
-    // 🔹 Guardamos el lote con nombre en el servicio
-    this._RecepcionBienService.agregarLote({ idLote, nombre });
+        // 🔹 Guardamos el lote con nombre en el servicio
+        this._RecepcionBienService.agregarLote({ idLote, nombre });
 
-    // 🔹 Refrescar la tabla si es necesario
-    this._RecepcionBienService.refrescarTabla$.next();
-  });
-}
-
-
-
-
+        // 🔹 Refrescar la tabla si es necesario
+        this._RecepcionBienService.refrescarTabla$.next();
+      },
+    );
+  }
 
   // ---------------- Paginación y filtrado ---------------- //
   cargarRegistrosPaginados() {

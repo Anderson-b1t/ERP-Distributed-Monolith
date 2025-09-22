@@ -16,5 +16,7 @@
 
     
     public string? NombreAlmacenSolicitante { get; set; }
+
+    public string? NombreAlmacenConfirmante { get; set; }
     public string? NombreBien { get; set; }
 }

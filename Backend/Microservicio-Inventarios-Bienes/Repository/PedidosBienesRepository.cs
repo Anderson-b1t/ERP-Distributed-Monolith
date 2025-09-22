@@ -134,6 +134,63 @@ namespace Microservicio_Inventarios_Bienes.Repository
         }
 
 
+        public async Task<IEnumerable<PedidosBienesDto>> GetPedidosConfirmadosAsync(int idAlmacenCentral)
+        {
+            var query = @"
+        SELECT 
+            pb.*,
+            a.nombre AS NombreAlmacenSolicitante,
+            ac.nombre AS NombreAlmacenConfirmante,
+            b.nombre AS NombreBien
+        FROM PedidosBienes pb
+        INNER JOIN Almacen a ON pb.IdAlmacenSolicitante = a.id_almacen
+        INNER JOIN Almacen ac ON pb.IdAlmacenCentral = ac.id_almacen
+        INNER JOIN Bienes b ON pb.IdBienes = b.id_bienes
+        WHERE pb.IdAlmacenCentral = @IdAlmacenCentral
+          AND pb.Estado = 'Confirmado'";
+
+            using (var connection = _context.CreateConnection())
+            {
+                return await connection.QueryAsync<PedidosBienesDto>(query, new { IdAlmacenCentral = idAlmacenCentral });
+            }
+        }
+
+
+
+        public async Task<IEnumerable<PedidosBienesDto>> GetPedidosConfirmadosParaCampamentosAsync(int? idAlmacenSolicitante = null)
+        {
+            var query = @"
+        SELECT 
+            pb.*,
+            a.nombre AS NombreAlmacenSolicitante,
+            ac.nombre AS NombreAlmacenConfirmante,
+            b.nombre AS NombreBien
+        FROM PedidosBienes pb
+        INNER JOIN Almacen a ON pb.IdAlmacenSolicitante = a.id_almacen
+        INNER JOIN Almacen ac ON pb.IdAlmacenCentral = ac.id_almacen
+        INNER JOIN Bienes b ON pb.IdBienes = b.id_bienes
+        INNER JOIN Sede s ON a.id_sede = s.id_sede
+        INNER JOIN TipoSede ts ON s.id_tipo_sede = ts.id_tipo_sede
+        WHERE pb.Estado = 'Confirmado'
+          AND ts.nombre = 'Campamentos'
+    ";
+
+            // Solo agregamos el filtro si se pasa un id específico
+            if (idAlmacenSolicitante.HasValue)
+                query += " AND pb.IdAlmacenSolicitante = @IdAlmacenSolicitante";
+
+            using (var connection = _context.CreateConnection())
+            {
+                return await connection.QueryAsync<PedidosBienesDto>(
+                    query,
+                    new { IdAlmacenSolicitante = idAlmacenSolicitante }
+                );
+            }
+        }
+
+
+
+
 
     }
 }

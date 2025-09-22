@@ -1,21 +1,22 @@
 <!-- NAV TABS -->
 <ul class="nav nav-tabs nav-fill shadow-sm rounded-3 overflow-hidden mb-3">
-  <li class="nav-item">
+  <li class="nav-item" *ngIf="role === 'Administrador'">
     <a
       class="nav-link py-3 fw-semibold"
       [class.active]="activeTab === 'Requerimientos'"
       (click)="activeTab = 'Requerimientos'"
     >
-      <i class="bi bi-list-check me-2"></i>Pedidos Pendientes
+      <i class="bi bi-list-check me-2"></i>Confirmar pedidos pendientes
     </a>
   </li>
+
   <li class="nav-item">
     <a
       class="nav-link py-3 fw-semibold"
       [class.active]="activeTab === 'registrar'"
       (click)="activeTab = 'registrar'"
     >
-      <i class="bi bi-plus-circle me-2"></i>Registrar
+      <i class="bi bi-plus-circle me-2"></i>Registrar requerimientos
     </a>
   </li>
   <li class="nav-item">
@@ -24,7 +25,7 @@
       [class.active]="activeTab === 'particularidad'"
       (click)="activeTab = 'particularidad'"
     >
-      <i class="bi bi-info-circle me-2"></i>Particularidad
+      <i class="bi bi-info-circle me-2"></i>Lista de requerimientos
     </a>
   </li>
 </ul>
@@ -32,77 +33,74 @@
 <!-- TAB CONTENT -->
 <div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade">
   <!-- lista de pedidos  -->
-  <div *ngIf="activeTab === 'Requerimientos'">
+
+  <!-- LISTA DE PEDIDOS -->
+  <div *ngIf="activeTab === 'Requerimientos' && role === 'Administrador'">
     <h5 class="fw-bold mb-3">Lista de Pedidos</h5>
     <input type="text" class="form-control mb-3 shadow-sm" placeholder="🔍 Buscar por ..." />
 
-    <div class="row g-3">
-      <!-- Card por pedido -->
-      <div class="col-12 col-md-6 col-lg-4" *ngFor="let pe of pedidos">
-        <div class="card categoria-card h-100 shadow-sm border-0">
-          <div class="card-body d-flex flex-column">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <strong>{{ pe.nombreBien }}</strong>
-              <span
-                class="badge"
-                [ngClass]="{
-                  'bg-secondary': pe.estado === 'Pendiente',
-                  'bg-success': pe.estado === 'Confirmado',
-                  'bg-danger': pe.estado === 'Rechazado',
-                }"
-                >{{ pe.estado }}</span
-              >
-            </div>
+    <!-- 🔀 Toggle entre vistas -->
+    <div class="d-flex gap-2 mb-3">
+      <button
+        class="btn btn-outline-primary btn-sm"
+        [class.active]="modoVista === 'accordion'"
+        (click)="modoVista = 'accordion'"
+      >
+        <i class="bi bi-diagram-3"></i> Agrupado pendientes
+      </button>
+      <button
+        class="btn btn-outline-primary btn-sm"
+        [class.active]="modoVista === 'cards'"
+        (click)="modoVista = 'cards'"
+      >
+        <i class="bi bi-card-list"></i> Lista general
+      </button>
+    </div>
 
-            <div class="text-muted mb-2">
-              <i class="bi bi-building me-1"></i> {{ pe.nombreAlmacenSolicitante }}
-            </div>
+    <!-- 🔹 VISTA 1: Accordion por almacén -->
+    <div *ngIf="modoVista === 'accordion'" class="accordion" id="accordionAlmacenes">
+      <div class="accordion-item" *ngFor="let almacen of almacenesKeys; let i = index">
+        <!-- Cabecera -->
+        <h2 class="accordion-header" id="heading{{ i }}">
+          <button
+            class="accordion-button collapsed"
+            type="button"
+            data-bs-toggle="collapse"
+            [attr.data-bs-target]="'#collapse' + i"
+            aria-expanded="false"
+            [attr.aria-controls]="'collapse' + i"
+          >
+            <i class="bi bi-building me-2"></i> {{ almacen }}
+            <span class="badge bg-primary ms-2">
+              {{ pedidosPorAlmacen[almacen].length }}
+            </span>
+          </button>
+        </h2>
 
-            <div class="text-muted mb-2">
-              <i class="bi bi-calendar-event me-1"></i> {{ pe.fechaSolicitud | date: 'short' }}
-            </div>
-
-            <div class="mb-2">
-              <span class="fw-semibold">Cantidad solicitada:</span>
-              {{ pe.cantidadSolicitada }}
-            </div>
-            <div class="mb-2 d-flex align-items-center gap-2">
-              <span class="fw-semibold">Cantidad aprobada:</span>
-              <input
-                type="number"
-                class="form-control form-control-sm"
-                placeholder="Cant. Aprobada"
-                [(ngModel)]="pe.cantidadAprobada"
-                (ngModelChange)="onCantidadAprobadaChange(pe)"
-                [disabled]="pe.estado !== 'Pendiente'"
-                style="width: 80px"
-                min="1"
-              />
-            </div>
-
-            <div class="mb-2" *ngIf="pe.observacion">
-              <span class="fw-semibold">Observación:</span>
-              {{ pe.observacion }}
-            </div>
-
-            <div class="mb-2 d-flex align-items-center gap-2">
-              <button
-                *ngIf="pe.estado === 'Pendiente'"
-                class="btn btn-success btn-sm me-2"
-                (click)="cambiarEstado(pe, 'Confirmado')"
-              >
-                Confirmar
-              </button>
-              <button
-                *ngIf="pe.estado === 'Pendiente'"
-                class="btn btn-danger btn-sm"
-                (click)="cambiarEstado(pe, 'Rechazado')"
-              >
-                Rechazar
-              </button>
+        <!-- Contenido -->
+        <div
+          [id]="'collapse' + i"
+          class="accordion-collapse collapse"
+          [attr.aria-labelledby]="'heading' + i"
+          data-bs-parent="#accordionAlmacenes"
+        >
+          <div class="accordion-body">
+            <div class="row g-3">
+              <div class="col-12 col-md-6 col-lg-4" *ngFor="let pe of pedidosPorAlmacen[almacen]">
+                <ng-container
+                  *ngTemplateOutlet="pedidoCard; context: { $implicit: pe }"
+                ></ng-container>
+              </div>
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- 🔹 VISTA 2: Lista plana -->
+    <div *ngIf="modoVista === 'cards'" class="row g-3">
+      <div class="col-12 col-md-6 col-lg-4" *ngFor="let pe of pedidosOrdenados">
+        <ng-container *ngTemplateOutlet="pedidoCard; context: { $implicit: pe }"></ng-container>
       </div>
     </div>
   </div>
@@ -136,7 +134,7 @@
 
   <!-- PARTICULARIDAD -->
   <div *ngIf="activeTab === 'particularidad'">
-    <h5 class="fw-bold mb-3">Particularidad de pedido</h5>
+    <h5 class="fw-bold mb-3">Listado de pedido</h5>
     <div class="row g-3">
       <div class="col-md-6" *ngFor="let particularidad of particularidades">
         <div class="card shadow-sm border-0 h-100 categoria-card">
@@ -151,4 +149,89 @@
       </div>
     </div>
   </div>
+
+  <!-- 🔸 TEMPLATE CARD REUTILIZABLE -->
+  <ng-template #pedidoCard let-pe>
+    <div class="card categoria-card h-100 shadow-sm border-0">
+      <div class="card-body d-flex flex-column">
+        <!-- encabezado -->
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <strong>{{ pe.nombreBien }}</strong>
+          <span
+            class="badge"
+            [ngClass]="{
+              'bg-secondary': pe.estado === 'Pendiente',
+              'bg-success': pe.estado === 'Confirmado',
+              'bg-danger': pe.estado === 'Rechazado',
+            }"
+          >
+            {{ pe.estado }}
+          </span>
+        </div>
+
+        <!-- almacén -->
+        <div class="text-muted mb-2" *ngIf="pe.nombreAlmacenSolicitante">
+          <i class="bi bi-building me-1"></i>
+          {{ pe.nombreAlmacenSolicitante }}
+        </div>
+
+        <!-- fecha -->
+        <div class="text-muted mb-2">
+          <i class="bi bi-calendar-event me-1"></i>
+          {{ pe.fechaSolicitud | date: 'short' }}
+        </div>
+
+        <!-- cantidad solicitada -->
+        <div class="mb-2">
+          <span class="fw-semibold">Cantidad solicitada:</span>
+          {{ pe.cantidadSolicitada }}
+        </div>
+
+        <!-- cantidad aprobada -->
+        <div class="mb-2 d-flex align-items-center gap-2">
+          <span class="fw-semibold">Cantidad aprobada:</span>
+          <input
+            *ngIf="pe.estado === 'Pendiente'"
+            type="number"
+            class="form-control form-control-sm"
+            placeholder="Cant. Aprobada"
+            [(ngModel)]="pe.cantidadAprobada"
+            (ngModelChange)="onCantidadAprobadaChange(pe)"
+            style="width: 80px"
+            min="1"
+          />
+          <span *ngIf="pe.estado !== 'Pendiente'">
+            {{ pe.cantidadAprobada || '-' }}
+          </span>
+        </div>
+
+        <!-- observación -->
+        <div class="mb-2" *ngIf="pe.observacion">
+          <span class="fw-semibold">Observación:</span>
+          {{ pe.observacion }}
+        </div>
+
+        <!-- acciones -->
+        <div class="mt-auto d-flex gap-2">
+          <button
+            *ngIf="pe.estado === 'Pendiente'"
+            class="btn btn-success btn-sm flex-fill"
+            (click)="cambiarEstado(pe, 'Confirmado')"
+          >
+            Confirmar
+          </button>
+          <button
+            *ngIf="pe.estado === 'Pendiente'"
+            class="btn btn-danger btn-sm flex-fill"
+            (click)="cambiarEstado(pe, 'Rechazado')"
+          >
+            Rechazar
+          </button>
+          <span *ngIf="pe.estado !== 'Pendiente'" class="text-muted small flex-fill text-center">
+            Acción ya realizada
+          </span>
+        </div>
+      </div>
+    </div>
+  </ng-template>
 </div>

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { PedidosBienesDto } from '@/src/app/features/Campamentos/Dto/pedido';
@@ -10,104 +10,137 @@ import { FormsModule } from '@angular/forms';
 import { MensajeService } from '@/src/app/core/services/eventos.service';
 import { AlmacenService } from '@/src/app/features/infraestructura/services/Almacen.service';
 import { AlmacenDto } from '@/src/app/features/infraestructura/Dto/Almcacen.Dto';
-
-
+import { Subscription } from 'rxjs';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-modal-detalle-pedidos',
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="modal-header">
-      <h5 class="modal-title">Detalle de pedidos  </h5>
+    <div class="modal-header border-0 pb-0">
+      <h5 class="modal-title fw-bold text-primary">
+        <i class="fa fa-list-alt me-2"></i> Detalle de pedidos
+      </h5>
       <button type="button" class="btn-close" (click)="activeModal.dismiss()"></button>
     </div>
 
     <div class="modal-body">
-      <div *ngFor="let p of pedidos" class="mb-3 p-2 shadow-sm rounded border">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <strong>{{ p.nombreBien }}</strong>
-          <span class="badge" [ngClass]="{
-            'bg-secondary': p.estado === 'Pendiente',
-            'bg-success': p.estado === 'Confirmado',
-            'bg-danger': p.estado === 'Rechazado'
-          }">{{ p.estado }}</span>
+      <div *ngFor="let p of pedidos" class="pedido-card shadow-sm rounded mb-3">
+        <!-- Header del pedido -->
+        <div class="pedido-header d-flex justify-content-between align-items-center">
+          <strong class="text-dark">{{ p.nombreBien }}</strong>
+          <span
+            class="badge estado"
+            [ngClass]="{
+              'bg-secondary': p.estado === 'Pendiente',
+            }"
+          >
+            {{ p.estado }}
+          </span>
         </div>
 
-        <div class="d-flex align-items-center gap-2 mb-2">
-         <h6>Monto solicitado:</h6>
-          <input type="number" class="form-control form-control-sm" [value]="p.cantidadSolicitada" disabled style="width: 80px;">
-        
+        <!-- Info del pedido -->
+        <div class="pedido-body mt-2">
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="text-muted">Cantidad solicitada:</span>
+            <input
+              type="number"
+              class="form-control form-control-sm text-center fw-bold"
+              [value]="p.cantidadSolicitada"
+              disabled
+              style="width: 90px;"
+            />
+          </div>
         </div>
 
+        <!-- Acciones -->
+        <div class="pedido-footer text-end mt-3" *ngIf="role === 'Administrador'">
+          <button
+            class="btn btn-outline-secondary btn-sm rounded-pill px-3 me-2"
+            (click)="activeModal.dismiss()"
+          >
+            <i class="fa fa-times"></i> Cerrar
+          </button>
+          <button
+            class="btn btn-primary btn-sm shadow-sm rounded-pill px-3"
+            (click)="irAConfirmar()"
+          >
+            <i class="fa fa-arrow-right"></i> Ir a confirmar
+          </button>
+        </div>
       </div>
     </div>
   `,
-  styles: [`
-    .badge {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-    }
-    input, select {
-      font-size: 0.8rem;
-    }
-  `]
-})
-export class ModalDetallePedidosComponent {
-  pedidos: PedidosBienesDto[] = [];
-  @Output() pedidoActualizado = new EventEmitter<{ idPedido: number, estado: string }>()
-  @Input() nombreAlmacen: string = '';
-    datosalmacen: AlmacenDto[]=[];
+  styles: [
+    `
+      .badge {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+      }
+      input,
+      select {
+        font-size: 0.8rem;
+      }
+      .pedido-card {
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        padding: 1rem;
+        transition: all 0.2s ease-in-out;
+      }
+      .pedido-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
 
-mostrarHeader = false;
+      .pedido-header strong {
+        font-size: 1rem;
+      }
+
+      .estado {
+        font-size: 0.75rem;
+        padding: 0.35em 0.7em;
+        border-radius: 50px;
+        text-transform: uppercase;
+      }
+
+      .pedido-footer .btn {
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+    `,
+  ],
+})
+export class ModalDetallePedidosComponent implements OnInit {
+  pedidos: PedidosBienesDto[] = [];
+  @Output() pedidoActualizado = new EventEmitter<{ idPedido: number; estado: string }>();
+  @Input() nombreAlmacen: string = '';
+  datosalmacen: AlmacenDto[] = [];
+  role: string = '';
+  private roleSub: Subscription | undefined;
+
+  mostrarHeader = false;
   constructor(
     public activeModal: NgbActiveModal,
-    private pedidosService: PedidosNotificacionService,
-     private mensajeService: MensajeService,
-     private obteneralmacen: AlmacenService
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+  ) {}
 
-  ) {
+  ngOnInit(): void {
+    ////role
 
-    
+    this.roleSub = this.authService.role$.subscribe((role) => {
+      this.role = role ?? '';
+      console.log('ROL:', this.role); // <--- ver el rol
+      this.cdr.detectChanges();
+    });
   }
 
- 
-
-
-
-
-  confirmar(p: PedidosBienesDto) {
-  this.pedidosService.actualizarEstado(
-    p.idPedido,
-    'Confirmado',
-    p.cantidadAprobada,
-    p.observacion
-  ).subscribe(() => {
-    this.mensajeService.exito("Se confirmó con éxito el pedido");
-    this.activeModal.close({
-      idPedido: p.idPedido,
-      estado: 'Confirmado'
-    });
-  });
-}
-
-rechazar(p: PedidosBienesDto) {
-  this.pedidosService.actualizarEstado(
-    p.idPedido,
-    'Rechazado',
-    0,
-    p.observacion
-  ).subscribe(() => {
-    this.mensajeService.error("Se rechazó el pedido");
-    this.activeModal.close({
-      idPedido: p.idPedido,
-      estado: 'Rechazado'
-    });
-  });
-}
-
-
-
-
-
+  irAConfirmar(): void {
+    this.activeModal.close(); // 🔹 Cierra el modal
+    this.router.navigate(['/inventarios-bienes/areaBienes/requerimientos']); // 🔹 Redirige
+  }
 }

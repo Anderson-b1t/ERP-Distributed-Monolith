@@ -16,5 +16,7 @@ namespace Microservicio_Inventarios_Bienes.Service.IService
         Task<bool> MarcarTodosLeidosAsync(IEnumerable<int> ids);
         Task<bool> ActualizarLeidoAsync(int idPedido, bool leido);
         Task<IEnumerable<PedidosBienesDto>> GetPedidosPendientesAsync(int idAlmacenCentral);
+        Task<IEnumerable<PedidosBienesDto>> GetPedidosConfirmadosAsync(int idAlmacenCentral);
+        Task<IEnumerable<PedidosBienesDto>> GetPedidosConfirmadosParaCampamentosAsync(int? idAlmacenSolicitante = null);
     }
 }

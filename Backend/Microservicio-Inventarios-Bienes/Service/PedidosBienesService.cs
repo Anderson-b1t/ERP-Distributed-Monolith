@@ -47,7 +47,20 @@ namespace Microservicio_Inventarios_Bienes.Service
             return await _repository.GetPedidosPendientesAsync(idAlmacenCentral);
         }
 
-       public async Task<bool> ActualizarLeidoAsync(int idPedido, bool leido)
+        public async Task<IEnumerable<PedidosBienesDto>> GetPedidosConfirmadosAsync(int idAlmacenCentral)
+        {
+            return await _repository.GetPedidosConfirmadosAsync(idAlmacenCentral);
+        }
+
+
+      
+
+        public async Task<IEnumerable<PedidosBienesDto>> GetPedidosConfirmadosParaCampamentosAsync(int? idAlmacenSolicitante = null)
+        {
+            return await _repository.GetPedidosConfirmadosParaCampamentosAsync(idAlmacenSolicitante);
+        }
+
+        public async Task<bool> ActualizarLeidoAsync(int idPedido, bool leido)
         {
             return await _repository.ActualizarLeidoAsync(idPedido, leido);
         }

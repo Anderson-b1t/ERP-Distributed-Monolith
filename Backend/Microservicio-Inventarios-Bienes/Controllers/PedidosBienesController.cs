@@ -80,6 +80,30 @@ namespace Microservicio_Inventarios_Bienes.Controllers
             return Ok(pedidosPendientes);
         }
 
+        [HttpGet("Confirmados/{idAlmacenCentral}")]
+        public async Task<IActionResult> GetPedidosConfirmados(int idAlmacenCentral)
+        {
+            var pedidosConfirmados = await _service.GetPedidosConfirmadosAsync(idAlmacenCentral);
+            return Ok(pedidosConfirmados);
+        }
+
+        [HttpGet("ConfirmadosParaAlmacen/{idAlmacenSolicitante?}")]
+        public async Task<IActionResult> GetPedidosConfirmadosPaCampamento(int? idAlmacenSolicitante = null)
+        {
+            try
+            {
+                var pedidosConfirmadosParaCampamento = await _service.GetPedidosConfirmadosParaCampamentosAsync(idAlmacenSolicitante);
+                return Ok(pedidosConfirmadosParaCampamento);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = "Ocurrió un error interno en el servidor ❌", error = ex.Message });
+            }
+        }
+
+
+
+
 
         [HttpPut("{idPedido}/leido")]
         public async Task<IActionResult> MarcarLeido(int idPedido, [FromBody] PedidosBienesDto pedido)

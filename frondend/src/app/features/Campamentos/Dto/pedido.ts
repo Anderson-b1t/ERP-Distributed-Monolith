@@ -1,17 +1,18 @@
 export interface PedidosBienesDto {
   idPedido: number;
-  idBienes: number;                  
-  nombreBien: string;                
-  idAlmacenSolicitante: number;      
-  nombreAlmacenSolicitante: string;  
-  idAlmacenCentral: number;         
-  idUsuarioSolicitante: number;    
-  idUsuarioRespuesta?: number;      
+  idBienes: number;
+  nombreBien: string;
+  idAlmacenSolicitante: number;
+  nombreAlmacenSolicitante: string;
+  nombreAlmacenConfirmante: string;
+  idAlmacenCentral: number;
+  idUsuarioSolicitante: number;
+  idUsuarioRespuesta?: number;
   cantidadSolicitada: number;
-  cantidadAprobada?: number;        
-  observacion?: string;             
+  cantidadAprobada?: number;
+  observacion?: string;
   estado: string;
-  fechaSolicitud: string;         
-  fechaRespuesta?: string;           
+  fechaSolicitud: string;
+  fechaRespuesta?: string;
   leido: boolean;
 }
