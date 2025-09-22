@@ -9,6 +9,7 @@ import { ModalAsignacionComb } from '../ModalsAccion/modal-asignacion-comb/modal
 import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { environment } from '@/src/environments/environment';
+import { MaquinariaDto } from '../../Dto/MaquinariaDto';
 
 
 
@@ -108,14 +109,14 @@ loading$ = this._servicioMaquinaria.loading$;
   //   }
   // }
 
-AsignarCombustible(id_maquina?: number) {
+AsignarCombustible(maquina: MaquinariaDto) {
   const modalRef = this.modalService.open(ModalAsignacionComb, {
     size: 'md',
     backdrop: 'static',
   });
 
   // Pasamos la máquina al modal
-  modalRef.componentInstance.maquinaId = id_maquina ?? null;
+  modalRef.componentInstance.maquina = maquina ?? null;
 
   modalRef.result.then(
     (result) => {

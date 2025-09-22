@@ -89,6 +89,7 @@
             <thead class="table-dark text-white">
               <tr>
                 <th scope="col">#</th>
+                <th scope="col" sortable="maquina">ID Maquina</th>
                 <th scope="col" sortable="asigancion bien">ID Asigancion bien</th>
                 <th scope="col" sortable="combustible">ID Combustible</th>
                 <th scope="col" sortable="cantidad Asiganda">Cantidad Asiganda</th>
@@ -102,6 +103,7 @@
               @for (repo of reportesConsCombus$ | async; track repo.idConCombustible; let i =$index ) { 
                 <tr style="cursor: pointer">
                   <th scope="row">{{ getNumeroItemSeguro(i)}}</th>
+                  <td>{{ repo.id_maquina}}</td>
                   <td>{{ repo.id_asignacion_bien }}</td>
                   <td>{{ repo.id_combustible }}</td>
                   <td>{{ repo.cantidadAsignada }}</td>

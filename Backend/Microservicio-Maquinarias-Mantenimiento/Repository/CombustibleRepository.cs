@@ -83,6 +83,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
     -- 1. Obtener los registros paginados
     SELECT 
         c.IdConCombustible,
+        c.id_maquina,
         c.id_asignacion_bien,
         c.id_combustible,
         c.CantidadAsignada,

@@ -10,6 +10,7 @@ import { take } from "rxjs";
 import { RegConCombustibleDto } from "../../../Dto/ConCombustibleDto";
 import flatpickr from "flatpickr";
 import { Spanish } from "flatpickr/dist/l10n/es";
+import { MaquinariaDto } from "../../../Dto/MaquinariaDto";
 
 @Component({
   selector: 'app-modal-asignacion-comb',
@@ -20,10 +21,11 @@ import { Spanish } from "flatpickr/dist/l10n/es";
   encapsulation: ViewEncapsulation.None,
 })
 export class ModalAsignacionComb implements OnInit {
-  @ViewChild('fileInput') fileInput!: any; 
-  @ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef; 
-  @ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef>;
-  @Input() maquinaId: number | null = null;
+@ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+@ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef<HTMLInputElement>; 
+@ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef<HTMLInputElement>>;
+
+  @Input() maquina!: MaquinariaDto;
 
   fpInstance: any;
 
@@ -41,22 +43,30 @@ export class ModalAsignacionComb implements OnInit {
   constructor(private fb: FormBuilder, 
     public activeModal: NgbActiveModal,
     private cdr: ChangeDetectorRef
-  ) {
-    this.formularioRegConComb = this.fb.group({
-      maquinaSelec: [''],
+    ) {
+      this.formularioRegConComb = this.fb.group({
+      maquinaSelec: [{ value: '', disabled: true }], // nunca editable
       combustibleSeleccionado: ['', Validators.required],
-      cantidad: ['', Validators.required],
-      unidad: ['galones'],
-      fecha: [this.formatDDMMYYYY(new Date())],
+      cantidad: [null, [Validators.required, Validators.min(0.01)]],
+      unidad: [{ value: '', disabled: true }],
+      fecha: [this.formatDDMMYYYY(new Date()), Validators.required],
       observacion: [{ value: null, disabled: true }]
-    });
+  });
+
   }
 
   ngOnInit(): void {
-    if (this.maquinaId) {
-      this.formularioRegConComb.patchValue({ maquinaSelec: this.maquinaId });
+    if (this.maquina.id_bienes) {
+      this.formularioRegConComb.patchValue({ maquinaSelec: this.maquina?.nombre });
     }
     this.cargarCombustibles();
+
+    // Escuchar cambios en el select
+    this.formularioRegConComb.get('combustibleSeleccionado')?.valueChanges.subscribe(id => {
+    const seleccionado = this.combustibles.find(c => c.idCombustible === +id);
+    this.formularioRegConComb.get('unidad')?.setValue(seleccionado?.unidad ?? '');
+
+  });
   }
 
   cargarCombustibles(): void {
@@ -68,6 +78,7 @@ export class ModalAsignacionComb implements OnInit {
     });
   }
 
+
   registrarConsumoCombustible(): void {
     if (this.formularioRegConComb.invalid) return;
 
@@ -76,7 +87,7 @@ export class ModalAsignacionComb implements OnInit {
     const fechaISO = new Date(yyyy, mm - 1, dd).toISOString();
 
     const request: RegConCombustibleDto = {
-      id_maquina: this.formularioRegConComb.value.maquinaSelec,
+      id_maquina: this.maquina.id_bienes,
       id_combustible: this.formularioRegConComb.value.combustibleSeleccionado,
       cantidadAsignada: this.formularioRegConComb.value.cantidad,
       fecha: fechaISO,
@@ -112,25 +123,33 @@ export class ModalAsignacionComb implements OnInit {
     });
   }  
   
+  // private formatDDMMYYYY(fecha: Date): string {
+  //   const dd = String(fecha.getDate()).padStart(2, '0');
+  //   const mm = String(fecha.getMonth() + 1).padStart(2, '0');
+  //   const yyyy = fecha.getFullYear();
+  //   return `${dd}/${mm}/${yyyy}`;
+  // }
   private formatDDMMYYYY(fecha: Date): string {
-    const dd = String(fecha.getDate()).padStart(2, '0');
-    const mm = String(fecha.getMonth() + 1).padStart(2, '0');
-    const yyyy = fecha.getFullYear();
-    return `${dd}/${mm}/${yyyy}`;
-  }
+  return new Intl.DateTimeFormat('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(fecha);
+ }
+
 
   abrirCalendario(index = 0): void {
     if (this.fpInstances[index]) {
       this.fpInstances[index].open();
     }
   }
+
 toggleOBSERVACION(event: Event) { 
   const checked = (event.target as HTMLInputElement).checked; 
-  const OBSERVA = this.formularioRegConComb.get('observacion');
-   if (checked) { OBSERVA?.enable(); 
-    if (!OBSERVA?.value) OBSERVA?.setValue(''); } 
-    else { 
-      OBSERVA?.setValue(null);
-      OBSERVA?.disable(); } }
+  const obs = this.formularioRegConComb.get('observacion');
+  if (checked) {
+    obs?.enable();
+    obs?.setValue(obs?.value ?? '');
+  } else {
+    obs?.reset(null);
+    obs?.disable();
+  }
+}
 
 }

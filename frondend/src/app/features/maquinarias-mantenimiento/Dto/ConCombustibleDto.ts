@@ -1,6 +1,7 @@
 export interface ConCombustibleDto {
 
 idConCombustible:number;
+id_maquina:number;
 id_asignacion_bien:number;	
 id_combustible:number;
 cantidadAsignada:number;
