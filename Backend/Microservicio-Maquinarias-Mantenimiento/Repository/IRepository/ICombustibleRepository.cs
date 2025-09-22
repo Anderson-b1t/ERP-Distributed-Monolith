@@ -6,5 +6,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository.IRepository
     {
         Task<IEnumerable<CombustibleDto>> ListadoCombustibleREPO();
         Task<int> CreateNewRegConCombustible(RegConCombustibleDto dto, string user);
+        Task<PagRespuestaDto<ConCombustibleDto>> ListPagConCombustible(
+int page, int pageSize, string searchTerm);
     }
 }

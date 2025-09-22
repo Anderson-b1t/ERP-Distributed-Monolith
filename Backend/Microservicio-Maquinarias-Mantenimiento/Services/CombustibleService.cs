@@ -66,5 +66,13 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
             // Aquí podrías agregar validaciones adicionales
             return await _repository.CreateNewRegConCombustible(dto, user);
         }
-    }
+
+        public async Task<PagRespuestaDto<ConCombustibleDto>> PagConCombustibleSER(int page,
+       int pageSize,
+       string searchTerm)
+        {
+            return await _repository.ListPagConCombustible(page,pageSize,searchTerm);
+        }
+
+        }
 }

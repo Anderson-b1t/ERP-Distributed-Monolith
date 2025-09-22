@@ -59,6 +59,30 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
             return newId;
         }
 
+        [HttpGet]
+      
+
+        public async Task<ActionResult<PagRespuestaDto<ConCombustibleDto>>> GetPagConCombustibleCTRL(
+        int page = 1,
+        int pageSize = 5,
+        string searchTerm = "")
+        {
+            var respuesta = await _service.PagConCombustibleSER(page, pageSize, searchTerm);
+
+
+            if (respuesta.Registros == null || !respuesta.Registros.Any())
+            {
+                // devolver objeto válido vacío
+                return Ok(new PagRespuestaDto<ConCombustibleDto>
+                {
+                    Registros = new List<ConCombustibleDto>(),
+                    Total = 0
+                });
+            }
+
+            return Ok(respuesta);
+        }
+
 
     }
 }

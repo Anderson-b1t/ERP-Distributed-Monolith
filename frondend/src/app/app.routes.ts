@@ -162,6 +162,13 @@ export const routes: Routes = [
                 './features/maquinarias-mantenimiento/components/TablaRepuestoInsumo/TablaRepuestoInsumo'
               ).then((m) => m.TablaRepuestoInsumo),
           },
+                    {
+            path: 'reporteConsCombustible',
+            loadComponent: () =>
+              import(
+                './features/maquinarias-mantenimiento/components/ReporteConsCombustible/ReporteConsCombustible'
+              ).then((m) => m.ReporteConsCombustible),
+          },
         ],
       },
 
