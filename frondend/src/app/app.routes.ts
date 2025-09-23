@@ -130,7 +130,7 @@ export const routes: Routes = [
       {
         path: 'area-maquinaria',
         canActivate: [RoleGuard],
-        data: { roles: ['Administrador', 'Almacenero'] },
+        data: { roles: ['Administrador', 'Almacenero','AlmaceneroCampamento'] },
         loadComponent: () =>
           import('./features/maquinarias-mantenimiento/pages/area-maquinaria/area-maquinaria').then(
             (m) => m.AreaMaquinaria,

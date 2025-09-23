@@ -19,13 +19,35 @@
 
     <!-- Combustible -->
     <div class="mb-3">
-      <label for="combustible" class="form-label">Seleccione combustible</label>
+      <label for="combustible" class="form-label">Tipo de combustible</label>
       <select class="form-select" id="combustible" formControlName="combustibleSeleccionado">
         <option value="" disabled selected>-- Seleccione --</option>
         @for (c of combustibles; track c.idCombustible) {
           <option [value]="c.idCombustible">{{ c.nombre }}</option>
         }
       </select>
+    </div>
+
+      <!-- Búsqueda de Empleado -->
+    <div class="mb-3">
+      <label for="buscarEmpleado">Ingrese DNI de Maquinista</label>
+      <input
+        type="text"
+        id="buscarEmpleado"
+        class="form-control"
+        [formControl]="textoEmpleadoCtrl"
+        placeholder="Escribe DNI o nombre"
+        autocomplete="off"
+      />
+      <ul class="list-group position-absolute" *ngIf="empleadosFiltrados.length > 0">
+        <li
+          *ngFor="let emp of empleadosFiltrados"
+          class="list-group-item list-group-item-action"
+          (click)="seleccionarEmpleado(emp)"
+        >
+          {{ emp.nombres }} {{ emp.apellidos }} ({{ emp.dni }})
+        </li>
+      </ul>
     </div>
 
     <!-- Cantidad -->

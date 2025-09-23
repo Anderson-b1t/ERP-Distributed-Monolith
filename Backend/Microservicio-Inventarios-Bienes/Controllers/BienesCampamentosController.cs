@@ -1,11 +1,13 @@
 ﻿using Microservicio_Inventarios_Bienes.Dtos;
 using Microservicio_Inventarios_Bienes.Service.IService;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Microservicio_Inventarios_Bienes.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class BienesCampamentosController : ControllerBase
     {
         private readonly IBienesCampamentosService _service;

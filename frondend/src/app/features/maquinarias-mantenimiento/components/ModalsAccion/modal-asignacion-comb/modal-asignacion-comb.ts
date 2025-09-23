@@ -1,15 +1,32 @@
-import { CommonModule } from "@angular/common";
-import { ChangeDetectorRef, Component, ElementRef, inject, Input, OnInit, QueryList, ViewChild, ViewChildren, ViewEncapsulation } from "@angular/core";
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
-import { CombustibleDto } from "../../../Dto/CombustibleDto";
-import { CombustibleService } from "../../../services/Combustible.service";
-import { ConCombustibleService } from "../../../services/ConCombustible.service";
-import { MensajeService } from "../../../services/eventos.service";
-import { NgbActiveModal } from "@ng-bootstrap/ng-bootstrap";
-import { take } from "rxjs";
-import { RegConCombustibleDto } from "../../../Dto/ConCombustibleDto";
-import flatpickr from "flatpickr";
-import { Spanish } from "flatpickr/dist/l10n/es";
+import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  inject,
+  Input,
+  OnInit,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+  ViewEncapsulation,
+} from '@angular/core';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { CombustibleDto } from '../../../Dto/CombustibleDto';
+import { CombustibleService } from '../../../services/Combustible.service';
+import { ConCombustibleService } from '../../../services/ConCombustible.service';
+import { MensajeService } from '../../../services/eventos.service';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { take } from 'rxjs';
+import { RegConCombustibleDto } from '../../../Dto/ConCombustibleDto';
+import flatpickr from 'flatpickr';
+import { Spanish } from 'flatpickr/dist/l10n/es';
 
 @Component({
   selector: 'app-modal-asignacion-comb',
@@ -20,27 +37,28 @@ import { Spanish } from "flatpickr/dist/l10n/es";
   encapsulation: ViewEncapsulation.None,
 })
 export class ModalAsignacionComb implements OnInit {
-  @ViewChild('fileInput') fileInput!: any; 
-  @ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef; 
+  @ViewChild('fileInput') fileInput!: any;
+  @ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef;
   @ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef>;
   @Input() maquinaId: number | null = null;
 
   fpInstance: any;
+  textoEmpleadoCtrl = new FormControl('');
+  empleadosFiltrados: any[] = [];
 
   private _servicioCombustible = inject(CombustibleService);
   private _registroConsumoCombus = inject(ConCombustibleService);
   private _mensaje = inject(MensajeService);
-
 
   fpInstances: flatpickr.Instance[] = [];
   formularioRegConComb: FormGroup;
   combustibles: CombustibleDto[] = [];
   fechaActual: Date = new Date();
 
-
-  constructor(private fb: FormBuilder, 
+  constructor(
+    private fb: FormBuilder,
     public activeModal: NgbActiveModal,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
   ) {
     this.formularioRegConComb = this.fb.group({
       maquinaSelec: [''],
@@ -48,7 +66,7 @@ export class ModalAsignacionComb implements OnInit {
       cantidad: ['', Validators.required],
       unidad: ['galones'],
       fecha: [this.formatDDMMYYYY(new Date())],
-      observacion: [{ value: null, disabled: true }]
+      observacion: [{ value: null, disabled: true }],
     });
   }
 
@@ -60,12 +78,13 @@ export class ModalAsignacionComb implements OnInit {
   }
 
   cargarCombustibles(): void {
-  this._servicioCombustible.getSololistadoCombustible()
-    .pipe(take(1)) // toma solo la primera respuesta y se cierra el stream
-    .subscribe((data) => {
-      this.combustibles = data;
-      this.cdr.detectChanges(); // fuerza actualización del select
-    });
+    this._servicioCombustible
+      .getSololistadoCombustible()
+      .pipe(take(1)) // toma solo la primera respuesta y se cierra el stream
+      .subscribe((data) => {
+        this.combustibles = data;
+        this.cdr.detectChanges(); // fuerza actualización del select
+      });
   }
 
   registrarConsumoCombustible(): void {
@@ -80,12 +99,12 @@ export class ModalAsignacionComb implements OnInit {
       id_combustible: this.formularioRegConComb.value.combustibleSeleccionado,
       cantidadAsignada: this.formularioRegConComb.value.cantidad,
       fecha: fechaISO,
-      observaciones: this.formularioRegConComb.value.observacion
+      observaciones: this.formularioRegConComb.value.observacion,
     };
 
     this._registroConsumoCombus.createRegistoConsumoCombustible(request).subscribe({
       next: () => this.activeModal.close('guardar'),
-      error: () => this._mensaje.error('Error al registrar consumo')
+      error: () => this._mensaje.error('Error al registrar consumo'),
     });
   }
 
@@ -101,17 +120,17 @@ export class ModalAsignacionComb implements OnInit {
           if (selectedDates.length > 0) {
             this.fechaActual = selectedDates[0];
             this.formularioRegConComb.patchValue({
-              fecha: this.formatDDMMYYYY(this.fechaActual)
+              fecha: this.formatDDMMYYYY(this.fechaActual),
             });
             this.cdr.detectChanges();
           }
-        }
+        },
       });
 
       this.fpInstances[index] = fp;
     });
-  }  
-  
+  }
+
   private formatDDMMYYYY(fecha: Date): string {
     const dd = String(fecha.getDate()).padStart(2, '0');
     const mm = String(fecha.getMonth() + 1).padStart(2, '0');
@@ -124,13 +143,23 @@ export class ModalAsignacionComb implements OnInit {
       this.fpInstances[index].open();
     }
   }
-toggleOBSERVACION(event: Event) { 
-  const checked = (event.target as HTMLInputElement).checked; 
-  const OBSERVA = this.formularioRegConComb.get('observacion');
-   if (checked) { OBSERVA?.enable(); 
-    if (!OBSERVA?.value) OBSERVA?.setValue(''); } 
-    else { 
+  toggleOBSERVACION(event: Event) {
+    const checked = (event.target as HTMLInputElement).checked;
+    const OBSERVA = this.formularioRegConComb.get('observacion');
+    if (checked) {
+      OBSERVA?.enable();
+      if (!OBSERVA?.value) OBSERVA?.setValue('');
+    } else {
       OBSERVA?.setValue(null);
-      OBSERVA?.disable(); } }
+      OBSERVA?.disable();
+    }
+  }
+
+    seleccionarEmpleado(emp: any) {
+    // 🔹 Patch al formulario usando la propiedad correcta del DTO de AsignarBien
+    this.formularioRegConComb.patchValue({
+      idEmpleado: emp.idEmpleado, // <-- ya no id_Empleado
+    });
+  }
 
 }

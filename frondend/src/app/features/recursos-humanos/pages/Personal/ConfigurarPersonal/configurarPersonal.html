@@ -1,1 +1,153 @@
-<p>configurar-personal works!</p>
+<!-- NAV TABS -->
+<ul class="nav nav-tabs nav-fill shadow-sm rounded-3 overflow-hidden mb-3">
+  <li class="nav-item">
+    <a
+      class="nav-link py-3 fw-semibold"
+      [class.active]="activeTab === 'configurar'"
+      (click)="activeTab = 'configurar'"
+    >
+      <i class="bi bi-person-gear me-2"></i>Configurar Usuario
+    </a>
+  </li>
+  <li class="nav-item">
+    <a
+      class="nav-link py-3 fw-semibold"
+      [class.active]="activeTab === 'lista'"
+      (click)="activeTab = 'lista'"
+    >
+      <i class="bi bi-people-fill me-2"></i>Lista de Usuarios Configurados
+    </a>
+  </li>
+  <li class="nav-item">
+    <a
+      class="nav-link py-3 fw-semibold"
+      [class.active]="activeTab === 'particularidad'"
+      (click)="activeTab = 'particularidad'"
+    >
+      <i class="bi bi-diagram-3 me-2"></i>Particularidades por Área y Rol
+    </a>
+  </li>
+</ul>
+
+<!-- TAB CONTENT -->
+<div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade">
+  <!-- CONFIGURAR -->
+  <div *ngIf="activeTab === 'configurar'">
+    <h5 class="fw-bold mb-3">Configurar Usuario del Sistema</h5>
+    <form (ngSubmit)="guardarConfiguracion()" class="card shadow-sm p-4 border-0">
+      <!-- Seleccionar Empleado -->
+      <div class="mb-3">
+        <label class="form-label">Empleado</label>
+        <select
+          class="form-select shadow-sm"
+          [(ngModel)]="usuarioConfig.id_empleado"
+          name="id_empleado"
+          required
+        >
+          <option [value]="0" disabled selected>Seleccione un empleado</option>
+          <option *ngFor="let e of empleados" [value]="e.id_empleado">
+            {{ e.nombres }} {{ e.apellidos }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Área -->
+      <div class="mb-3">
+        <label class="form-label">Área</label>
+        <select
+          class="form-select shadow-sm"
+          [(ngModel)]="usuarioConfig.id_area"
+          name="id_area"
+        >
+          <option [value]="0" disabled selected>Seleccione un área</option>
+          <option *ngFor="let a of areas" [value]="a.id_area">
+            {{ a.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Rol -->
+      <div class="mb-3">
+        <label class="form-label">Rol</label>
+        <select
+          class="form-select shadow-sm"
+          [(ngModel)]="usuarioConfig.rol"
+          name="rol"
+        >
+          <option disabled selected>Seleccione un rol</option>
+          <option *ngFor="let r of rolesPredefinidos" [value]="r">
+            {{ r }}
+          </option>
+        </select>
+      </div>
+
+      <!-- Usuario del sistema o trabajador -->
+      <div class="mb-3">
+        <label class="form-label">Tipo de Usuario</label>
+        <select
+          class="form-select shadow-sm"
+          [(ngModel)]="usuarioConfig.tipo"
+          name="tipo"
+        >
+          <option value="Trabajador">Trabajador</option>
+          <option value="Usuario">Usuario del Sistema</option>
+        </select>
+      </div>
+
+      <!-- Sede -->
+      <div class="mb-3">
+        <label class="form-label">Sede</label>
+        <select
+          class="form-select shadow-sm"
+          [(ngModel)]="usuarioConfig.id_sede"
+          name="id_sede"
+        >
+          <option [value]="0" disabled selected>Seleccione una sede</option>
+          <option *ngFor="let s of sedes" [value]="s.id_sede">
+            {{ s.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 fw-semibold shadow-sm">
+        <i class="bi bi-save me-2"></i>Guardar Configuración
+      </button>
+    </form>
+  </div>
+
+  <!-- LISTA DE USUARIOS -->
+  <div *ngIf="activeTab === 'lista'">
+    <h5 class="fw-bold mb-3">Usuarios Configurados</h5>
+    <div class="row g-3">
+      <div *ngFor="let u of usuarios" class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0">
+          <div class="card-body">
+            <h6 class="fw-bold">{{ u.nombre_usuario }}</h6>
+            <p class="text-muted mb-1"><i class="bi bi-person-badge me-1"></i>{{ u.rol }}</p>
+            <p class="text-muted mb-1"><i class="bi bi-building me-1"></i>{{ getNombreArea(u.id_area) }}</p>
+            <p class="text-muted mb-0"><i class="bi bi-circle-fill me-1 text-success"></i>{{ u.estado }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARTICULARIDADES -->
+  <div *ngIf="activeTab === 'particularidad'">
+    <h5 class="fw-bold mb-3">Particularidades por Área y Rol</h5>
+    <div class="row g-3">
+      <div class="col-md-6" *ngFor="let resumen of resumenUsuarios">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body">
+            <h6 class="fw-bold text-primary">
+              <i class="bi bi-diagram-2 me-2"></i>{{ resumen.area }}
+            </h6>
+            <ul class="mb-0">
+              <li *ngFor="let r of resumen.roles">{{ r.rol }}: {{ r.cantidad }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
