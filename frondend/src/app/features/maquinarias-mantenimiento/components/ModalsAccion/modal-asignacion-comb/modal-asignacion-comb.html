@@ -21,7 +21,7 @@
     <div class="mb-3">
       <label for="combustible" class="form-label">Tipo de combustible</label>
       <select class="form-select" id="combustible" formControlName="combustibleSeleccionado">
-        <option value="" disabled selected>-- Seleccione --</option>
+          <option value="" disabled>-- Seleccione --</option>
         @for (c of combustibles; track c.idCombustible) {
           <option [value]="c.idCombustible">{{ c.nombre }}</option>
         }

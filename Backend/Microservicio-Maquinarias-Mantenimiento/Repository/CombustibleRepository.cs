@@ -72,5 +72,58 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
             return nuevoId;
 
         }
+
+
+        public async Task<PagRespuestaDto<ConCombustibleDto>> ListPagConCombustible(
+            int page, int pageSize, string searchTerm)
+        {
+            using var conexion = _context.CreateConnection();
+
+            var query = @"
+    -- 1. Obtener los registros paginados
+    SELECT 
+        c.IdConCombustible,
+        c.id_maquina,
+        c.id_asignacion_bien,
+        c.id_combustible,
+        c.CantidadAsignada,
+        CONVERT(varchar(10), c.Fecha, 105) AS Fecha, -- formato YYYY-MM-DD
+        c.Ruta,
+        c.Observaciones
+    FROM dbo.ConsumoCombustible c
+    WHERE (@searchTerm IS NULL OR 
+           c.Ruta LIKE '%' + @searchTerm + '%' OR
+           c.Observaciones LIKE '%' + @searchTerm + '%' OR
+           CAST(c.id_combustible AS NVARCHAR) LIKE '%' + @searchTerm + '%')
+    ORDER BY c.Fecha DESC
+    OFFSET (@offset) ROWS
+    FETCH NEXT (@pageSize) ROWS ONLY;
+
+    -- 2. Contar total de registros
+    SELECT COUNT(*) 
+    FROM dbo.ConsumoCombustible c
+    WHERE (@searchTerm IS NULL OR 
+           c.Ruta LIKE '%' + @searchTerm + '%' OR
+           c.Observaciones LIKE '%' + @searchTerm + '%' OR
+           CAST(c.id_combustible AS NVARCHAR) LIKE '%' + @searchTerm + '%');
+    ";
+
+            var multi = await conexion.QueryMultipleAsync(query, new
+            {
+                searchTerm = string.IsNullOrWhiteSpace(searchTerm) ? null : searchTerm,
+                offset = (page - 1) * pageSize,
+                pageSize
+            });
+
+            var registros = (await multi.ReadAsync<ConCombustibleDto>()).ToList();
+            var total = await multi.ReadSingleAsync<int>();
+
+            return new PagRespuestaDto<ConCombustibleDto>
+            {
+                Registros = registros,
+                Total = total
+            };
+        }
+
     }
 }

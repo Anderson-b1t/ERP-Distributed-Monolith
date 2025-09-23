@@ -52,7 +52,7 @@ export class ConCombustibleService {
 
   return this.http
     .get<{ registros: ConCombustibleDto[]; total: number }>(
-      `${this.Urlbase}/pagConCombustible?page=${NumPagina}&pageSize=${TamPaginado}&searchTerm=${encodeURIComponent(BusquedaPor)}`
+      `${this.Urlbase}?page=${NumPagina}&pageSize=${TamPaginado}&searchTerm=${encodeURIComponent(BusquedaPor)}`
     )
     .pipe(
       tap((res) => {
