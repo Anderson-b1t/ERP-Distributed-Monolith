@@ -5,7 +5,7 @@ import { ServicioMaquinaria } from '../../services/Maquinaria.service';
 import { MensajeService } from '../../services/eventos.service';
 import { NgbdSortableHeader, SortEvent } from './sortable.directive';
 import { ModalRegistroMaquinaria } from '../ModalsAccion/modal-registro-maquinaria/modal-registro-maquinaria';
-import { ModalAsignacionComb } from '../ModalsAccion/modal-asignacion-comb/modal-asignacion-comb';
+import { ModalAsignacionComb } from '../ModalsAccion/modal-asignacion-comb/modalasignacioncomb';
 import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { environment } from '@/src/environments/environment';
