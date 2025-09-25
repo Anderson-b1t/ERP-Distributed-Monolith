@@ -11,17 +11,20 @@ namespace Microservicio_Inventarios_Bienes.Service.IService
         Task<bool> DeleteAsync(int id, string usuario);
         Task<bool> DeleteBienesAsync(List<int> ids, string usuario);
         Task<IEnumerable<RecepcionBinesDto>> BuscarBienAsync(string filtro);
-        Task<List<RecepcionBinesDto>> ObtenerStockBajoAsync();
+        Task<List<RecepcionBinesDto>> GetStockBajoAsync(int? idAlmacen = null);
         Task<List<RecepcionBinesDto>> BuscarBienGlobalAsync(string searchTerm, bool filtrarStockBajo);
-       
 
-         Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
+
+
+        Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
             int page,
             int pageSize,
             string? searchTerm,
-            bool filtrarStockBajo,
+            int? stockMinimo,
             DateTime? fechaInicio,
-            DateTime? fechaFin
+            DateTime? fechaFin,
+            int? idAlmacen = null,
+            List<int>? listaCategorias = null
         );
 
 

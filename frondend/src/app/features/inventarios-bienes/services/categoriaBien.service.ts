@@ -32,15 +32,18 @@ export class CategoriaService {
     return this.http.get<boolean>(`${this.Urlbase}/tiene-bienes/${idCategoria}`);
   }
 
-  // Listar todas las categorías
-  getList(): Observable<CategoriaBienDto[]> {
-    return this.http.get<CategoriaBienDto[]>(this.Urlbase).pipe(
-      catchError((err) => {
-        this.mensaje.error('Error al listar categorías');
-        return throwError(() => err);
-      }),
-    );
-  }
+getList(): Observable<CategoriaBienDto[]> {
+  return this.http.get<any[]>(this.Urlbase).pipe(
+    map(data => data.map(c => ({
+      idCategoria: c.id_Categoria,
+      nombre: c.nombre,
+      descripcion: c.descripcion,
+      Id_tipoBien: c.id_TipoBien
+    })))
+  );
+}
+
+
 
   // Obtener categoría por ID
   getById(id: number): Observable<CategoriaBienDto> {

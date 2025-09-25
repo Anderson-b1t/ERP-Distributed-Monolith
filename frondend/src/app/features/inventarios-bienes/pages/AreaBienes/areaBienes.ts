@@ -19,10 +19,11 @@ import { RecepcionBienesService } from '../../services/RecepcionBienes.service';
 import { RecepcionBinesDto } from '../../Dto/RecepcionBinesDto';
 import { ModalBajoStock } from './ModalBajoStock';
 import { MensajeService } from '../../services/eventos.service';
-import { Subscription, take } from 'rxjs';
+import { combineLatest, Subscription, take } from 'rxjs';
 import { takeUntil } from 'rxjs';
 import { Subject } from 'rxjs';
 import { AuthService } from '../../../Aut/services/Auth.service';
+import { ControlStockCategoriaService } from '../../services/ControlStockCategoria.service';
 
 @Component({
   selector: 'app-areaBienes',
@@ -45,10 +46,11 @@ export class AreaBines implements OnInit {
   // Servicio
   private _RecepcionBienService = inject(RecepcionBienesService);
   private _mensajes = inject(MensajeService);
+
   // Variables
   listaRegistros: RecepcionBinesDto[] = [];
   stockBajo: RecepcionBinesDto[] = [];
-  mostrarAlerta = true;
+  mostrarAlerta = false;
 
   private destroy$ = new Subject<void>();
   // Paginación
@@ -62,6 +64,8 @@ export class AreaBines implements OnInit {
   role: string = '';
   private roleSub: Subscription | undefined;
 
+  configuracionActiva: boolean = true;
+
   constructor(
     config: NgbModalConfig,
     private modalService: NgbModal,
@@ -71,6 +75,7 @@ export class AreaBines implements OnInit {
     private recargaService: RecargaService,
     private cdr: ChangeDetectorRef,
     public authService: AuthService,
+    private controlStockCategoriaService: ControlStockCategoriaService,
   ) {}
 
   ngOnInit() {
@@ -83,14 +88,38 @@ export class AreaBines implements OnInit {
       this.abrirModalAsignacion();
     });
 
-    this._RecepcionBienService.stockBajo$.pipe(takeUntil(this.destroy$)).subscribe((bajos) => {
-      this.stockBajo = bajos;
-      // Mostramos alerta solo si hay stock bajo
-      this.mostrarAlerta = bajos.length > 0;
-      this.cdr.detectChanges();
-    });
-    // Cargar stock bajo inicialmente
-    this._RecepcionBienService.getStockBajo();
+    // Recuperar estado guardado
+  const configuracionGuardada = localStorage.getItem('configuracionActiva');
+  const estadoInicial = configuracionGuardada !== null ? JSON.parse(configuracionGuardada) : true;
+  
+  // Aplicar al servicio
+  this.configuracionActiva = estadoInicial;
+  this._RecepcionBienService.setConfiguracionActiva(estadoInicial);
+
+
+
+    // Combinar configurador activo + stockBajo
+    combineLatest([
+      this._RecepcionBienService.configuracionActiva$,
+      this._RecepcionBienService.stockBajo$,
+    ])
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(([activo, bajos]) => {
+        this.stockBajo = bajos;
+
+        if (!activo) {
+          this.mostrarAlerta = false;
+        } else {
+          // Mostrar alerta solo si hay stock bajo
+          this.mostrarAlerta = bajos.length > 0;
+
+          // Recargar stock bajo si activado
+          const idAlmacen = 1;
+          this._RecepcionBienService.getStockBajo(undefined, idAlmacen);
+        }
+
+        this.cdr.detectChanges();
+      });
 
     // Cargar registros paginados
     this.cargarRegistrosPaginados();
@@ -207,15 +236,11 @@ export class AreaBines implements OnInit {
   }
 
   MostarBajoStock() {
-    if (!this.stockBajo || this.stockBajo.length === 0) {
+    if (!this.stockBajo.length) {
       this._mensajes.info('No hay productos con stock bajo');
       return;
     }
-
-    const modalRef = this.modalService.open(ModalBajoStock, {
-      size: 'lg',
-      backdrop: 'static',
-    });
-    modalRef.componentInstance.bienesBajoStock = [...this.stockBajo]; // enviamos copia
+    const modalRef = this.modalService.open(ModalBajoStock, {  windowClass: 'modal-super-grande', backdrop: 'static' });
+    modalRef.componentInstance.bienesBajoStock = [...this.stockBajo];
   }
 }

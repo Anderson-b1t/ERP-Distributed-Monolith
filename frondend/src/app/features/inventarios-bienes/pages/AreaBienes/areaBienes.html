@@ -23,15 +23,41 @@
     <!-- Contenido colapsable -->
     <div class="collapse navbar-collapse" id="navbarContent">
       <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-        <li class="nav-item">
+        <li class="nav-item dropdown">
           <a
-            class="nav-link nav-hover text-white"
-            routerLink="/inventarios-bienes/areaBienes/tablaRegistrobien"
+            class="nav-link dropdown-toggle nav-hover text-white"
+            href="#"
+            id="reportesDropdown"
             role="button"
+            data-bs-toggle="dropdown"
             aria-expanded="false"
           >
-            <i class="fa-solid fa-clipboard-list me-2 text-primary"></i> Listado
+            <i class="fa-solid fa-box me-2 text-warning"></i> Bienes
           </a>
+          <ul class="dropdown-menu shadow-sm rounded">
+            <li>
+              <a
+                class="dropdown-item"
+                routerLink="/inventarios-bienes/areaBienes/tablaRegistrobien"
+                role="button"
+                aria-expanded="false"
+              >
+                <i class="fa-solid fa-clipboard-list me-2 text-primary"></i> Lista Bienes
+              </a>
+            </li>
+
+            <li>
+              <a
+                class="dropdown-item"
+                routerLink="/inventarios-bienes/areaBienes/cotizacionbien"
+                role="button"
+                aria-expanded="false"
+              >
+                <i class="fa-solid fa-file-invoice-dollar me-2 text-success"></i>Lista Bienes /
+                Cotización
+              </a>
+            </li>
+          </ul>
         </li>
 
         <!-- Dropdown asignaciones -->
@@ -54,16 +80,17 @@
                 class="dropdown-item"
                 routerLink="/inventarios-bienes/areaBienes/tablaListadoAsignaciones"
               >
-              <i class="fa-solid fa-building-columns me-2 text-success"></i> Listado Sede Principal
-
-
+                <i class="fa-solid fa-building-columns me-2 text-success"></i> Listado Sede
+                Principal
               </a>
             </li>
 
             <li>
-              <a class="dropdown-item" routerLink="/inventarios-bienes/areaBienes/tablaListadoCampametos">
-               <i class="fa-solid fa-campground me-2 text-warning"></i> Listado Campamentos
-
+              <a
+                class="dropdown-item"
+                routerLink="/inventarios-bienes/areaBienes/tablaListadoCampametos"
+              >
+                <i class="fa-solid fa-campground me-2 text-warning"></i> Listado Campamentos
               </a>
             </li>
           </ul>

@@ -297,11 +297,13 @@ button.btn-secondary.mt-2 {
   z-index: 1190 !important; /* un poco menor que el modal */
 }
 
-.modal-dialog {
+/* Solo para modales normales */
+.modal:not(.modal-super-grande):not(.modal-xxl) .modal-dialog {
   margin: 1.75rem auto; 
   max-width: 600px;
   width: 90%;
 }
+
 
 @media (max-width: 768px) {
   .modal-dialog {

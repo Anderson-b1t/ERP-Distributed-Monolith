@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microservicio_Inventarios_Bienes.Dtos;
 using Microservicio_Inventarios_Bienes.Service.IService;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Microservicio_Inventarios_Bienes.Controllers
 {
@@ -20,57 +22,54 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 
         // GET: api/ControlStockCategoria
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<ControlStockCategoriaDto>>> GetAll()
+        public async Task<IActionResult> GetAll()
         {
-            var result = await _service.GetAllAsync();
-            return Ok(result);
+            var registros = await _service.GetAllAsync();
+            return Ok(registros);
         }
 
         // GET: api/ControlStockCategoria/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<ControlStockCategoriaDto>> GetById(int id)
+        public async Task<IActionResult> GetById(int id)
         {
-            var result = await _service.GetByIdAsync(id);
-            if (result == null)
-                return NotFound(new { message = $"No se encontró ControlStockCategoria con Id {id}" });
-
-            return Ok(result);
+            var registro = await _service.GetByIdAsync(id);
+            if (registro == null) return NotFound();
+            return Ok(registro);
         }
 
         // POST: api/ControlStockCategoria
         [HttpPost]
-        public async Task<ActionResult> Create([FromBody] CreateControlStockCategoriaDto dto)
+        public async Task<IActionResult> Create([FromBody] CreateControlStockCategoriaDto dto)
         {
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
             var id = await _service.CreateAsync(dto);
-            return CreatedAtAction(nameof(GetById), new { id }, dto);
+            return CreatedAtAction(nameof(GetById), new { id }, new { id });
         }
 
         // PUT: api/ControlStockCategoria/5
         [HttpPut("{id}")]
-        public async Task<ActionResult> Update(int id, [FromBody] UpdateControlStockCategoriaDto dto)
+        public async Task<IActionResult> Update(int id, [FromBody] UpdateControlStockCategoriaDto dto)
         {
-            if (id != dto.IdControlStock)
-                return BadRequest(new { message = "El Id de la URL no coincide con el del cuerpo." });
-
-            var rows = await _service.UpdateAsync(dto);
-            if (rows == 0)
-                return NotFound(new { message = $"No se pudo actualizar. No existe el Id {id}" });
-
+            var updated = await _service.UpdateAsync(id, dto);
+            if (!updated) return NotFound();
             return NoContent();
         }
 
         // DELETE: api/ControlStockCategoria/5
         [HttpDelete("{id}")]
-        public async Task<ActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var rows = await _service.DeleteAsync(id);
-            if (rows == 0)
-                return NotFound(new { message = $"No se encontró ControlStockCategoria con Id {id}" });
-
+            var deleted = await _service.DeleteAsync(id);
+            if (!deleted) return NotFound();
             return NoContent();
         }
+
+        [HttpGet("ultima/{idAlmacen}")]
+        public async Task<ActionResult<ControlStockCategoriaDto>> GetUltimaPorAlmacen(int idAlmacen)
+        {
+            var configuracion = await _service.GetUltimaPorAlmacenAsync(idAlmacen);
+            if (configuracion == null) return NotFound();
+            return Ok(configuracion);
+        }
+
     }
 }

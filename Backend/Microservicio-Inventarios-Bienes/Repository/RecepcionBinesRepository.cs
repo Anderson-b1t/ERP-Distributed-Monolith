@@ -218,33 +218,51 @@ namespace Microservicio_Inventarios_Bienes.Repository
 
         // Paginado para la tabla bienes con stock y último movimiento
         public async Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
-      int page,
-      int pageSize,
-      string? searchTerm,
-      bool filtrarStockBajo,
-      DateTime? fechaInicio,
-      DateTime? fechaFin
-  )
+            int page,
+            int pageSize,
+            string? searchTerm,
+            int? stockMinimo,
+            DateTime? fechaInicio,
+            DateTime? fechaFin,
+            int? idAlmacen = null,
+            List<int>? listaCategorias = null
+        )
         {
             using var conn = _context.CreateConnection();
+
+            var categoriasStr = listaCategorias != null && listaCategorias.Any()
+                ? string.Join(",", listaCategorias)
+                : null;
 
             var parameters = new
             {
                 Page = page,
                 PageSize = pageSize,
                 SearchTerm = searchTerm,
-                FiltrarStockBajo = filtrarStockBajo,
+                StockMinimo = stockMinimo,
                 FechaInicio = fechaInicio,
-                FechaFin = fechaFin
+                FechaFin = fechaFin,
+                IdAlmacen = idAlmacen,
+                ListaCategorias = categoriasStr
             };
 
-            var multi = await conn.QueryMultipleAsync("Sp_GetRegistrosPaginados", parameters, commandType: CommandType.StoredProcedure);
+            using var multi = await conn.QueryMultipleAsync(
+                "Sp_GetRegistrosPaginados",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            // 1. Total de registros
             var total = multi.ReadFirst<int>();
+
+            // 2. Lista de registros
             var registros = multi.Read<RecepcionBinesDto>().ToList();
+
+            // si quieres que Angular no tenga que calcular el total, puedes inyectar
+            registros.ForEach(r => r.TotalRegistros = total);
 
             return (registros, total);
         }
-
 
         //Busqueda global
         public async Task<List<RecepcionBinesDto>> BuscarBienGlobalAsync(string searchTerm, bool filtrarStockBajo)
@@ -283,22 +301,27 @@ namespace Microservicio_Inventarios_Bienes.Repository
 
 
         //stock bajo 
-        public async Task<List<RecepcionBinesDto>> GetStockBajoAsync()
+        public async Task<List<RecepcionBinesDto>> GetStockBajoAsync(int? idAlmacen = null)
         {
             using var conn = _context.CreateConnection();
 
-            // Ejecutar SP en lugar de query en línea
-            var registros = (await conn.QueryAsync<RecepcionBinesDto>(
-                "Sp_GetStockBajo",  // nombre del SP
-                commandType: System.Data.CommandType.StoredProcedure
-            )).ToList();
+            var parameters = new
+            {
+                IdAlmacen = idAlmacen
+            };
 
-            return registros;
+            var registros = await conn.QueryAsync<RecepcionBinesDto>(
+                "Sp_GetStockBajo",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return registros.ToList();
         }
 
 
 
-      
+
 
         //registro masivo stock // filtrando primero por categoria y selecionando a todos categirias, luego buscar sus cantidades y sumarlas a la nueva que se ingresa
 

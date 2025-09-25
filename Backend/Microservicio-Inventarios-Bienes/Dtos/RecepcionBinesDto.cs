@@ -21,6 +21,7 @@ namespace Microservicio_Inventarios_Bienes.Dtos
 
         public Guid IdLote { get; set; }
         public List<RecepcionBinesDto> Bienes { get; set; } = new();
+        public int TotalRegistros { get; set; }
 
     }
     public class CreateRecepcionBinesDto
@@ -38,6 +39,8 @@ namespace Microservicio_Inventarios_Bienes.Dtos
         public string? Imagen { get; set; }  // URL/ruta anterior (si no se sube nueva)
         public int IdCategoria { get; set; }
         public int IdAlmacen { get; set; }
+
+        public List<int>? ListaCategorias { get; set; }
 
     }
     public class UpdateRecepcionBinesDto : CreateRecepcionBinesDto

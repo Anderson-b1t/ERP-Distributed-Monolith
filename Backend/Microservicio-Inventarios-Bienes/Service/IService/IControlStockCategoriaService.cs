@@ -5,9 +5,14 @@ namespace Microservicio_Inventarios_Bienes.Service.IService
     public interface IControlStockCategoriaService
     {
         Task<IEnumerable<ControlStockCategoriaDto>> GetAllAsync();
+
         Task<ControlStockCategoriaDto?> GetByIdAsync(int id);
+
         Task<int> CreateAsync(CreateControlStockCategoriaDto dto);
-        Task<int> UpdateAsync(UpdateControlStockCategoriaDto dto);
-        Task<int> DeleteAsync(int id);
+
+        Task<bool> UpdateAsync(int id, UpdateControlStockCategoriaDto dto);
+        Task<ControlStockCategoriaDto?> GetUltimaPorAlmacenAsync(int idAlmacen);
+
+        Task<bool> DeleteAsync(int id);
     }
 }

@@ -13,6 +13,7 @@ export interface RecepcionBinesDto {
   imagen: string | null;
   descripcion: string | null;
   idAlmacen: number;
+  totalRegistros?: number;
 }
 
 export interface CreateRecepcionBinesDto {
@@ -29,10 +30,8 @@ export interface CreateRecepcionBinesDto {
   imagen: string | null; //  aca se cambia para su conversion
   descripcion: string | null;
   idAlmacen: number;
+  listaCategorias?: number[]; // si quieres enviar varias categorías
+  stockMinimo?: number; // si quieres filtrar por stock mínimo
 }
-
-
-
-
 
 export interface UpdateRecepcionBinesDto extends CreateRecepcionBinesDto {}

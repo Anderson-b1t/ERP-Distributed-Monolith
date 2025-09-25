@@ -55,6 +55,9 @@ public lotesDisponibles$ = new BehaviorSubject<Lote[]>([]);
 private _nuevoLote = new Subject<Lote>();
 nuevoLote$ = this._nuevoLote.asObservable();
 
+private configuracionActivaSource = new BehaviorSubject<boolean>(true);
+configuracionActiva$ = this.configuracionActivaSource.asObservable();
+
   // Variables de paginación y filtros
   page: number = 1;
   pageSize: number = 5;
@@ -72,6 +75,20 @@ nuevoLote$ = this._nuevoLote.asObservable();
     private mensaje: MensajeService,
       private authService: AuthService
   ) {}
+
+
+
+  setConfiguracionActiva(activo: boolean) {
+  this.configuracionActivaSource.next(activo);
+
+  if (!activo) {
+    // Cuando se desactiva, limpiar alert
+    this.stockBajoSubject.next([]);
+  } else {
+    // Cuando se activa, recargar stock bajo según configuración
+    this.getStockBajo();
+  }
+}
 
 
   getLotes(): Observable<string[]> {
@@ -339,62 +356,93 @@ cargarLotesDisponibles() {
       );
   }
 
-  // ---------------------- Stock bajo ---------------------- //
-  getStockBajo(): void {
-    this.http
-      .get<RecepcionBinesDto[]>(`${this.Urlbase}/stock-bajo`)
-      .pipe(
-        catchError((err) => {
-          if (err.status === 404) return of([]);
-          this.mensaje.error('Error al obtener bienes con stock bajo');
-          return of([]);
-        }),
-      )
-      .subscribe((data) => this.stockBajoSubject.next(data));
+// ---------------------- Stock bajo ---------------------- //
+getStockBajo(
+  listaCategorias?: number[], 
+  idAlmacen: number = 1, 
+  stockMinimo: number = 5
+): void {
+  const params: any = {};
+  if (listaCategorias && listaCategorias.length > 0) {
+    params.listaCategorias = listaCategorias.join(',');
+  }
+  params.idAlmacen = idAlmacen;
+  params.stockMinimo = stockMinimo;
+
+  this.http.get<RecepcionBinesDto[]>(`${this.Urlbase}/stock-bajo`, { params })
+    .pipe(
+      catchError((err) => {
+        if (err.status === 404) return of([] as RecepcionBinesDto[]);
+        this.mensaje.error('Error al obtener bienes con stock bajo');
+        return of([] as RecepcionBinesDto[]);
+      })
+    )
+    .subscribe((data) => this.stockBajoSubject.next(data));
+}
+
+
+
+
+
+// ---------------------- Paginación ---------------------- //
+getRegistrosPaginados(
+  idCategorias?: number[],   // Array de IDs de categorías
+  idAlmacen?: number,
+  stockMinimo?: number
+) {
+  this._loading.next(true);
+
+  // Convertir fechas NgbDateStruct a YYYY-MM-DD
+  const fechaInicioParam = this.fechaInicio
+    ? `${this.fechaInicio.year}-${String(this.fechaInicio.month).padStart(2, '0')}-${String(this.fechaInicio.day).padStart(2, '0')}`
+    : '';
+  const fechaFinParam = this.fechaFin
+    ? `${this.fechaFin.year}-${String(this.fechaFin.month).padStart(2, '0')}-${String(this.fechaFin.day).padStart(2, '0')}`
+    : '';
+
+  const params: any = {
+    page: this.page,
+    pageSize: this.pageSize,
+    searchTerm: this.searchTerm || '',
+    fechaInicio: fechaInicioParam,
+    fechaFin: fechaFinParam
+  };
+
+  // Aplicar stock mínimo si se pasa
+  if (stockMinimo !== undefined && stockMinimo > 0) {
+    params.stockMinimo = stockMinimo;
   }
 
-  // ---------------------- Paginación ---------------------- //
-
-  getRegistrosPaginados() {
-    this._loading.next(true);
-
-    // Convertimos NgbDateStruct a string DD/MM/YYYY
-    const fechaInicioParam = this.fechaInicio
-      ? `${String(this.fechaInicio.day).padStart(2, '0')}/${String(this.fechaInicio.month).padStart(2, '0')}/${this.fechaInicio.year}`
-      : '';
-
-    const fechaFinParam = this.fechaFin
-      ? `${String(this.fechaFin.day).padStart(2, '0')}/${String(this.fechaFin.month).padStart(2, '0')}/${this.fechaFin.year}`
-      : '';
-
-    console.log('Enviando al backend:', fechaInicioParam, fechaFinParam);
-
-    return this.http
-      .get<{
-        registros: RecepcionBinesDto[];
-        total: number;
-      }>(`${this.Urlbase}/paginado?page=${this.page}&pageSize=${this.pageSize}&searchTerm=${encodeURIComponent(this.searchTerm)}&filtrarStockBajo=${this.filtrarStockBajo}&fechaInicio=${fechaInicioParam}&fechaFin=${fechaFinParam}`)
-      .pipe(
-        tap((res) => {
-          // Extraemos solo el nombre de la imagen
-          const registrosTransformados: RecepcionBinesDto[] = res.registros.map((registro) => ({
-            ...registro,
-            imagen: registro.imagen ? registro.imagen.split('/').pop() || null : null,
-          }));
-
-          console.log('Respuesta backend:', res);
-         this._registros.next(registrosTransformados);
-
-          this._total.next(res.total);
-          this._loading.next(false);
-        }),
-        catchError((err) => {
-          this._loading.next(false);
-          this.mensaje.error('Error al cargar registros');
-          return throwError(() => err);
-        }),
-      );
+  // Convertir categorías a string "1,2,3" si hay
+  if (idCategorias && idCategorias.length) {
+    params.listaCategorias = idCategorias.join(',');
   }
+
+  if (idAlmacen) {
+    params.idAlmacen = idAlmacen;
+  }
+
+  return this.http
+    .get<{ registros: RecepcionBinesDto[]; total: number }>(`${this.Urlbase}/paginado`, { params })
+    .pipe(
+      tap((res) => {
+        // Transformar imagen
+        const registrosTransformados: RecepcionBinesDto[] = res.registros.map((r) => ({
+          ...r,
+          imagen: r.imagen ? r.imagen.split('/').pop() || null : null,
+        }));
+
+        this._registros.next(registrosTransformados);
+        this._total.next(res.total);
+        this._loading.next(false);
+      }),
+      catchError((err) => {
+        this._loading.next(false);
+        this.mensaje.error('Error al cargar registros');
+        return throwError(() => err);
+      })
+    );
+}
 
   // ---------------------- Actualizar Stock ---------------------- //
   updateStock(id: number, cantidad: number) {

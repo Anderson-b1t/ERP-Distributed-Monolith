@@ -50,29 +50,46 @@ namespace Microservicio_Inventarios_Bienes.Service
             return await _repository.BuscarBienSPAsync(filtro); 
         }
 
-        public async Task<List<RecepcionBinesDto>> ObtenerStockBajoAsync()
+        public async Task<List<RecepcionBinesDto>> GetStockBajoAsync(int? idAlmacen = null)
         {
-            return await _repository.GetStockBajoAsync();
+            return await _repository.GetStockBajoAsync(
+                idAlmacen
+              
+            );
         }
-        public async Task<List<RecepcionBinesDto>> BuscarBienGlobalAsync(string searchTerm, bool filtrarStockBajo)
+
+
+        public async Task<
+            List<RecepcionBinesDto>> BuscarBienGlobalAsync(string searchTerm, bool filtrarStockBajo)
         {
             return await _repository.BuscarBienGlobalAsync(searchTerm, filtrarStockBajo);
         }
 
-   
+
         public async Task<(List<RecepcionBinesDto> registros, int total)> GetRegistrosPaginadosAsync(
        int page,
        int pageSize,
        string? searchTerm,
-       bool filtrarStockBajo,
+       int? stockMinimo,
        DateTime? fechaInicio,
-       DateTime? fechaFin
+       DateTime? fechaFin,
+       int? idAlmacen = null,
+       List<int>? listaCategorias = null
    )
         {
+            // Llamamos al repositorio pasándole los mismos parámetros
             return await _repository.GetRegistrosPaginadosAsync(
-                page, pageSize, searchTerm, filtrarStockBajo, fechaInicio, fechaFin
+                page,
+                pageSize,
+                searchTerm,
+                stockMinimo,
+                fechaInicio,
+                fechaFin,
+                idAlmacen,
+                listaCategorias
             );
         }
+
 
 
 

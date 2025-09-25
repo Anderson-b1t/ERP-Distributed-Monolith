@@ -1,3 +1,5 @@
+import { EmpleadosDto } from "./EmpleadosDto";
+
 export interface UsuariosDto {
   id_Usuario: number;
   id_Empleado: number;
@@ -5,7 +7,8 @@ export interface UsuariosDto {
   contrasena: string;
   rol: string;
   id_Area?: number;
-  idAlmacen?: number; // 🔹 agregar
+  idAlmacen?: number;
   fecha_Creacion: string;
   estado: string;
+empleado?: EmpleadosDto;
 }

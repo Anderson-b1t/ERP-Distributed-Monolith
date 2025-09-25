@@ -1,87 +1,68 @@
-import { ChangeDetectorRef, Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
-import { AuthService } from '@/src/app/features/Aut/services/Auth.service';
-import {
-  PerfilUsuarioService,
-  UsuarioCompleto,
-} from '@/src/app/features/Aut/services/perfilUsuario.service';
-import { Observable } from 'rxjs';
+import { ChangeDetectorRef, Component, Input, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Observable } from 'rxjs';
+import { AuthService } from '@/src/app/features/Aut/services/Auth.service';
+import { PerfilUsuarioService, UsuarioCompleto } from '@/src/app/features/Aut/services/perfilUsuario.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { modalPerfilUsuario } from '../../components/Modal/ModalPerfilUsuario';
 import { ModalConfiguracionUsuario } from '../../components/Modal/ModalConfiguracion';
 
 
-declare var bootstrap: any;
 @Component({
-  
   selector: 'app-perfil-usuario',
-  standalone:true,
+  standalone: true,
   templateUrl: './perfil-usuario.html',
   styleUrls: ['./perfil-usuario.css'],
   imports: [CommonModule, modalPerfilUsuario, ModalConfiguracionUsuario],
 })
 export class PerfilUsuario implements OnInit {
-  usuario$: Observable<UsuarioCompleto> | undefined;
- @Input() usuario: UsuarioCompleto | null = null;
+  @Input() usuario: UsuarioCompleto | null = null;
+  usuario$!: Observable<UsuarioCompleto>;
+
+  private modalService = inject(NgbModal);
+
   constructor(
     private perfilService: PerfilUsuarioService,
     private authService: AuthService,
     private cdr: ChangeDetectorRef
   ) {}
 
-    get usuarios$() {
+  ngOnInit(): void {
+    if (!this.usuario) {
+      const idUsuario = this.authService.getUserId();
+      if (idUsuario != null) {
+        this.usuario$ = this.perfilService.getUsuarioCompleto(idUsuario);
+      }
+      this.authService.cargarUsuario();
+    }
+  }
+
+  get usuarios$() {
     return this.authService.usuarios$;
   }
 
-  ngOnInit(): void {
-    const idUsuario = this.authService.getUserId();
-    if (idUsuario != null) {
-      this.usuario$ = this.perfilService.getUsuarioCompleto(idUsuario);
-      this.usuario$.subscribe(() => {
-      this.cdr.detectChanges(); 
-    });
-    }
-
-    this.authService.cargarUsuario();
-  }
-
   onPerfilActualizado() {
-    this.authService.cargarUsuario(); 
-     this.cdr.detectChanges();
+    this.authService.cargarUsuario();
+    this.cdr.detectChanges();
   }
 
-  @ViewChild('miPerfilModal') miPerfilModal!: ElementRef;
-
-  abrirModalPerfil(event: MouseEvent) {
-    event.preventDefault();
-
-    // Usa Bootstrap JS para abrir el modal
-    const modalEl = document.getElementById('miPerfilModal');
-    if (modalEl) {
-      const modal = new bootstrap.Modal(modalEl);
-      modal.show();
-       modalEl.addEventListener('hidden.bs.modal', () => {
+  abrirModalPerfil() {
+    const modalRef = this.modalService.open(modalPerfilUsuario, { size: 'lg', centered: true });
+    modalRef.closed.subscribe(() => {
       this.authService.cargarUsuario();
       this.cdr.detectChanges();
     });
-    }
   }
-  @ViewChild('configModal') configModal!: ElementRef;
 
-  abrirModalConfiguracionPerfil(event: MouseEvent) {
-    event.preventDefault();
-    const modalEl = document.getElementById('configModal');
-    if (modalEl) {
-      const modal = new bootstrap.Modal(modalEl);
-      modal.show();
-       modalEl.addEventListener('hidden.bs.modal', () => {
+  abrirModalConfiguracionPerfil() {
+    const modalRef = this.modalService.open(ModalConfiguracionUsuario, { size: 'lg', centered: true });
+    modalRef.closed.subscribe(() => {
       this.authService.cargarUsuario();
-      this.cdr.detectChanges(); 
+      this.cdr.detectChanges();
     });
-    }
   }
 
   cerrarSesion(): void {
-  this.authService.logout();
-}
-
+    this.authService.logout();
+  }
 }

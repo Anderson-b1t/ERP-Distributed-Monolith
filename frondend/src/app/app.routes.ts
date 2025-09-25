@@ -84,6 +84,14 @@ export const routes: Routes = [
                     './features/inventarios-bienes/components/Tabla/tablaListadoBienes/tablaRegistrobien'
                   ).then((m) => m.TablaRegistrobienComponent),
               },
+              
+               {
+                path: 'cotizacionbien',
+                loadComponent: () =>
+                  import(
+                    './features/inventarios-bienes/pages/AreaBienes/Cotizacionbien/cotizacionbien'
+                  ).then((m) => m.CotizacionBien),
+              },
               {
                 path: 'tablaListadoAsignaciones',
                 loadComponent: () =>

@@ -14,10 +14,27 @@ namespace Microservicio_Inventarios_Bienes.Data
                 ?? throw new ArgumentNullException(nameof(configuration));
 
             _connectionString = _configuration.GetConnectionString("cadenaSQL")
-                ?? throw new InvalidOperationException("La cadena de conexión 'DefaultConnection' no está configurada en appsettings.json");
+                ?? throw new InvalidOperationException("La cadena de conexión 'cadenaSQL' no está configurada en appsettings.json");
         }
 
+        // Versión normal (sin usuario)
         public IDbConnection CreateConnection()
             => new SqlConnection(_connectionString);
+
+        // Versión con usuario logueado
+        public IDbConnection CreateConnection(string usuarioLogueado)
+        {
+            var connection = new SqlConnection(_connectionString);
+            connection.Open();
+
+            using (var cmd = new SqlCommand("EXEC sp_set_session_context @key, @value", connection))
+            {
+                cmd.Parameters.AddWithValue("@key", "Usuario");
+                cmd.Parameters.AddWithValue("@value", usuarioLogueado);
+                cmd.ExecuteNonQuery();
+            }
+
+            return connection;
+        }
     }
 }
