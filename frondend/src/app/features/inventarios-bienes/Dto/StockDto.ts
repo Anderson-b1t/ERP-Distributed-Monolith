@@ -1,10 +1,12 @@
 // Representa un stock existente
 export interface StockDto {
   id_Stock: number;
- Id_Bienes?: number;
-  Id_Almacen: number;
-  Cantidad: number;
-  Fecha: string;
-  Tipo_movimiento: string;
+ id_Bienes?: number;
+  id_Almacen: number;
+  cantidad: number;
+  fecha: string;
+  tipo_movimiento: string;
+  precioUnitario?: number;
+  observacion?: string;
 }
 

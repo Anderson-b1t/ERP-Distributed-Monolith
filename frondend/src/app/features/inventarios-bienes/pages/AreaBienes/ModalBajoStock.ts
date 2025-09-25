@@ -155,36 +155,44 @@ export class ModalBajoStock {
     private cdr: ChangeDetectorRef,
     
   ) {}
+abrirModalActualizarStock(bien: RecepcionBinesDto, index: number) {
+  this._StockServicio.getByBienId(bien.id_Bienes).subscribe({
+    next: (resp: any) => {
+      let stock: StockDto;
 
-  abrirModalActualizarStock(bien: RecepcionBinesDto, index: number) {
-    this._StockServicio.getByBienId(bien.id_Bienes).subscribe({
-      next: (resp: any) => {
-        let stock: StockDto;
+      if (!resp || resp.success === false) {
+        // Crear stock inicial
+        stock = {
+          id_Stock: 0,
+          id_Bienes: bien.id_Bienes,
+          id_Almacen: bien.idAlmacen ?? 1,
+          cantidad: 0,
+          fecha: new Date().toISOString(),
+          tipo_movimiento: 'Ingreso Stock',
+          precioUnitario: 0,      // inicializamos en 0
+          observacion: '',         // inicializamos vacía
+        };
 
-        if (!resp || resp.success === false) {
-          // Crear stock inicial
-          stock = {
-            id_Stock: 0,
-            Id_Bienes: bien.id_Bienes,
-            Id_Almacen: bien.idAlmacen ?? 1,
-            Cantidad: 0,
-            Fecha: new Date().toISOString(),
-            Tipo_movimiento: 'Ingreso Stock',
-          };
-
-          this._StockServicio.createStock(stock).subscribe((creado: any) => {
-            stock.id_Stock = creado.id_Stock ?? 0;
-            stock.Cantidad = creado.Cantidad ?? 0;
-            this.abrirModalModalactualizar(stock, bien, index);
-          });
-        } else {
-          stock = resp;
+        this._StockServicio.createStock(stock).subscribe((creado: any) => {
+          stock.id_Stock = creado.id_Stock ?? 0;
+          stock.cantidad = creado.cantidad ?? 0;
+          stock.precioUnitario = creado.precioUnitario ?? 0;
+          stock.observacion = creado.observacion ?? '';
           this.abrirModalModalactualizar(stock, bien, index);
-        }
-      },
-      error: () => this._mensajeService.error('Error al consultar stock ❌'),
-    });
-  }
+        });
+      } else {
+        // Stock existente → aseguramos valores válidos
+        stock = {
+          ...resp,
+          precioUnitario: resp.precioUnitario ?? 0,
+          observacion: resp.observacion ?? '',
+        };
+        this.abrirModalModalactualizar(stock, bien, index);
+      }
+    },
+    error: () => this._mensajeService.error('Error al consultar stock ❌'),
+  });
+}
 
   private abrirModalModalactualizar(stock: StockDto, bien: RecepcionBinesDto, index: number) {
     const modalRef = this.modalService.open(Modalactualizarbien, {

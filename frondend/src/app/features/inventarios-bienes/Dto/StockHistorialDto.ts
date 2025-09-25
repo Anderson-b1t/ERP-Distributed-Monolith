@@ -9,4 +9,6 @@ export interface StockHistorialDto {
   observacion?: string;
   usuario: string;
   fechaMovimiento: string;
+  PrecioUnitarioAnterior: number;
+  PrecioUnitarioNuevo: number;
 }

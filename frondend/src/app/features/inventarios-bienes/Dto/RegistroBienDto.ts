@@ -12,6 +12,8 @@ export interface RegistrarBienDto {
   imagen: string | null;
   descripcion: string| null;
   idAlmacen: number;
+  precioUnitario?: number;
+  observacion?: string;
 
 }
 

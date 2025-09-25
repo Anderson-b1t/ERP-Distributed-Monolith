@@ -421,69 +421,77 @@ toggleConfigurador() {
   }
 
   ///////////////////////////////////
-
-  agregarStock() {
-    if (!this.puedeAgregarStock()) {
-      this.mostrarAlertaSeleccionIncorrecta();
-      return;
-    }
-    if (!this.bienSeleccionado) {
-      this._mensajeService.info('Seleccione un bien antes de actualizar stock');
-      return;
-    }
-
-    // 1️⃣ Consultamos si ya existe stock para el bien
-    this._StockServicio.getByBienId(this.bienSeleccionado.id_Bienes).subscribe({
-      next: (resp: any) => {
-        if (!resp || resp.success === false) {
-          // Stock no existe → creamos automáticamente
-          const nuevoStock: StockDto = {
-            id_Stock: 0,
-            Id_Bienes: this.bienSeleccionado?.id_Bienes,
-            Id_Almacen: this.bienSeleccionado?.idAlmacen ?? 1,
-            Cantidad: 0,
-            Fecha: new Date().toISOString(),
-            Tipo_movimiento: 'Ingreso Stock',
-          };
-
-          console.log('Creando nuevo stock con datos:', nuevoStock);
-
-          this._StockServicio.createStock(nuevoStock).subscribe({
-            next: (creado: any) => {
-              // Actualizamos cantidad en tabla de RecepcionBienes
-              this.bienSeleccionado!.cantidadTotal = creado.Cantidad ?? 0;
-
-              // Recargamos la tabla usando el servicio principal
-              this.serviceRecepcion.getRegistrosPaginados().subscribe(() => {
-                // Abrimos modal con el stock recién creado
-                const stockCreado: StockDto = {
-                  id_Stock: creado.id_Stock ?? creado,
-                  Id_Bienes: nuevoStock.Id_Bienes,
-                  Id_Almacen: nuevoStock.Id_Almacen,
-                  Cantidad: nuevoStock.Cantidad,
-                  Fecha: nuevoStock.Fecha,
-                  Tipo_movimiento: nuevoStock.Tipo_movimiento,
-                };
-                this.abrirModalStock(stockCreado);
-              });
-            },
-            error: (err) => {
-              console.error('Error al crear stock:', err);
-              this._mensajeService.error('No se pudo crear el stock inicial ❌');
-            },
-          });
-        } else {
-          // Stock existe → abrimos modal directamente
-          console.log('Stock existente encontrado:', resp);
-          this.abrirModalStock(resp);
-        }
-      },
-      error: (err) => {
-        console.error('Error al consultar stock:', err);
-        this._mensajeService.error('Error al consultar stock ❌');
-      },
-    });
+agregarStock() {
+  if (!this.puedeAgregarStock()) {
+    this.mostrarAlertaSeleccionIncorrecta();
+    return;
   }
+  if (!this.bienSeleccionado) {
+    this._mensajeService.info('Seleccione un bien antes de actualizar stock');
+    return;
+  }
+
+  // 1️⃣ Consultamos si ya existe stock para el bien
+  this._StockServicio.getByBienId(this.bienSeleccionado.id_Bienes).subscribe({
+    next: (resp: any) => {
+      if (!resp || resp.success === false) {
+        // Stock no existe → creamos automáticamente
+        const nuevoStock: StockDto = {
+          id_Stock: 0,
+          id_Bienes: this.bienSeleccionado?.id_Bienes,
+          id_Almacen: this.bienSeleccionado?.idAlmacen ?? 1,
+          cantidad: 0,
+          fecha: new Date().toISOString(),
+          tipo_movimiento: 'Ingreso Stock',
+          precioUnitario: 0,       // inicializamos en 0
+          observacion: '',          // inicializamos vacía
+        };
+
+        console.log('Creando nuevo stock con datos:', nuevoStock);
+
+        this._StockServicio.createStock(nuevoStock).subscribe({
+          next: (creado: any) => {
+            // Actualizamos cantidad en tabla de RecepcionBienes
+            this.bienSeleccionado!.cantidadTotal = creado.cantidad ?? 0;
+
+            // Recargamos la tabla usando el servicio principal
+            this.serviceRecepcion.getRegistrosPaginados().subscribe(() => {
+              // Abrimos modal con el stock recién creado, incluyendo precio y observación
+              const stockCreado: StockDto = {
+                id_Stock: creado.id_Stock ?? creado,
+                id_Bienes: nuevoStock.id_Bienes,
+                id_Almacen: nuevoStock.id_Almacen,
+                cantidad: nuevoStock.cantidad,
+                fecha: nuevoStock.fecha,
+                tipo_movimiento: nuevoStock.tipo_movimiento,
+                precioUnitario: nuevoStock.precioUnitario,
+                observacion: nuevoStock.observacion,
+              };
+              this.abrirModalStock(stockCreado);
+            });
+          },
+          error: (err) => {
+            console.error('Error al crear stock:', err);
+            this._mensajeService.error('No se pudo crear el stock inicial ❌');
+          },
+        });
+      } else {
+        // Stock existe → abrimos modal directamente
+        const stockExistente: StockDto = {
+          ...resp,
+          precioUnitario: resp.precioUnitario ?? 0,
+          observacion: resp.observacion ?? '',
+        };
+        console.log('Stock existente encontrado:', stockExistente);
+        this.abrirModalStock(stockExistente);
+      }
+    },
+    error: (err) => {
+      console.error('Error al consultar stock:', err);
+      this._mensajeService.error('Error al consultar stock ❌');
+    },
+  });
+}
 
   // Modal para actualizar stock
   abrirModalStock(stock: StockDto) {
@@ -794,7 +802,7 @@ toggleConfigurador() {
         // Actualiza la fila correspondiente en la tabla
         const listaActualizada = this.serviceRecepcion._registros
           .getValue()
-          .map((b) => (b.id_Bienes === dto.Id_Bienes ? { ...b, cantidadTotal: dto.Cantidad } : b));
+          .map((b) => (b.id_Bienes === dto.id_Bienes ? { ...b, cantidadTotal: dto.cantidad } : b));
         this.serviceRecepcion._registros.next([...listaActualizada]);
 
         // Actualizar stock bajo si lo necesitas

@@ -14,6 +14,8 @@ export interface RecepcionBinesDto {
   descripcion: string | null;
   idAlmacen: number;
   totalRegistros?: number;
+  precioUnitario?: number;
+  observacion?: string;
 }
 
 export interface CreateRecepcionBinesDto {
@@ -32,6 +34,8 @@ export interface CreateRecepcionBinesDto {
   idAlmacen: number;
   listaCategorias?: number[]; // si quieres enviar varias categorías
   stockMinimo?: number; // si quieres filtrar por stock mínimo
+  precioUnitario?: number;
+  observacion?: string;
 }
 
 export interface UpdateRecepcionBinesDto extends CreateRecepcionBinesDto {}

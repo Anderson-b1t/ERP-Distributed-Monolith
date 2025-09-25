@@ -23,26 +23,28 @@ namespace Microservicio_Inventarios_Bienes.Repository
         {
             using var conn = _context.CreateConnection();
             var sql = @"
-    SELECT
-        b.id_bienes AS Id_Bienes,
-        b.nombre,
-        b.marca,
-        b.codigo,
-        b.unidad,
-        s.cantidad AS CantidadTotal,
-        c.nombre AS CategoriaNombre,
-        s.fecha AS Fecha,  
-        s.tipo_movimiento AS TipoMovimiento,
-        b.descripcion,
-        b.imagen
-    FROM bienes b
-    LEFT JOIN stock s ON b.id_bienes = s.id_bienes
-    LEFT JOIN categorias c ON b.id_categoria = c.id_categoria
-    GROUP BY 
-        b.id_bienes, b.nombre, b.marca, b.codigo, b.unidad, s.cantidad, 
-        c.nombre, s.fecha, s.tipo_movimiento, b.descripcion, b.imagen
-    ORDER BY b.id_bienes;
-";
+                SELECT
+                    b.id_bienes AS Id_Bienes,
+                    b.nombre,
+                    b.marca,
+                    b.codigo,
+                    b.unidad,
+                    s.cantidad AS CantidadTotal,
+                    s.precio_unitario AS PrecioUnitario,   -- nuevo
+                    s.observacion AS Observacion,          -- nuevo
+                    c.nombre AS CategoriaNombre,
+                    s.fecha AS Fecha,  
+                    s.tipo_movimiento AS TipoMovimiento,
+                    b.descripcion,
+                    b.imagen
+                FROM bienes b
+                LEFT JOIN stock s ON b.id_bienes = s.id_bienes
+                LEFT JOIN categorias c ON b.id_categoria = c.id_categoria
+                GROUP BY 
+                    b.id_bienes, b.nombre, b.marca, b.codigo, b.unidad, s.cantidad, s.precio_unitario, s.observacion,
+                    c.nombre, s.fecha, s.tipo_movimiento, b.descripcion, b.imagen
+                ORDER BY b.id_bienes;
+                ";
 
             var lista = await conn.QueryAsync<RecepcionBinesDto>(sql);
 
@@ -60,23 +62,27 @@ namespace Microservicio_Inventarios_Bienes.Repository
         {
             using var conn = _context.CreateConnection();
             var sql = @"
-    SELECT
-        b.id_bienes AS Id_Bienes,
-            b.nombre,
-            b.marca,
-            b.codigo,
-            b.unidad,
-            s.cantidad AS CantidadTotal,
-            c.nombre AS CategoriaNombre,
-            s.fecha AS Fecha,  
-            s.tipo_movimiento AS TipoMovimiento,
-            b.descripcion,
-            b.imagen
-    FROM bienes b
-   LEFT JOIN stock s ON b.id_bienes = s.id_bienes
-    LEFT JOIN categorias c ON b.id_categoria = c.id_categoria
-    WHERE b.id_bienes = @Id
-    ORDER BY s.fecha DESC;";
+            SELECT
+                b.id_bienes AS Id_Bienes,
+                b.nombre,
+                b.marca,
+                b.codigo,
+                b.unidad,
+                s.cantidad AS CantidadTotal,
+                s.precio_unitario AS PrecioUnitario,   -- nuevo
+                s.observacion AS Observacion,          -- nuevo
+                c.nombre AS CategoriaNombre,
+                s.fecha AS Fecha,  
+                s.tipo_movimiento AS TipoMovimiento,
+                b.descripcion,
+                b.imagen
+            FROM bienes b
+            LEFT JOIN stock s ON b.id_bienes = s.id_bienes
+            LEFT JOIN categorias c ON b.id_categoria = c.id_categoria
+            WHERE b.id_bienes = @Id
+            ORDER BY s.fecha DESC;
+            ";
+
 
             return await conn.QueryAsync<RecepcionBinesDto>(sql, new { Id = id });
         }
@@ -85,23 +91,27 @@ namespace Microservicio_Inventarios_Bienes.Repository
         {
             using var conn = _context.CreateConnection();
             var sql = @"
-    SELECT TOP 1
-        b.id_bienes AS Id_Bienes,
-            b.nombre,
-            b.marca,
-            b.codigo,
-            b.unidad,
-            s.cantidad AS CantidadTotal,
-            c.nombre AS CategoriaNombre,
-            s.fecha AS Fecha,  
-            s.tipo_movimiento AS TipoMovimiento,
-            b.descripcion,
-            b.imagen
-    FROM bienes b
-   LEFT JOIN stock s ON b.id_bienes = s.id_bienes
-    LEFT JOIN categorias c ON b.id_categoria = c.id_categoria
-    WHERE b.id_bienes = @Id
-    ORDER BY s.fecha DESC;";
+            SELECT TOP 1
+                b.id_bienes AS Id_Bienes,
+                b.nombre,
+                b.marca,
+                b.codigo,
+                b.unidad,
+                s.cantidad AS CantidadTotal,
+                s.precio_unitario AS PrecioUnitario,   -- nuevo
+                s.observacion AS Observacion,          -- nuevo
+                c.nombre AS CategoriaNombre,
+                s.fecha AS Fecha,  
+                s.tipo_movimiento AS TipoMovimiento,
+                b.descripcion,
+                b.imagen
+            FROM bienes b
+            LEFT JOIN stock s ON b.id_bienes = s.id_bienes
+            LEFT JOIN categorias c ON b.id_categoria = c.id_categoria
+            WHERE b.id_bienes = @Id
+            ORDER BY s.fecha DESC;
+            ";
+
 
             return await conn.QueryFirstOrDefaultAsync<RecepcionBinesDto>(sql, new { Id = id });
         }
@@ -111,11 +121,8 @@ namespace Microservicio_Inventarios_Bienes.Repository
         {
             using var conn = _context.CreateConnection();
 
-            // ⚡ Ya no necesitamos convertir Base64 a byte[]
-            // dto.Imagen ya es string (URL o texto)
-
             var idBien = await conn.QuerySingleAsync<int>(
-                "sp_CrearRecepcionBien", // asegúrate de que el SP actualizado acepte NVARCHAR(MAX) para Imagen
+                "sp_CrearRecepcionBien", // SP actualizado que acepta PrecioUnitario y Observacion
                 new
                 {
                     dto.Nombre,
@@ -124,11 +131,13 @@ namespace Microservicio_Inventarios_Bienes.Repository
                     dto.Unidad,
                     IdCategoria = idCategoria,
                     dto.Descripcion,
-                    dto.Imagen,         // string directamente
+                    dto.Imagen,
                     IdAlmacen = idAlmacen,
                     Cantidad = dto.CantidadTotal,
                     TipoMovimiento = dto.TipoMovimiento ?? "Ingreso Stock",
                     dto.Fecha,
+                    PrecioUnitario = dto.PrecioUnitario,   // nuevo, opcional
+                    Observacion = dto.Observacion,         // nuevo, opcional
                     Usuario = usuario
                 },
                 commandType: CommandType.StoredProcedure
@@ -142,10 +151,8 @@ namespace Microservicio_Inventarios_Bienes.Repository
         {
             using var conn = _context.CreateConnection();
 
-          
-
             await conn.ExecuteAsync(
-                "sp_ActualizarRecepcionBien", // asegúrate de que el SP acepte NVARCHAR(MAX) para Imagen
+                "sp_ActualizarRecepcionBien", // SP actualizado que acepta PrecioUnitario y Observacion
                 new
                 {
                     IdBien = idBien,
@@ -155,11 +162,13 @@ namespace Microservicio_Inventarios_Bienes.Repository
                     dto.Unidad,
                     IdCategoria = idCategoria,
                     dto.Descripcion,
-                    dto.Imagen,        // string directamente
+                    dto.Imagen,                 // string directamente
                     IdAlmacen = idAlmacen,
                     Cantidad = dto.CantidadTotal,
                     TipoMovimiento = dto.TipoMovimiento ?? "Ingreso Stock",
                     dto.Fecha,
+                    PrecioUnitario = dto.PrecioUnitario,   // nuevo, opcional
+                    Observacion = dto.Observacion,         // nuevo, opcional
                     Usuario = usuario
                 },
                 commandType: CommandType.StoredProcedure

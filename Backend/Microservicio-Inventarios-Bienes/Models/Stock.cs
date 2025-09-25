@@ -8,5 +8,7 @@
         public int Cantidad { get; set; }
         public DateTime Fecha { get; set; }
         public string TipoMovimiento { get; set; } = null!;
+        public decimal? PrecioUnitario { get; set; }
+        public string? Observacion { get; set; }
     }
 }

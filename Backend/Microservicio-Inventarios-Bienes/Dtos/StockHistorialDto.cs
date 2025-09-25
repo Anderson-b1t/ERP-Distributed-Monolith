@@ -12,5 +12,7 @@
         public string? Observacion { get; set; }
         public string Usuario { get; set; } = string.Empty;
         public DateTime FechaMovimiento { get; set; }
+        public decimal? PrecioUnitarioAnterior { get; set; }
+        public decimal? PrecioUnitarioNuevo { get; set; }
     }
 }

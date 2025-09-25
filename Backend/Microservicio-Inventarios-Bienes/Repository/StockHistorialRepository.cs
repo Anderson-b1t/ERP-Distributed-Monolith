@@ -16,8 +16,10 @@ namespace Microservicio_Inventarios_Bienes.Repository
         {
             var query = @"
                 INSERT INTO StockHistorial
-                (IdStock, IdBienes, IdAlmacen, Cantidad, TipoMovimiento, PrecioUnitario, Observacion, Usuario)
-                VALUES (@IdStock, @IdBienes, @IdAlmacen, @Cantidad, @TipoMovimiento, @PrecioUnitario, @Observacion, @Usuario);
+                (IdStock, IdBienes, IdAlmacen, Cantidad, TipoMovimiento, PrecioUnitario, Observacion, Usuario, 
+                 PrecioUnitarioAnterior, PrecioUnitarioNuevo)
+                VALUES (@IdStock, @IdBienes, @IdAlmacen, @Cantidad, @TipoMovimiento, @PrecioUnitario, @Observacion, @Usuario,
+                        @PrecioUnitarioAnterior, @PrecioUnitarioNuevo);
                 SELECT CAST(SCOPE_IDENTITY() as int);
             ";
 
