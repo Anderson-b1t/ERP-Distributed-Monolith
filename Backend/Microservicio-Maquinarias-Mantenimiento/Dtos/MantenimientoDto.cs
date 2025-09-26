@@ -25,4 +25,22 @@
         public List<DetalleMantenimientoDto> Detalles { get; set; } = new();
     }
 
+    public class RegistroDetalleMantenimientoDto
+    {
+        public int Id_mantenimiento { get; set; }
+        public int Id_bien_repuesto { get; set; }
+        public int cantidad { get; set; }
+    }
+
+    public class RegistroMantenimientoDto
+    {
+        public int Id_maquina{ get; set; }
+        public DateTime Fecha{ get; set; }
+        public string Tipo{ get; set; } = string.Empty;
+        public string? Descripcion{ get; set; }
+        public double? Costo{ get; set; }
+        public int Id_responsable { get; set; }
+        public List<RegistroDetalleMantenimientoDto> Detalles { get; set; } = new();
+    }
+
 }

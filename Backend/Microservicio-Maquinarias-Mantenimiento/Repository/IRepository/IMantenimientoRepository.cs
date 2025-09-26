@@ -6,5 +6,6 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository.IRepository
     {
         Task<PagRespuestaDto<MantenimientoDto>> GetMantenimientosFiltradosPaginadosREPO(
                     int page, int pageSize, string searchTerm, DateTime? fechaInicio, DateTime? fechaFin);
+        Task<int> CreateRegMantenimientoREPO(RegistroMantenimientoDto dto, string user);
     }
 }

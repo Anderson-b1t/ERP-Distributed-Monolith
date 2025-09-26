@@ -60,8 +60,10 @@ export class ModalRegistroMantenimiento implements OnInit{
       tipoSeleccionado: ['', Validators.required],//cbox
       empleadoSeleccionado: ['', Validators.required],//cbox
       fecha: [this.formatDDMMYYYY(new Date()), Validators.required],
-      repuestoSeleccionado: ['', Validators.required],
-      cantidadSeleccionada: [null, [Validators.required, Validators.min(1)]],
+      repuestoSeleccionado: [''],
+      cantidadSeleccionada: [null],
+      //       repuestoSeleccionado: ['', Validators.required],
+      // cantidadSeleccionada: [null, [Validators.required, Validators.min(1)]],
       observacion: [{ value: null, disabled: true }],//poner un limite de caracteres
       costo: [{ value: '', disabled: true }],
     });
@@ -125,7 +127,7 @@ export class ModalRegistroMantenimiento implements OnInit{
 
     this._servicioMantenimiento.createRegistoMantenimiento(request).subscribe({
       next: () => this.activeModal.close('guardar'),
-      error: () => this._mensaje.error('Error al registrar consumo'),
+      error: () => this._mensaje.error('Error al registrar mantenimiento'),
     });
   }
     // 🔹 Eliminar repuesto
