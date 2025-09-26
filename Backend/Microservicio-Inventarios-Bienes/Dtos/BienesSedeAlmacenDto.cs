@@ -10,7 +10,9 @@
         public string NombreAlmacen { get; set; } = string.Empty;
         public int Cantidad { get; set; }
         public DateTime FechaAsignacion { get; set; }
-       
+
+        public string? Observacion { get; set; }
+        public string? ObservacionRecepcion { get; set; }
 
         public string Estado { get; set; } = "Activo";
     }
@@ -22,6 +24,8 @@
         public int IdAlmacen { get; set; }
         public int Cantidad { get; set; }
         public DateTime? FechaAsignacion { get; set; } = DateTime.Now;
+        public string? Observacion { get; set; }
+        public string? ObservacionRecepcion { get; set; }
         public string Estado { get; set; } = "Activo";
     }
 

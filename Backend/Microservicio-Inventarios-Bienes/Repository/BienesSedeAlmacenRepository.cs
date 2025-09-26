@@ -28,7 +28,9 @@ namespace Microservicio_Inventarios_Bienes.Repository
                             id_almacen AS IdAlmacen,
                             cantidad AS Cantidad,
                             fecha_asignacion AS FechaAsignacion,
-                            estado AS Estado
+                            estado AS Estado,
+                            observacion AS Observacion,
+                            observacion_recepcion AS ObservacionRecepcion
                         FROM BienesSedeAlmacen";
 
             using var connection = _context.CreateConnection();
@@ -44,7 +46,9 @@ namespace Microservicio_Inventarios_Bienes.Repository
                             id_almacen AS IdAlmacen,
                             cantidad AS Cantidad,
                             fecha_asignacion AS FechaAsignacion,
-                            estado AS Estado
+                            estado AS Estado,
+                            observacion AS Observacion,
+                            observacion_recepcion AS ObservacionRecepcion
                         FROM BienesSedeAlmacen
                         WHERE id_bsa = @IdBsa";
 
@@ -56,8 +60,8 @@ namespace Microservicio_Inventarios_Bienes.Repository
         public async Task<int> CreateAsync(CreateBienesSedeAlmacenDto dto)
         {
             var sql = @"
-                INSERT INTO BienesSedeAlmacen (id_bienes, id_almacen, cantidad, fecha_asignacion, estado)
-                VALUES (@IdBienes, @IdAlmacen, @Cantidad, COALESCE(@FechaAsignacion, GETDATE()), @Estado);
+                INSERT INTO BienesSedeAlmacen (id_bienes, id_almacen, cantidad, fecha_asignacion, estado,observacion,observacion_recepcion)
+                VALUES (@IdBienes, @IdAlmacen, @Cantidad, COALESCE(@FechaAsignacion, GETDATE()), @Estado,@Observacion,@ObservacionRecepcion);
                 SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
             using var connection = _context.CreateConnection();
@@ -126,7 +130,10 @@ namespace Microservicio_Inventarios_Bienes.Repository
                             id_almacen AS IdAlmacen,
                             cantidad AS Cantidad,
                             fecha_asignacion AS FechaAsignacion,
-                            estado AS Estado
+                            estado AS Estado,
+                            observacion AS Observacion,
+                            observacion_recepcion AS ObservacionRecepcion
+
                         FROM BienesSedeAlmacen
                         WHERE id_almacen = @IdAlmacen";
 

@@ -40,12 +40,12 @@
       <label for="fecha">Fecha:</label>
       <div class="input-group">
         <input
-          type="text"
-          id="fecha"
-          class="form-control"
-          placeholder="Seleccione una fecha"
-          formControlName="fecha"
           #fechaInput
+          type="text"
+          class="form-control"
+          formControlName="fecha"
+          (click)="abrirCalendario()"
+          readonly
         />
         <span class="input-group-text" (click)="abrirCalendario()" style="cursor: pointer">
           <i class="fas fa-calendar"></i>
@@ -55,7 +55,7 @@
 
     <!-- Imagen  -->
     <div class="mb-2">
-      <label>Imagen:</label>
+      <label>Selecione imagen:</label>
       <input type="file" class="form-control" accept="image/*" (change)="onFileSelected($event)" />
     </div>
 
@@ -79,7 +79,7 @@
     <div class="mb-2">
       <label for="categoria">Categoría:</label>
       <select formControlName="idCategoria" class="form-control">
-        <option *ngFor="let cat of listaCategorias" [value]="cat.id_Categoria">
+        <option *ngFor="let cat of listaCategorias" [value]="cat.idCategoria">
           {{ cat.nombre }}
         </option>
       </select>

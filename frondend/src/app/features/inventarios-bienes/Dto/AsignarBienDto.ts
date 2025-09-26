@@ -15,7 +15,6 @@ export interface AsignarBienDto {
   nombreAlmacen: string;
 }
 
-
 // DTO para crear un nuevo registro
 export interface CreateAsignarBienDto {
   idBienes: number;
@@ -32,15 +31,15 @@ export interface UpdateAsignarBienDto extends CreateAsignarBienDto {}
 export interface BienCantidadDto {
   idBien: number;
   cantidad: number;
+ observacion?: string |null; 
 }
 
 export interface TransferirBienesDto {
   idAlmacenOrigen: number;
   idAlmacenDestino: number;
- 
   bienes: BienCantidadDto[];
-}
 
+}
 
 export interface PagedResponse<T> {
   data: T[];

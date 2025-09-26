@@ -13,14 +13,15 @@
         Task<bool> UpdateAsync(int id, UpdateAsignarBienDto dto, string usuario);
         Task<bool> DeleteAsync(int id, string usuario);
         Task<bool> AsignarBienesAAlmacenAsync(
-         int idBien,
-         int idAlmacenOrigen,
-         int idAlmacenDestino,
-         int cantidad,
-         string usuario,
-         int idEmpleado,
-         int idArea);
-
+        int idBien,
+        int idAlmacenOrigen,
+        int idAlmacenDestino,
+        int cantidad,
+        string usuario,
+        int idEmpleado,
+        int idArea,
+        string? observacion = null
+    );
         Task<bool> TransferirBienesEnBloqueAsync(
        TransferirBienesDto dto,
        string usuario,

@@ -90,11 +90,13 @@ export class AsignarBienService {
     cantidad: number,
     idAlmacenOrigen: number,
     idAlmacenDestino: number,
+    observacion: string,
   ): Observable<TransferenciaResponse> {
     const dto: TransferirBienesDto = {
       idAlmacenOrigen,
       idAlmacenDestino,
       bienes: [{ idBien, cantidad }],
+
     };
 
     return this.transferirBienes(dto);
@@ -107,11 +109,13 @@ export class AsignarBienService {
     bienes: BienCantidadDto[],
     idAlmacenOrigen: number,
     idAlmacenDestino: number,
+    observacion: string,
   ): Observable<TransferenciaResponse> {
     const dto: TransferirBienesDto = {
       idAlmacenOrigen,
       idAlmacenDestino,
       bienes,
+
     };
 
     return this.transferirBienesEnBloque(dto);

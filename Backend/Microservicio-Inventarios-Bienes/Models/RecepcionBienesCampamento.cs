@@ -11,5 +11,7 @@
         public DateTime FechaEntrega { get; set; }
         public DateTime? FechaConfirmacion { get; set; }
         public string Estado { get; set; } = "Pendiente";
+        public string? ObservacionRecepcion { get; set; }
+
     }
 }

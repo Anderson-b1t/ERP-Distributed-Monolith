@@ -167,7 +167,8 @@ namespace Microservicio_Inventarios_Bienes.Controllers
                 bien.Cantidad,
                 usuario!,
                 idEmpleado,
-                idArea
+                idArea,
+                bien.Observacion
             );
 
 

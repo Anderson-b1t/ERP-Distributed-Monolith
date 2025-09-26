@@ -98,13 +98,15 @@
 
 
         public async Task<bool> AsignarBienesAAlmacenAsync(
-         int idBien,
-         int idAlmacenOrigen,
-         int idAlmacenDestino,
-         int cantidad,
-         string usuario,
-         int idEmpleado,
-         int idArea)
+       int idBien,
+       int idAlmacenOrigen,
+       int idAlmacenDestino,
+       int cantidad,
+       string usuario,
+       int idEmpleado,
+       int idArea,
+       string? observacion = null
+   )
         {
            
             var stockList = await _stockRepository.GetByBienIdAsync(idBien);
@@ -120,7 +122,8 @@
                 cantidad,
                 usuario,
                 idEmpleado,
-                idArea
+                idArea,
+                observacion
             );
         }
 

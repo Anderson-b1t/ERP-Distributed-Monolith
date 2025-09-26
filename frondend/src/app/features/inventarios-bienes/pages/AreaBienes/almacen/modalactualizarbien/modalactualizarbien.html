@@ -16,8 +16,13 @@
     </div>
 
     <div class="mb-3">
-      <label>Precio Unitario Actual:</label>
-      <input type="number" class="form-control" [value]="bien.precioUnitario" disabled />
+      <label>Precio Unitario:</label>
+      <input
+        type="text"
+        class="form-control"
+        [value]="'S/. ' + (bien.precioUnitario | number: '1.2-2')"
+        disabled
+      />
     </div>
 
     <div class="form-check mb-2">
@@ -34,7 +39,7 @@
         type="number"
         formControlName="PrecioUnitario"
         class="form-control"
-        placeholder="Ingrese precio"
+        placeholder="Ingrese nuevo precio"
         step="0.01"
         [disabled]="!precioActivo"
       />

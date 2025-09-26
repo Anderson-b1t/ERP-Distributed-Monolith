@@ -43,8 +43,13 @@ export class Modalactualizarbien {
 
   ngOnInit() {
     this.formularioActualizar = this.fb.group({
-      Cantidad: [this.bien.cantidad, [Validators.required, Validators.min(1)]],
-      PrecioUnitario: [{ value: this.bien.precioUnitario ?? null, disabled: true }],
+      Cantidad: [null, [Validators.required, Validators.min(1)]],
+         PrecioUnitario: [{ 
+      value: this.bien.precioUnitario 
+        ? this.bien.precioUnitario.toFixed(2)   // 🔹 Fuerza 2 decimales
+        : null, 
+      disabled: true 
+    }],
       Observacion: [{ value: this.bien.observacion ?? '', disabled: true }],
     });
   }

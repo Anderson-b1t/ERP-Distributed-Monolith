@@ -1,40 +1,147 @@
+<style>
+/* 📋 Título */
+.container h3 {
+  font-weight: 600;
+  color: #212529; /* negro */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ✨ Tabla general */
+.table {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  font-size: 0.9rem;
+}
+
+/* 🔹 Encabezados en negro */
+.table thead {
+  background: #000; /* negro */
+  color: #fff;      /* texto blanco */
+  text-align: center;
+}
+
+.table thead th {
+  vertical-align: middle;
+  padding: 10px;
+  font-weight: 600;
+  border: none;
+}
+
+/* 🔸 Celdas del cuerpo */
+.table tbody td {
+  vertical-align: middle;
+  padding: 8px 10px;
+}
+
+/* Hover suave */
+.table-hover tbody tr:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  transition: 0.2s ease-in-out;
+}
+
+/* 🧱 Columna separadora */
+.table td[style*="background-color"],
+.table th[style*="background-color"] {
+  background-color: #000 !important;
+  padding: 0 !important;
+}
+
+/* 📊 Precio anterior (columna fija 12) */
+.table tbody td:nth-child(12) {
+  background-color: #ffeeba; /* amarillo suave */
+  color: #856404;
+  font-weight: 600;
+}
+
+/* 📊 Precio nuevo (columna fija 13) */
+.table tbody td:nth-child(13) {
+  background-color: #d4edda; /* verde suave */
+  color: #155724;
+  font-weight: 600;
+}
+
+/* ✅ Cantidad */
+.text-success {
+  font-weight: bold;
+  color: #198754 !important; /* verde Bootstrap */
+}
+.text-danger {
+  font-weight: bold;
+  color: #dc3545 !important; /* rojo Bootstrap */
+}
+/* 💰 Precio unitario (columna fija 7) */
+.table tbody td:nth-child(7) {
+ background-color: #d4edda; /* verde suave */
+  color: #155724;
+  font-weight: 600;
+}
+
+/* ⚠️ Alertas */
+.alert {
+  border-radius: 8px;
+  font-weight: 500;
+}
+</style>
+
 <div class="container mt-4">
   <h3 class="mb-3">📋 Historial de Bienes</h3>
 
   <div *ngIf="cargando" class="alert alert-info">Cargando historial...</div>
 
-  <table *ngIf="!cargando && historial.length > 0" class="table table-bordered table-striped table-hover">
-    <thead class="table-primary">
-      <tr>
-        <th>Id</th>
-        <th>Stock</th>
-        <th>Bien</th>
-        <th>Almacén</th>
-        <th>Cantidad</th>
-        <th>Movimiento</th>
-        <th>Precio Unitario</th>
-        <th>Observación</th>
-        <th>Usuario</th>
-        <th>Fecha</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let item of historial">
-        <td>{{ item.idHistorial }}</td>
-        <td>{{ item.idStock }}</td>
-        <td>{{ item.idBienes }}</td>
-        <td>{{ item.idAlmacen }}</td>
-        <td [ngClass]="{ 'text-success': item.cantidad > 0, 'text-danger': item.cantidad < 0 }">
-          {{ item.cantidad }}
-        </td>
-        <td>{{ item.tipoMovimiento }}</td>
-        <td>{{ item.precioUnitario | number:'1.2-2' }}</td>
-        <td>{{ item.observacion }}</td>
-        <td>{{ item.usuario }}</td>
-        <td>{{ item.fechaMovimiento | date:'short' }}</td>
-      </tr>
-    </tbody>
-  </table>
+  <div *ngIf="!cargando && historial.length > 0" class="d-flex flex-column">
+    <!-- Tabla principal -->
+    <table class="table table-bordered table-striped table-hover mb-0">
+      <thead class="table-dark">
+        <tr>
+          <!-- columnas normales -->
+          <th>#</th>
+          <th>Stock</th>
+          <th>Bien</th>
+          <th>Almacén</th>
+          <th>Cantidad Agregada</th>
+          <th>Movimiento</th>
+          <th>Precio Unitario</th>
+          <th>Observación</th>
+          <th>Usuario</th>
+          <th>Fecha</th>
+
+          <!-- separador visual -->
+          <th style="width: 8px; background-color: black"></th>
+
+          <!-- columnas separadas -->
+          <th><i class="bi bi-clock-history"></i> Precio anterior</th>
+          <th><i class="bi bi-tag"></i> Precio nuevo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of historial; let i = index">
+          <!-- datos normales -->
+          <td>{{ i + 1 }}</td>
+          <td>{{ item.idStock }}</td>
+          <td>{{ item.idBienes }}</td>
+          <td>{{ item.idAlmacen }}</td>
+          <td [ngClass]="{ 'text-success': item.cantidad > 0, 'text-danger': item.cantidad < 0 }">
+            {{ item.cantidad }}
+          </td>
+          <td>{{ item.tipoMovimiento }}</td>
+          <td>S/.{{ item.precioUnitario | number: '1.2-2' }}</td>
+          <td>{{ item.observacion }}</td>
+          <td>{{ item.usuario }}</td>
+          <td>{{ item.fechaMovimiento | date: 'short' }}</td>
+
+          <!-- separador visual -->
+          <td style="width: 8px; background-color: black"></td>
+
+          <!-- columnas separadas -->
+          <td>S/.{{ item.precioUnitarioAnterior  | number: '1.2-2' }}</td>
+          <td>S/.{{ item.precioUnitarioNuevo  | number: '1.2-2' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
   <div *ngIf="!cargando && historial.length === 0" class="alert alert-warning">
     No hay registros en el historial.

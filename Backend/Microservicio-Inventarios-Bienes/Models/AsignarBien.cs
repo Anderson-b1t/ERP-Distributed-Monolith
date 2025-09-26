@@ -9,5 +9,6 @@
         public int CantidadEntregada { get; set; }
         public DateTime FechaAsignacion { get; set; }
         public DateTime? FechaDevolucion { get; set; }
+        public string? Observacion { get; set; }
     }
 }

@@ -9,6 +9,8 @@
             public int Cantidad { get; set; } // cantidad
             public DateTime FechaAsignacion { get; set; } = DateTime.Now; // fecha_asignacion
             public string Estado { get; set; } = "Activo"; // estado
-        
+            public string? Observacion { get; set; } // observacion
+            public string? ObservacionRecepcion { get; set; } // observacion_recepcion
+
     }
 }

@@ -570,7 +570,7 @@ agregarStock() {
     const modalRef = this.modalService.open(ModalCampamentosAsignacion, {
       size: 'lg',
       backdrop: 'static',
-      windowClass: 'modal-campamentos',
+      windowClass: 'modal-super-grande'
     });
 
     // Pasar los datos al componente modal
@@ -654,6 +654,7 @@ agregarStock() {
     });
   }
 
+
   ////abrir prviw
   abrirPreview(imagen: string) {
     this.imagenSeleccionada = imagen;
@@ -725,7 +726,7 @@ agregarStock() {
     hours = hours ? hours : 12; // Si es 0, poner 12
     const hoursStr = String(hours).padStart(2, '0');
 
-    return `${month}/${day}/${year} ${hoursStr}:${minutes}:${seconds} ${ampm}`;
+    return `${day}/${month}/${year} ${hoursStr}:${minutes}:${seconds} ${ampm}`;
   }
 
   formatNgbDate(date: NgbDateStruct | null): string {

@@ -135,7 +135,7 @@
               <th scope="row" [class.celda-desactivada]="seleccionados.length > 0">{{ i + 1 }}</th>
               <td [class.celda-desactivada]="seleccionados.length > 0">
                 <ngb-highlight
-                  [result]="bien.nombre"
+                  [result]="bien.nombre.split(' ').slice(0, 8).join(' ')"
                   [term]="serviceRecepcion.searchTerm"
                 ></ngb-highlight>
               </td>
@@ -177,6 +177,8 @@
                   title="Editar"
                 ></i>
               </td>
+
+              
             </tr>
 
             <tr *ngIf="(bienes$ | async)?.length === 0">
@@ -351,98 +353,95 @@
 <br />
 
 <div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade">
- <div class="card shadow-sm rounded-3">
-  <div
-    class="card-header bg-secondary text-white d-flex justify-content-between align-items-center"
-  >
-    <h5 class="mb-0"><i class="fa-solid fa-cogs me-2"></i> Configuración de Stock</h5>
-    <div class="form-check form-switch">
-      <input
-        class="form-check-input"
-        type="checkbox"
-        id="activarConfigurador"
-        [(ngModel)]="configuracionActiva"
-         (change)="toggleConfigurador()"
-      />
-      <label class="form-check-label text-white" for="activarConfigurador">
-        {{ configuracionActiva ? 'Activo' : 'Desactivo' }}
-      </label>
-    </div>
-  </div>
-
-  <div class="card-body" *ngIf="configuracionActiva; else inactivoMsg">
-    <form #formStock="ngForm" (ngSubmit)="guardarConfiguracion()">
-      <!-- Multi-select de categorías -->
-      <div class="mb-3">
-        <label class="form-label fw-bold">Categorías</label>
-        <div class="dropdown">
-          <button
-            class="btn btn-outline-secondary dropdown-toggle w-100"
-            type="button"
-            id="dropdownCategorias"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            Seleccionar categorías
-            <span *ngIf="configuracion.listaCategorias?.length">
-              ({{ configuracion.listaCategorias.length }})
-            </span>
-          </button>
-          <ul
-            class="dropdown-menu p-3"
-            aria-labelledby="dropdownCategorias"
-            style="max-height: 200px; overflow-y: auto"
-          >
-            <li *ngFor="let cat of categorias">
-              <div class="form-check">
-                <input
-                  class="form-check-input"
-                  type="checkbox"
-                  [id]="'cat-' + cat.idCategoria"
-                  [checked]="configuracion.listaCategorias.includes(cat.idCategoria)"
-                  (change)="toggleCategoria(cat.idCategoria)"
-                />
-                <label class="form-check-label" [for]="'cat-' + cat.idCategoria">
-                  {{ cat.nombre }}
-                </label>
-              </div>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- Cantidad mínima -->
-      <div class="mb-3">
-        <label for="cantidadMinima" class="form-label fw-bold">Cantidad mínima</label>
+  <div class="card shadow-sm rounded-3">
+    <div
+      class="card-header bg-secondary text-white d-flex justify-content-between align-items-center"
+    >
+      <h5 class="mb-0"><i class="fa-solid fa-cogs me-2"></i> Configuración de Stock</h5>
+      <div class="form-check form-switch">
         <input
-          type="number"
-          id="cantidadMinima"
-          class="form-control"
-          [(ngModel)]="configuracion.cantidadMinima"
-          name="cantidadMinima"
-          required
+          class="form-check-input"
+          type="checkbox"
+          id="activarConfigurador"
+          [(ngModel)]="configuracionActiva"
+          (change)="toggleConfigurador()"
         />
+        <label class="form-check-label text-white" for="activarConfigurador">
+          {{ configuracionActiva ? 'Activo' : 'Desactivo' }}
+        </label>
       </div>
-
-      <div class="d-flex justify-content-end">
-        <button type="submit" class="btn btn-success me-2" [disabled]="!formStock.form.valid">
-          <i class="fa-solid fa-save me-1"></i> Guardar
-        </button>
-        <button type="reset" class="btn btn-secondary">
-          <i class="fa-solid fa-rotate-left me-1"></i> Restablecer
-        </button>
-      </div>
-    </form>
-  </div>
-
-  <ng-template #inactivoMsg>
-    <div class="alert alert-warning m-3">
-      <i class="fa-solid fa-circle-info me-2"></i>
-      El configurador de stock está desactivo. Actívalo para modificar la configuración.
     </div>
-  </ng-template>
-</div>
 
+    <div class="card-body" *ngIf="configuracionActiva; else inactivoMsg">
+      <form #formStock="ngForm" (ngSubmit)="guardarConfiguracion()">
+        <!-- Multi-select de categorías -->
+        <div class="mb-3">
+          <label class="form-label fw-bold">Categorías</label>
+          <div class="dropdown">
+            <button
+              class="btn btn-outline-secondary dropdown-toggle w-100"
+              type="button"
+              id="dropdownCategorias"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              Seleccionar categorías
+              <span *ngIf="configuracion.listaCategorias?.length">
+                ({{ configuracion.listaCategorias.length }})
+              </span>
+            </button>
+            <ul
+              class="dropdown-menu p-3"
+              aria-labelledby="dropdownCategorias"
+              style="max-height: 200px; overflow-y: auto"
+            >
+              <li *ngFor="let cat of categorias">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    [id]="'cat-' + cat.idCategoria"
+                    [checked]="configuracion.listaCategorias.includes(cat.idCategoria)"
+                    (change)="toggleCategoria(cat.idCategoria)"
+                  />
+                  <label class="form-check-label" [for]="'cat-' + cat.idCategoria">
+                    {{ cat.nombre }}
+                  </label>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
 
+        <!-- Cantidad mínima -->
+        <div class="mb-3">
+          <label for="cantidadMinima" class="form-label fw-bold">Cantidad mínima</label>
+          <input
+            type="number"
+            id="cantidadMinima"
+            class="form-control"
+            [(ngModel)]="configuracion.cantidadMinima"
+            name="cantidadMinima"
+            required
+          />
+        </div>
 
+        <div class="d-flex justify-content-end">
+          <button type="submit" class="btn btn-success me-2" [disabled]="!formStock.form.valid">
+            <i class="fa-solid fa-save me-1"></i> Guardar
+          </button>
+          <button type="reset" class="btn btn-secondary">
+            <i class="fa-solid fa-rotate-left me-1"></i> Restablecer
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <ng-template #inactivoMsg>
+      <div class="alert alert-warning m-3">
+        <i class="fa-solid fa-circle-info me-2"></i>
+        El configurador de stock está desactivo. Actívalo para modificar la configuración.
+      </div>
+    </ng-template>
+  </div>
 </div>

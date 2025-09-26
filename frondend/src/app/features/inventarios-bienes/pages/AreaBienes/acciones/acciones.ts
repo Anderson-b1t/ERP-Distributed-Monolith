@@ -11,6 +11,8 @@ import { ChangeDetectorRef } from '@angular/core';
 import { MensajeService } from 'src/app/features/inventarios-bienes/services/eventos.service';
 import flatpickr from 'flatpickr';
 import { Spanish } from 'flatpickr/dist/l10n/es.js';
+import { AuthService } from '@/src/app/features/Aut/services/Auth.service';
+
 @Component({
   selector: 'app-Modaleditar',
   standalone: true,
@@ -32,23 +34,33 @@ export class ModalEditar {
   public activeModal = inject(NgbActiveModal);
   private cdr = inject(ChangeDetectorRef);
   private _mensajeService = inject(MensajeService);
-    fpInstance: any;
-  fechaActual: Date = new Date(); 
-
+  private authService = inject(AuthService);
+  fpInstance: any;
+  fechaActual: Date = new Date();
+  idAlmacen!: number | null;
 
   ngOnInit() {
+    console.log('los bienes que bieneen son:', this.bien);
+
+    const almacen = this.authService.getIdAlmacen();
+    if (!almacen) {
+      console.error('No se encontró el almacén del usuario logueado.');
+      return;
+    }
+    this.idAlmacen = almacen;
+
     this.formularioEditar = this.fb.group({
       nombre: [this.bien?.nombre || ''],
       marca: [this.bien?.marca || ''],
       codigo: [this.bien?.codigo || ''],
       cantidadTotal: [this.bien?.cantidadTotal || 0],
       unidad: [this.bien?.unidad || ''],
-      fecha: [this.formatDDMMYYYY(this.fechaActual)],
+      fecha: [this.formatDDMMYYYYHHMM(this.bien.fecha)],
       tipoMovimiento: [this.bien?.tipoMovimiento || ''],
       idCategoria: [this.bien?.idCategoria || null],
       descripcion: [{ value: this.bien?.descripcion || '', disabled: !this.bien?.descripcion }],
       imagen: [this._RecepcionBiensrvice.getImagenCompleta(this.bien?.imagen) || ''],
-      idAlmacen: [this.bien?.idAlmacen || 1],
+      idAlmacen: [almacen],
     });
     console.log('datos:', this.bien);
 
@@ -60,57 +72,104 @@ export class ModalEditar {
     this.cargarCategorias();
   }
 
-
   ///configuracion fecha
 
- ngAfterViewInit(): void {
-    this.fpInstance = flatpickr(this.fechaInput.nativeElement, {
-      allowInput: true,
-      static: true,
-      dateFormat: 'd/m/Y',
-      locale: Spanish,
-      defaultDate: this.fechaActual,
+ngAfterViewInit(): void {
+  // Tomamos el valor del formControl
+  const fechaFormValue = this.formularioEditar.get('fecha')?.value;
+  let fechaInicial: Date = new Date();
 
-      // Cuando selecciona un día
-      onChange: (selectedDates: Date[]) => {
-        if (selectedDates.length > 0) {
-          this.fechaActual = selectedDates[0];
-          this.formularioEditar.patchValue({ fecha: this.formatDDMMYYYY(this.fechaActual) });
-          this.cdr.detectChanges();
-        }
-      },
+  if (fechaFormValue) {
+    // parseamos "DD/MM/YYYY hh:mm AM/PM"
+    const match = fechaFormValue.match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{1,2}):(\d{2})\s?(AM|PM)$/i);
+    if (match) {
+      let [, dia, mes, anio, horaStr, minutosStr, ampm] = match;
+      let hora = parseInt(horaStr, 10);
+      const minutos = parseInt(minutosStr, 10);
 
-      onMonthChange: () => this.actualizarInputParcial(),
-      onYearChange: () => this.actualizarInputParcial(),
-    });
+      if (ampm.toUpperCase() === 'PM' && hora < 12) hora += 12;
+      if (ampm.toUpperCase() === 'AM' && hora === 12) hora = 0;
+
+      fechaInicial = new Date(+anio, +mes - 1, +dia, hora, minutos);
+    }
   }
 
- /**
- * Actualiza el input cuando se cambia solo mes o año
- */
+  // 🔹 PatchValue para mostrar fecha + hora + AM/PM del bien
+  this.formularioEditar.patchValue({
+    fecha: this.formatDDMMYYYYHHMM(fechaInicial)
+  });
+
+  this.fpInstance = flatpickr(this.fechaInput.nativeElement, {
+    allowInput: true,
+    static: true,
+    dateFormat: 'd/m/Y', // solo fecha en el calendario
+    locale: Spanish,
+    defaultDate: fechaInicial,
+
+    onChange: (selectedDates: Date[]) => {
+      if (selectedDates.length > 0) {
+        const ahora = new Date(); // hora actual
+        this.fechaActual = new Date(
+          selectedDates[0].getFullYear(),
+          selectedDates[0].getMonth(),
+          selectedDates[0].getDate(),
+          ahora.getHours(),
+          ahora.getMinutes(),
+          ahora.getSeconds()
+        );
+
+        this.formularioEditar.patchValue({
+          fecha: this.formatDDMMYYYYHHMM(this.fechaActual)
+        });
+        this.cdr.detectChanges();
+      }
+    },
+
+    onMonthChange: () => this.actualizarInputParcial(),
+    onYearChange: () => this.actualizarInputParcial(),
+  });
+}
+
+
+
+
+  /**
+   * Actualiza el input cuando se cambia solo mes o año
+   */
   private actualizarInputParcial(): void {
     if (!this.fpInstance) return;
 
     const day = this.fechaActual.getDate(); // mantenemos día actual
     this.fechaActual = new Date(this.fpInstance.currentYear, this.fpInstance.currentMonth, day);
 
-    this.formularioEditar.patchValue({ fecha: this.formatDDMMYYYY(this.fechaActual) });
+    this.formularioEditar.patchValue({ fecha: this.formatDDMMYYYYHHMM(this.fechaActual) });
     this.cdr.detectChanges();
   }
 
-  private formatDDMMYYYY(fecha: Date): string {
-    const dd = String(fecha.getDate()).padStart(2, '0');
-    const mm = String(fecha.getMonth() + 1).padStart(2, '0');
-    const yyyy = fecha.getFullYear();
-    return `${dd}/${mm}/${yyyy}`;
+  formatDDMMYYYYHHMM(fecha: string | Date): string {
+    if (!fecha) return '';
+
+    const d = new Date(fecha);
+    const dia = String(d.getDate()).padStart(2, '0');
+    const mes = String(d.getMonth() + 1).padStart(2, '0');
+    const anio = d.getFullYear();
+
+    let hora = d.getHours();
+    const minutos = String(d.getMinutes()).padStart(2, '0');
+
+    const ampm = hora >= 12 ? 'PM' : 'AM';
+    hora = hora % 12;
+    if (hora === 0) hora = 12; // para que las 0 horas sean 12
+    const horaStr = String(hora).padStart(2, '0');
+
+    return `${dia}/${mes}/${anio} ${horaStr}:${minutos} ${ampm}`;
   }
 
   abrirCalendario(): void {
     this.fpInstance.open();
   }
 
-
-
+  
 
   //////carag categorias
 
@@ -127,7 +186,7 @@ export class ModalEditar {
           const cat = this.listaCategorias.find(
             (c) => c.nombre.trim().toLowerCase() === this.bien.categoriaNombre.trim().toLowerCase(),
           );
-          if (cat) this.formularioEditar.patchValue({ idCategoria: cat.id_Categoria });
+          if (cat) this.formularioEditar.patchValue({ idCategoria: cat.idCategoria }); // 🔹 idCategoria
         }
       },
       error: (err) => console.error('Error al cargar categorías', err),
@@ -189,6 +248,42 @@ export class ModalEditar {
     this.cdr.detectChanges();
   }
 
+  formatFechaParaGuardar(fecha: string | Date): string {
+    if (!fecha) return '';
+
+    let d: Date;
+
+    if (typeof fecha === 'string') {
+      // Verificamos si viene en formato 12h "DD/MM/YYYY hh:mm AM/PM"
+      const match = fecha.match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{1,2}):(\d{2})\s?(AM|PM)$/i);
+      if (match) {
+        let [, dia, mes, anio, hora, minutos, ampm] = match;
+        let h = parseInt(hora, 10);
+        const m = parseInt(minutos, 10);
+
+        if (ampm.toUpperCase() === 'PM' && h < 12) h += 12;
+        if (ampm.toUpperCase() === 'AM' && h === 12) h = 0;
+
+        d = new Date(parseInt(anio), parseInt(mes) - 1, parseInt(dia), h, m);
+      } else {
+        // si no es 12h, dejamos que Date lo intente parsear
+        d = new Date(fecha);
+      }
+    } else {
+      d = fecha;
+    }
+
+    const anio = d.getFullYear();
+    const mes = String(d.getMonth() + 1).padStart(2, '0');
+    const dia = String(d.getDate()).padStart(2, '0');
+    const hora = String(d.getHours()).padStart(2, '0');
+    const minutos = String(d.getMinutes()).padStart(2, '0');
+    const segundos = String(d.getSeconds()).padStart(2, '0');
+    const milisegundos = String(d.getMilliseconds()).padStart(2, '0').slice(0, 2);
+
+    return `${anio}-${mes}-${dia}T${hora}:${minutos}:${segundos}.${milisegundos}`;
+  }
+
   guardar(): void {
     if (this.formularioEditar.invalid) return;
 
@@ -201,17 +296,24 @@ export class ModalEditar {
       codigo: formValues.codigo,
       cantidadTotal: formValues.cantidadTotal,
       unidad: formValues.unidad,
-      fecha: this.fechaActual.toISOString(),
+      fecha: this.formatFechaParaGuardar(formValues.fecha),
       tipoMovimiento: formValues.tipoMovimiento,
       idCategoria: formValues.idCategoria,
       idAlmacen: formValues.idAlmacen,
       descripcion: this.formularioEditar.get('descripcion')?.enabled
         ? formValues.descripcion
         : null,
-      imagen: this.bien?.imagen, // se ajusta más abajo
+      imagen: this.bien?.imagen,
+
+      // 🔹 usar la propiedad correcta idCategoria
       categoriaNombre:
-        this.listaCategorias.find((c) => c.id_Categoria === formValues.idCategoria)?.nombre || '',
+        this.listaCategorias.find((c) => c.idCategoria === formValues.idCategoria)?.nombre || '',
+
+      precioUnitario: this.bien.precioUnitario,
+      observacion: this.bien.observacion,
     };
+
+    console.log('datos a Actualizar.......', dto);
 
     const actualizar = () => {
       const query = { idCategoria: dto.idCategoria ?? 0, idAlmacen: dto.idAlmacen ?? 1 };
@@ -241,14 +343,11 @@ export class ModalEditar {
     }
   }
 
-
-
   get imagenVistaPrevia(): string | null {
     const formValue = this.formularioEditar.get('imagen')?.value;
     if (formValue) return formValue; // base64 o URL temporal
     return this.bien?.imagen ? `${this._RecepcionBiensrvice.uploadFoto}/${this.bien.imagen}` : null;
   }
-  
 }
 
 @Component({

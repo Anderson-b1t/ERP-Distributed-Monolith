@@ -9,7 +9,8 @@ import { FormsModule } from '@angular/forms';
   standalone:true,
   imports: [ CommonModule,FormsModule],
   templateUrl: './cotizacionbien.html',
-  styleUrl: './cotizacionbien.css'
+  styleUrls: ['./cotizacionbien.css']
+
 })
 export class CotizacionBien {
  historial: StockHistorialDto[] = [];
@@ -27,6 +28,7 @@ export class CotizacionBien {
         this.historial = data;
         this.cargando = false;
         this.cdr.detectChanges();
+        console.log("datos......:",data)
       },
       error: (err) => {
         console.error('Error al cargar historial', err);

@@ -9,6 +9,7 @@
         public int CantidadEntregada { get; set; }
         public DateTime FechaAsignacion { get; set; }
         public DateTime? FechaDevolucion { get; set; }
+        public string? Observacion { get; set; }
 
         public string? NombreBien { get; set; }
         public string? NombreEmpleado { get; set; }
@@ -27,6 +28,7 @@
         public int CantidadEntregada { get; set; }
         public DateTime FechaAsignacion { get; set; }
         public DateTime? FechaDevolucion { get; set; }
+        public string? Observacion { get; set; }
     }
     public class UpdateAsignarBienDto : CreateAsignarBienDto
     {
@@ -47,6 +49,7 @@
     {
         public int IdBien { get; set; }
         public int Cantidad { get; set; }
+        public string? Observacion { get; set; }
     }
 
     public class PagedResponse<T>

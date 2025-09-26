@@ -24,7 +24,8 @@
             ab.cantidad_entregada AS CantidadEntregada,
             ab.fecha_asignacion AS FechaAsignacion,
             ab.fecha_devolucion AS FechaDevolucion,
-            
+            ab.observacion AS Observacion,  
+
             b.nombre AS NombreBien,
             e.dni AS DniEmpleado,
             (e.nombres + ' ' + e.apellidos) AS NombreEmpleado,
@@ -46,6 +47,7 @@
             using var connection = _context.CreateConnection();
             return await connection.QueryFirstOrDefaultAsync<AsignarBienDto>(query, new { Id = id });
         }
+
         public async Task<int> CreateAsync(CreateAsignarBienDto dto, string usuario)
         {
             using var connection = _context.CreateConnection();
@@ -88,6 +90,7 @@
                 dto.CantidadEntregada,
                 FechaAsignacion = fechaAsignacion,
                 dto.FechaDevolucion,
+                dto.Observacion,      
                 Usuario = usuario
             };
 
@@ -97,7 +100,6 @@
                 commandType: CommandType.StoredProcedure
             );
         }
-
 
 
 
@@ -153,13 +155,15 @@
 
 
         public async Task<bool> AsignarBienesAAlmacenAsync(
-         int idBien,
-         int idAlmacenOrigen,
-         int idAlmacenDestino,
-         int cantidad,
-         string usuario,
-         int idEmpleado,
-         int idArea)
+       int idBien,
+       int idAlmacenOrigen,
+       int idAlmacenDestino,
+       int cantidad,
+       string usuario,
+       int idEmpleado,
+       int idArea,
+       string? observacion = null 
+   )
         {
             using var connection = _context.CreateConnection();
 
@@ -171,6 +175,7 @@
             parameters.Add("@Usuario", usuario);
             parameters.Add("@IdEmpleado", idEmpleado);
             parameters.Add("@IdArea", idArea);
+            parameters.Add("@Observacion", observacion); // 🔹 enviar al SP
 
             try
             {
@@ -186,6 +191,7 @@
                 throw new InvalidOperationException(ex.Message, ex);
             }
         }
+
 
 
         public async Task<bool> TransferirBienesEnBloqueAsync(
