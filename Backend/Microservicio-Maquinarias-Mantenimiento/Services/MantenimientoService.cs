@@ -18,5 +18,10 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
         {
             return await _repository.GetMantenimientosFiltradosPaginadosREPO(page, pageSize, searchTerm,fechaInicio,fechaFin);
         }
+        public async Task<int> CreateRegMantenimientoSER(RegistroMantenimientoDto dto, string user)
+        {
+            // Aquí podrías agregar validaciones adicionales
+            return await _repository.CreateRegMantenimientoREPO(dto, user);
+        }
     }
 }

@@ -6,5 +6,6 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services.IServices
     {
         Task<PagRespuestaDto<MantenimientoDto>> GetMantenimientosFiltradosPaginadosSER(int page,
         int pageSize, string searchTerm, DateTime? fechaInicio, DateTime? fechaFin);
+        Task<int> CreateRegMantenimientoSER(RegistroMantenimientoDto dto, string user);
     }
 }

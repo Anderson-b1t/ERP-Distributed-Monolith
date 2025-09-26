@@ -5,6 +5,7 @@ using MicroservicioMaquinariasMantenimiento.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
 
+
 namespace Microservicio_Maquinarias_Mantenimiento.Repository
 {
     public class MantenimientoRepository: IMantenimientoRepository
@@ -61,6 +62,41 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
                 Total = total
             };
         }
+
+        public async Task<int> CreateRegMantenimientoREPO(RegistroMantenimientoDto dto, string user)
+        {
+            using var connection = _context.CreateConnection();
+
+            // Construir DataTable para pasar como TVP
+            var detalles = new DataTable();
+            detalles.Columns.Add("Id_bien_repuesto", typeof(int));
+            detalles.Columns.Add("Cantidad", typeof(int));
+
+            foreach (var d in dto.Detalles)
+            {
+                detalles.Rows.Add(d.Id_bien_repuesto, d.cantidad);
+            }
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@Id_maquina", dto.Id_maquina);
+            parameters.Add("@Fecha", dto.Fecha);
+            parameters.Add("@Tipo", dto.Tipo);
+            parameters.Add("@Descripcion", dto.Descripcion);
+            parameters.Add("@Costo", dto.Costo);
+            parameters.Add("@Id_responsable", dto.Id_responsable);
+            parameters.Add("@Detalles", detalles.AsTableValuedParameter("dbo.DetalleMantenimientoType"));
+
+            // Ejecutar el SP
+            int nuevoIdMantenimiento = await connection.ExecuteScalarAsync<int>(
+                "sp_InsertarMantenimientoConDetalles",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+
+            return nuevoIdMantenimiento;
+        }
+
+
 
 
     }

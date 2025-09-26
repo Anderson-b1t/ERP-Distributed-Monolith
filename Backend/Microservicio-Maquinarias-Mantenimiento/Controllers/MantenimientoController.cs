@@ -37,5 +37,14 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
             return Ok(respuesta);
         }
 
+        [HttpPost]
+        public async Task<ActionResult<int>> CreateMantenimientoCTRL([FromBody] RegistroMantenimientoDto dto)
+        {
+            var user = User.Identity?.Name ?? "Desconocido";
+            var newId = await _service.CreateRegMantenimientoSER(dto, user);
+            return newId;
+        }
+
+
     }
 }

@@ -1,1 +1,165 @@
-<p>modal-registro-mantenimiento works!</p>
+<div class="modal-header bg-primary text-white">
+  <h4 class="modal-title mb-0 flex-grow-1">Registrar Mantenimiento</h4>
+  <button
+    type="button"
+    class="btn-close btn-close-white"
+    aria-label="Cerrar"
+    (click)="activeModal.dismiss('cerrar')">
+  </button>
+</div>
+
+<div class="modal-body">
+  <form [formGroup]="formularioRegMantenimiento" (ngSubmit)="registrarMantenimientos()" class="needs-validation">
+
+    <!-- Máquina -->
+    <div class="mb-3">
+      <label class="form-label">Máquina seleccionada</label>
+      <input type="text" formControlName="maquinaSelec" class="form-control" readonly />
+    </div>
+    <!-- Tipos Mantenimiento -->
+    <div class="mb-3">
+      <label for="tipos" class="form-label">Tipo Mantenimiento</label>
+      <select class="form-select" id="tipos" formControlName="tipoSeleccionado">
+          <option value="" disabled>-- Seleccione --</option>
+            @for (c of tiposMantenimiento; track c) {
+            <option [value]="c">{{ c }}</option>
+            }
+      </select>
+    </div>
+
+    <!-- Empleados -->
+    <div class="mb-3">
+      <label for="empleados" class="form-label">Empleados</label>
+      <select class="form-select" id="empleados" formControlName="empleadoSeleccionado">
+          <option value="" disabled>-- Seleccione --</option>
+        @for (c of empleados; track c.id_empleado) {
+          <option [value]="c.id_empleado">{{ c.nombres}}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Fecha -->
+    <div class="mb-3">
+      <label class="form-label">Fecha</label>
+      <div class="input-group">
+        <input
+          type="text"
+          formControlName="fecha"
+          #fechaInput
+          class="form-control"
+          placeholder="dd/mm/yyyy"
+          autocomplete="off"
+        />
+        <button type="button" class="btn btn-outline-secondary" (click)="abrirCalendario(0)">
+          <i class="fas fa-calendar"></i>
+        </button>
+      </div>
+    </div>
+        <!-- Selección de repuestos -->
+<div class="card mb-3">
+  <div class="card-header bg-light">
+    <strong>Gestión de Repuestos</strong>
+  </div>
+  <div class="card-body">
+
+    <!-- Combo e input -->
+    <div class="row g-2 align-items-end mb-3">
+      <div class="col-md-7">
+        <label class="form-label">Repuesto</label>
+        <!-- 🔹 Se agregó formControlName="repuestoSeleccionado" para validar con ReactiveForms -->
+        <select class="form-select" formControlName="repuestoSeleccionado">
+          <option value="" disabled>-- Seleccione un repuesto --</option>
+          @for (r of repuestos; track r.idRepuestoInsumo) {
+            <option [value]="r.idRepuestoInsumo">{{ r.nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Cantidad</label>
+        <!-- 🔹 Se agregó formControlName="cantidadSeleccionada" -->
+        <input type="number"
+               class="form-control"
+               formControlName="cantidadSeleccionada"
+               min="1" />
+      </div>
+
+      <div class="col-md-2 d-grid">
+        <!-- 🔹 Ahora el botón llama a agregarRepuesto() y valida antes -->
+        <button type="button" class="btn btn-primary" (click)="agregarRepuesto()">
+          <i class="fas fa-plus"></i> Agregar
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="table-responsive">
+      <table class="table table-sm table-bordered align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Repuesto</th>
+            <th style="width: 120px;">Cantidad</th>
+            <th style="width: 150px;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (listaRepSelecionados.length === 0) {
+            <tr>
+              <td colspan="3" class="text-center text-muted">No hay repuestos agregados</td>
+            </tr>
+          }
+          @for (item of listaRepSelecionados; track item.id_bien_repuesto) {
+            <tr>
+              <td>{{ item.nombre }}</td>
+              <td>{{ item.cantidad }}</td>
+              <td class="text-center">
+                <button type="button" class="btn btn-sm btn-warning me-1" (click)="editar(item)">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-danger" (click)="eliminar(item.id_bien_repuesto)">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+    <!-- Checkbox Observación -->
+    <div class="form-check mb-2">
+      <input
+        type="checkbox"
+        class="form-check-input"
+        id="activarDescripcion"
+        (change)="toggleOBSERVACION($event)"
+      />
+      <label class="form-check-label" for="activarDescripcion">Agregar observación</label>
+    </div>
+
+
+    <!-- Observación -->
+    <div class="mb-3">
+      <label class="form-label">Observación</label>
+      <textarea
+        formControlName="observacion"
+        class="form-control"
+        rows="3"
+        placeholder="Escriba su observación"
+        [disabled]="formularioRegMantenimiento.get('observacion')?.disabled ?? true"
+      ></textarea>
+    </div>
+
+    <!-- Footer -->
+    <div class="modal-footer">
+      <button type="submit" class="btn btn-primary" [disabled]="formularioRegMantenimiento.invalid">
+        <i class="fas fa-save me-1"></i> Registrar
+      </button>
+      <button type="button" class="btn btn-outline-secondary" (click)="activeModal.dismiss('cancelar')">
+        Cancelar
+      </button>
+    </div>
+  </form>
+</div>

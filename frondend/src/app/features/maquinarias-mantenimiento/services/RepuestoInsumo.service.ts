@@ -2,7 +2,7 @@ import { environment } from '@/src/environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { MensajeService } from './eventos.service';
-import { BehaviorSubject, catchError, tap, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, Observable, tap, throwError } from 'rxjs';
 import { RepuestoInsumoDto } from '../Dto/RepuestoInsumoDto';
 
 @Injectable({
@@ -62,6 +62,28 @@ export class RepuestoInsumoService {
         })
       );
   }
+
+  getSololistadoRepuestos(): Observable<RepuestoInsumoDto[]> {
+    this._loading.next(true);
+  
+    return this.http.get<RepuestoInsumoDto[]>(`${this.Urlbase}`).pipe(
+      tap((res) => {
+        this._listPagRepuestoInsumo.next(res ?? []);
+        this._loading.next(false);
+  
+        if (!res || res.length === 0) {
+          this.mensaje.info('No se encontraron repuestos');
+        }
+      }),
+      catchError((err) => {
+        this._loading.next(false);
+        this._listPagRepuestoInsumo.next([]);
+        this.mensaje.error('Error al cargar listado de repuestos');
+        return throwError(() => err);
+      })
+    );
+  }
+
 
   
 }

@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 import { MensajeService } from './eventos.service';
 import { BehaviorSubject, catchError, tap, throwError } from 'rxjs';
 
-import { MantenimientoDto } from '../Dto/MantenimientoDto';
+import { MantenimientoDto, RegistroMantenimientoDto } from '../Dto/MantenimientoDto';
 
 @Injectable({
   providedIn: 'root'
@@ -66,6 +66,18 @@ export class MantenimientoService {
           })
         );
   }
-
+  //----NUEVO REGISTRODE Mantenimiento--//
+createRegistoMantenimiento(dto: RegistroMantenimientoDto) {
+  return this.http.post<number>(this.Urlbase, dto).pipe(
+    tap((id) => {
+      this.mensaje.exito('Registro de Mantenimiento creado correctamente');
+      console.log('Nuevo ID:', id);
+    }),
+    catchError((err) => {
+      this.mensaje.error('Error al crear Registro de Mantenimiento');
+      return throwError(() => err);
+    })
+  );
+}
   
 }

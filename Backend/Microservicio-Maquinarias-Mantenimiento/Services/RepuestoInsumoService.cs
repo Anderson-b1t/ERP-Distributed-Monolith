@@ -19,6 +19,11 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
             return await _repository.ListFiltroPaginacionREPO( page, pageSize, searchTerm);
 
         }
+        public async Task<IEnumerable<RepuestoInsumoDto>> SoloListadoRepuestosSER()
+        {
+            return await _repository.SoloListadoRepuestosInsumos();
+
+        }
 
 
     }

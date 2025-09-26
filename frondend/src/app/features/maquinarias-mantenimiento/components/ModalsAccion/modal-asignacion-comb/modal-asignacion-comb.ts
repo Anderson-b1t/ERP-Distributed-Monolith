@@ -41,8 +41,7 @@ export class ModalAsignacionComb implements OnInit {
 @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 @ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef<HTMLInputElement>; 
 @ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef<HTMLInputElement>>;
-
-  @Input() maquina!: MaquinariaDto;
+@Input() maquina!: MaquinariaDto;
 
   // fpInstance: any;
   textoEmpleadoCtrl = new FormControl('');

@@ -143,6 +143,12 @@
                           </button>
                           <div class="dropdown-divider"></div>
 
+                          <!-- Asignar Mantenimiento -->
+                          <button ngbDropdownItem (click)="RealizarMantenimiento(maq)" class="dropdown-item-custom">
+                            <i class="bi bi-gear-fill text-info me-2"></i> Mantenimiento
+                          </button>
+                          <div class="dropdown-divider"></div>
+
                           <!-- Dar de baja -->
                           <button ngbDropdownItem (click)="DarDeBaja(maq.id_bienes)" class="dropdown-item-custom">
                             <i class="bi bi-trash-fill text-danger me-2"></i> Dar de baja
