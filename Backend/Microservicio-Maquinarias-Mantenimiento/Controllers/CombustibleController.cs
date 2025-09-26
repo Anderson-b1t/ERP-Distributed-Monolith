@@ -42,7 +42,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
 
         [HttpGet]
         [Route("soloCombustible")]
-        public async Task<ActionResult<CombustibleDto>> getSoloListadoCTRL() {
+        public async Task<ActionResult<CombustibleDto>> GetSoloListadoCTRL() {
             var registros = await _service.SoloListadoCombustibleSER();
 
             if (registros == null || !registros.Any())

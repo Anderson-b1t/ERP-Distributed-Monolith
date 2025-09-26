@@ -6,5 +6,6 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository.IRepository
     {
         Task<PagRespuestaDto<RepuestoInsumoDto>> ListFiltroPaginacionREPO(
         int page, int pageSize, string searchTerm);
+        Task<IEnumerable<RepuestoInsumoDto>> SoloListadoRepuestosInsumos();
     }
 }

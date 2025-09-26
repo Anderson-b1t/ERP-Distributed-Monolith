@@ -66,6 +66,40 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
             };
         }
 
+        public async Task<IEnumerable<RepuestoInsumoDto>> SoloListadoRepuestosInsumos()
+        {
+            try
+            {
+                using var conexion = _context.CreateConnection();
+
+                var query = @"
+            SELECT 
+                b.id_bienes AS IdRepuestoInsumo,
+                b.nombre AS Nombre,
+                b.marca AS Marca,
+                b.codigo AS Codigo,
+                b.unidad AS Unidad,
+                b.descripcion AS Descripcion,
+                b.imagen AS Imagen,
+                COALESCE(SUM(s.cantidad), 0) AS Cantidad
+            FROM bienes b
+            LEFT JOIN stock s ON b.id_bienes = s.id_bienes
+            WHERE b.id_categoria IN (15, 38)
+            GROUP BY 
+                b.id_bienes, b.nombre, b.marca, b.codigo, 
+                b.unidad, b.descripcion, b.imagen;";
+
+                var lista = await conexion.QueryAsync<RepuestoInsumoDto>(query);
+                return lista.ToList();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error al obtener repuestos/insumos: {ex.Message}");
+                return new List<RepuestoInsumoDto>();
+            }
+        }
+
+
 
     }
 }

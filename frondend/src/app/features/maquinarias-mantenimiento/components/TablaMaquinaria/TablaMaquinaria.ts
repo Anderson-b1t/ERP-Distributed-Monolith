@@ -10,6 +10,7 @@ import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { environment } from '@/src/environments/environment';
 import { MaquinariaDto } from '../../Dto/MaquinariaDto';
+import { ModalRegistroMantenimiento } from '../ModalsAccion/modal-registro-mantenimiento/modal-registro-mantenimiento';
 
 
 
@@ -179,5 +180,22 @@ getNumeroItemSeguro(index: number): number {
   
   return ((pagina - 1) * porPagina) + index + 1;
 }
+RealizarMantenimiento(maquina: MaquinariaDto) {
+  const modalRef = this.modalService.open(ModalRegistroMantenimiento, {
+    size: 'md',
+    backdrop: 'static',
+  });
+
+  // Pasamos la máquina al modal
+  modalRef.componentInstance.maquina = maquina ?? null;
+
+  modalRef.result.then(
+    (result) => {
+      if (result === 'guardar') {
+        this.cargarDatos(); // Refresca la tabla principal solo si guardó
+      }
+    },
+    () => {} // Cancelado → no hacer nada
+  );}
 
 }
