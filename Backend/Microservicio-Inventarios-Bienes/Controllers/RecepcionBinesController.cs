@@ -148,14 +148,22 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         }
 
         [HttpGet("stock-bajo")]
-        public async Task<IActionResult> StockBajo()
+        public async Task<IActionResult> GetStockBajo(int? idAlmacen = null)
         {
-            var resultado = await _service.ObtenerStockBajoAsync();
+            if (idAlmacen == null)
+            {
+                return BadRequest("Debe proporcionar un IdAlmacen.");
+            }
 
+            var stockBajo = await _service.GetStockBajoAsync(idAlmacen);
 
-            return Ok(resultado);
+            if (stockBajo == null || !stockBajo.Any())
+            {
+                return NotFound("No hay bienes con stock bajo para el almacén especificado.");
+            }
+
+            return Ok(stockBajo);
         }
-
 
 
 
@@ -171,46 +179,28 @@ namespace Microservicio_Inventarios_Bienes.Controllers
         }
 
 
-
-
         [HttpGet("paginado")]
-        public async Task<IActionResult> GetPaginado(
-         int page = 1,
-         int pageSize = 10,
-         string? searchTerm = "",
-         bool filtrarStockBajo = false,
-         string? fechaInicio = null,
-         string? fechaFin = null
-     )
+        public async Task<IActionResult> GetRegistrosPaginados(
+            int page,
+            int pageSize,
+            string? searchTerm,
+            int? stockMinimo,
+            DateTime? fechaInicio,
+            DateTime? fechaFin,
+            int? idAlmacen,
+            string? listaCategorias // ojo: aquí llega como "1,2,3"
+        )
         {
-            DateTime? fechaInicioDt = null;
-            DateTime? fechaFinDt = null;
-
-            if (!string.IsNullOrEmpty(fechaInicio) &&
-                DateTime.TryParseExact(fechaInicio, "dd/MM/yyyy",
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.None,
-                    out var fi))
-            {
-                fechaInicioDt = fi;
-            }
-
-            if (!string.IsNullOrEmpty(fechaFin) &&
-                DateTime.TryParseExact(fechaFin, "dd/MM/yyyy",
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.None,
-                    out var ff))
-            {
-                fechaFinDt = ff;
-            }
+            var categorias = !string.IsNullOrEmpty(listaCategorias)
+                ? listaCategorias.Split(',').Select(int.Parse).ToList()
+                : null;
 
             var (registros, total) = await _service.GetRegistrosPaginadosAsync(
-                page, pageSize, searchTerm, filtrarStockBajo, fechaInicioDt, fechaFinDt
+                page, pageSize, searchTerm, stockMinimo, fechaInicio, fechaFin, idAlmacen, categorias
             );
 
             return Ok(new { registros, total });
         }
-
 
 
 

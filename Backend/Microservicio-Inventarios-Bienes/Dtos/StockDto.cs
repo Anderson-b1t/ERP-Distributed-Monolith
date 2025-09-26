@@ -8,6 +8,8 @@
         public int Cantidad { get; set; }
         public DateTime Fecha { get; set; }
         public string Tipo_movimiento { get; set; } = string.Empty;
+        public decimal? PrecioUnitario { get; set; }
+        public string? Observacion { get; set; }
     }
     public class CreateStockDto
     {
@@ -16,6 +18,8 @@
         public int Cantidad { get; set; }
         public DateTime Fecha { get; set; }
         public string Tipo_movimiento { get; set; } = string.Empty; // 'Ingreso' o 'Salida'
+        public decimal? PrecioUnitario { get; set; }
+        public string? Observacion { get; set; }
     }
     public class UpdateStockDto : CreateStockDto
     {

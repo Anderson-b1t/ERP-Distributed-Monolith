@@ -4,13 +4,16 @@
     type="button"
     class="btn-close btn-close-white"
     aria-label="Cerrar"
-    (click)="activeModal.dismiss('cerrar')">
-  </button>
+    (click)="activeModal.dismiss('cerrar')"
+  ></button>
 </div>
 
 <div class="modal-body">
-  <form [formGroup]="formularioRegConComb" (ngSubmit)="registrarConsumoCombustible()" class="needs-validation">
-
+  <form
+    [formGroup]="formularioRegConComb"
+    (ngSubmit)="registrarConsumoCombustible()"
+    class="needs-validation"
+  >
     <!-- Máquina -->
     <div class="mb-3">
       <label class="form-label">Máquina seleccionada</label>
@@ -21,14 +24,14 @@
     <div class="mb-3">
       <label for="combustible" class="form-label">Tipo de combustible</label>
       <select class="form-select" id="combustible" formControlName="combustibleSeleccionado">
-          <option value="" disabled>-- Seleccione --</option>
+        <option value="" disabled selected>-- Seleccione --</option>
         @for (c of combustibles; track c.idCombustible) {
           <option [value]="c.idCombustible">{{ c.nombre }}</option>
         }
       </select>
     </div>
 
-      <!-- Búsqueda de Empleado -->
+    <!-- Búsqueda de Empleado 
     <div class="mb-3">
       <label for="buscarEmpleado">Ingrese DNI de Maquinista</label>
       <input
@@ -49,7 +52,7 @@
         </li>
       </ul>
     </div>
-
+-->
     <!-- Cantidad -->
     <div class="mb-3">
       <label class="form-label">Cantidad</label>
@@ -108,7 +111,11 @@
       <button type="submit" class="btn btn-primary" [disabled]="formularioRegConComb.invalid">
         <i class="fas fa-save me-1"></i> Registrar
       </button>
-      <button type="button" class="btn btn-outline-secondary" (click)="activeModal.dismiss('cancelar')">
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        (click)="activeModal.dismiss('cancelar')"
+      >
         Cancelar
       </button>
     </div>

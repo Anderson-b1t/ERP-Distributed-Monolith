@@ -1,24 +1,63 @@
 <div class="modal-header bg-primary text-white">
   <h4 class="modal-title">Actualizar stock</h4>
-  <button type="button" class="btn-close" aria-label="Close" (click)="activeModal.dismiss('cerrar')"></button>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="activeModal.dismiss('cerrar')"
+  ></button>
 </div>
 
 <div class="modal-body">
   <form [formGroup]="formularioActualizar" (ngSubmit)="onActualizarStock()">
-    
     <div class="mb-3">
       <label>Cantidad:</label>
-      <input
-        type="number"
-        formControlName="Cantidad"
-        min="1"
-        max="500"
-        class="form-control"
-        placeholder="Ingrese cantidad"
-      />
-   
+      <input type="number" formControlName="Cantidad" min="1" class="form-control" />
     </div>
 
+    <div class="mb-3">
+      <label>Precio Unitario Actual:</label>
+      <input type="number" class="form-control" [value]="bien.precioUnitario" disabled />
+    </div>
+
+    <div class="form-check mb-2">
+      <input
+        type="checkbox"
+        class="form-check-input"
+        id="activarPrecio"
+        (change)="togglePrecio($event)"
+      />
+      <label class="form-check-label" for="activarPrecio">Modificar Precio Unitario</label>
+    </div>
+    <div class="mb-3">
+      <input
+        type="number"
+        formControlName="PrecioUnitario"
+        class="form-control"
+        placeholder="Ingrese precio"
+        step="0.01"
+        [disabled]="!precioActivo"
+      />
+    </div>
+
+    <div class="form-check mb-2">
+      <input
+        type="checkbox"
+        class="form-check-input"
+        id="activarObservacion"
+        (change)="toggleObservacion($event)"
+      />
+      <label class="form-check-label" for="activarObservacion">Modificar Observación</label>
+    </div>
+    <div class="mb-3">
+      <textarea
+        formControlName="Observacion"
+        class="form-control"
+        rows="3"
+        placeholder="Ingrese observación"
+        [disabled]="!observacionActivo"
+      ></textarea>
+    </div>
 
     <button type="submit" class="btn btn-success w-100" [disabled]="formularioActualizar.invalid">
       ✅ Actualizar

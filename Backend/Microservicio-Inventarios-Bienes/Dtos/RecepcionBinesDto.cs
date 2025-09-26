@@ -17,10 +17,13 @@ namespace Microservicio_Inventarios_Bienes.Dtos
 
 
         public string? Imagen { get; set; }
+        public decimal? PrecioUnitario { get; set; }
+        public string? Observacion { get; set; }
 
 
         public Guid IdLote { get; set; }
         public List<RecepcionBinesDto> Bienes { get; set; } = new();
+        public int TotalRegistros { get; set; }
 
     }
     public class CreateRecepcionBinesDto
@@ -36,8 +39,12 @@ namespace Microservicio_Inventarios_Bienes.Dtos
         public string? Descripcion { get; set; }
         public IFormFile? Foto { get; set; } // Archivo que se subirá
         public string? Imagen { get; set; }  // URL/ruta anterior (si no se sube nueva)
+        public decimal? PrecioUnitario { get; set; }
+        public string? Observacion { get; set; }
         public int IdCategoria { get; set; }
         public int IdAlmacen { get; set; }
+
+        public List<int>? ListaCategorias { get; set; }
 
     }
     public class UpdateRecepcionBinesDto : CreateRecepcionBinesDto

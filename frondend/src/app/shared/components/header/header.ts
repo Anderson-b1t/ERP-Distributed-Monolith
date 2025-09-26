@@ -26,6 +26,7 @@ import { groupBy } from 'lodash';
 import { ModalDetallePedidosComponent } from './Modals/ModalDetallePedidoComponent';
 import { ModalDetallePedidosConfirmadosComponent } from './Modals/ModalDetallePedidosConfirmado';
 import { ModalDetallePedidosConfirmadosCampaComponent } from './Modals/ModalDetallePedidoConCamp';
+import { RecepcionBinesDto } from '@/src/app/features/inventarios-bienes/Dto/RecepcionBinesDto';
 
 interface Servicio {
   nombre: string;
@@ -59,6 +60,10 @@ export class Header implements OnInit {
   almacenesConfirmadosKeys: string[] = [];
   almacenesConfirmadosCampKeys: string[] = [];
   almacenesKeys: string[] = [];
+
+  ///stock bajo 
+  alertasStockBajo: RecepcionBinesDto[] = [];
+
 
   pedidosPendientes = 0;
   isOpen = false;
@@ -135,6 +140,8 @@ export class Header implements OnInit {
     this.authService.usuarios$.subscribe(() => {
       this.cdr.detectChanges();
     });
+
+    
   }
 
   get usuario$() {
@@ -309,5 +316,13 @@ export class Header implements OnInit {
   }
   return this.pedidosPendientes;
 }
+
+
+////////////////////////notificacion stock bajo 
+  abrirDetalleStockBajo(alerta: any) {
+    console.log('Detalle de stock bajo:', alerta);
+
+  
+  }
 
 }

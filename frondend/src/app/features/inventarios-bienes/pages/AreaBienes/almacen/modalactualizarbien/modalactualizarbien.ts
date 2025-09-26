@@ -24,16 +24,16 @@ import { RecepcionBienesService } from '../../../../services/RecepcionBienes.ser
   providers: [NgbModalConfig, NgbModal],
 })
 export class Modalactualizarbien {
-  @Input() bien!: StockDto; // ✅ Bien seleccionado
-
+  @Input() bien!: StockDto; 
   formularioActualizar!: FormGroup;
+  precioActivo = false;
+  observacionActivo = false;
 
   private _StockServicio = inject(StockService);
   private _mesaje = inject(MensajeService);
   private cdr = inject(ChangeDetectorRef);
   private _RecepcionBiensrvice = inject(RecepcionBienesService);
 
-  
   constructor(
     public activeModal: NgbActiveModal,
     config: NgbModalConfig,
@@ -42,10 +42,27 @@ export class Modalactualizarbien {
   ) {}
 
   ngOnInit() {
-    // Solo la cantidad será editable; los demás datos ya vienen completos
     this.formularioActualizar = this.fb.group({
-      Cantidad: [null, Validators.required],
+      Cantidad: [this.bien.cantidad, [Validators.required, Validators.min(1)]],
+      PrecioUnitario: [{ value: this.bien.precioUnitario ?? null, disabled: true }],
+      Observacion: [{ value: this.bien.observacion ?? '', disabled: true }],
     });
+  }
+
+  // Activar/Desactivar PrecioUnitario
+  togglePrecio(event: any) {
+    this.precioActivo = event.target.checked;
+    const control = this.formularioActualizar.get('PrecioUnitario');
+    if (this.precioActivo) control?.enable();
+    else control?.disable();
+  }
+
+  // Activar/Desactivar Observacion
+  toggleObservacion(event: any) {
+    this.observacionActivo = event.target.checked;
+    const control = this.formularioActualizar.get('Observacion');
+    if (this.observacionActivo) control?.enable();
+    else control?.disable();
   }
 
   // Al presionar guardar
@@ -53,9 +70,11 @@ export class Modalactualizarbien {
     if (this.formularioActualizar.valid) {
       const dto: StockDto = {
         ...this.bien, // conservamos todos los campos originales
-        Cantidad: this.formularioActualizar.get('Cantidad')?.value,
+        cantidad: this.formularioActualizar.get('Cantidad')?.value,
+        precioUnitario: this.formularioActualizar.get('PrecioUnitario')?.value,
+        observacion: this.formularioActualizar.get('Observacion')?.value,
       };
-  
+
       this.activeModal.close(dto); // devolvemos el stock actualizado al padre
     }
   }

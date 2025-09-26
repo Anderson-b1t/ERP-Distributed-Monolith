@@ -1,0 +1,42 @@
+<div class="container mt-4">
+  <h3 class="mb-3">📋 Historial de Bienes</h3>
+
+  <div *ngIf="cargando" class="alert alert-info">Cargando historial...</div>
+
+  <table *ngIf="!cargando && historial.length > 0" class="table table-bordered table-striped table-hover">
+    <thead class="table-primary">
+      <tr>
+        <th>Id</th>
+        <th>Stock</th>
+        <th>Bien</th>
+        <th>Almacén</th>
+        <th>Cantidad</th>
+        <th>Movimiento</th>
+        <th>Precio Unitario</th>
+        <th>Observación</th>
+        <th>Usuario</th>
+        <th>Fecha</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of historial">
+        <td>{{ item.idHistorial }}</td>
+        <td>{{ item.idStock }}</td>
+        <td>{{ item.idBienes }}</td>
+        <td>{{ item.idAlmacen }}</td>
+        <td [ngClass]="{ 'text-success': item.cantidad > 0, 'text-danger': item.cantidad < 0 }">
+          {{ item.cantidad }}
+        </td>
+        <td>{{ item.tipoMovimiento }}</td>
+        <td>{{ item.precioUnitario | number:'1.2-2' }}</td>
+        <td>{{ item.observacion }}</td>
+        <td>{{ item.usuario }}</td>
+        <td>{{ item.fechaMovimiento | date:'short' }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div *ngIf="!cargando && historial.length === 0" class="alert alert-warning">
+    No hay registros en el historial.
+  </div>
+</div>

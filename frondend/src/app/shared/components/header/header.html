@@ -18,12 +18,8 @@
 
       <!-- Logo -->
       <a class="navbar-brand d-flex align-items-center" href="/">
-        <img
-          src="/Content/static/images/logo-horizontal-white.svg"
-          height="30"
-          class="d-none d-lg-block"
-          alt="Logo Grande"
-        />
+        <img src="assets/img/Logo.jpg" height="30" class="d-none d-lg-block" alt="Logo Grande" />
+
         <span class="ms-2 fw-bold d-none d-lg-inline">ERP - Forestal Richar & Dominick</span>
       </a>
 
@@ -129,7 +125,6 @@
               <div
                 *ngFor="let almacen of almacenesConfirmadosCampKeys"
                 class="dropdown-item p-2 mb-1 rounded bg-light shadow-sm d-flex justify-content-between align-items-center"
-              
               >
                 <span>{{ pedidosConfirmadosCamp[almacen][0].nombreAlmacenConfirmante }}</span>
                 <span class="badge bg-success">{{ pedidosConfirmadosCamp[almacen].length }}</span>

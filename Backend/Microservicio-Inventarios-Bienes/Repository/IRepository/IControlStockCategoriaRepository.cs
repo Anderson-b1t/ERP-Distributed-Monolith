@@ -5,9 +5,9 @@ namespace Microservicio_Inventarios_Bienes.Repository.IRepository
     public interface IControlStockCategoriaRepository
     {
         Task<IEnumerable<ControlStockCategoriaDto>> GetAllAsync();
-        Task<ControlStockCategoriaDto?> GetByIdAsync(int id);
+        Task<ControlStockCategoriaDto?> GetByIdAsync(int id); // <- aquí permites null
         Task<int> CreateAsync(CreateControlStockCategoriaDto dto);
-        Task<int> UpdateAsync(UpdateControlStockCategoriaDto dto);
-        Task<int> DeleteAsync(int id);
+        Task<bool> UpdateAsync(int id, UpdateControlStockCategoriaDto dto);
+        Task<bool> DeleteAsync(int id);
     }
 }

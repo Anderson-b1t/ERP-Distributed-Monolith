@@ -40,6 +40,13 @@ export class ConfigurarPersonal {
   // pestañas
   activeTab: string = 'configurar';
 
+
+
+
+
+
+  
+
   // roles válidos (mismos que tu constraint CK_usuarios_rol + nuevos)
   rolesPredefinidos: string[] = [
     'AlmaceneroCampamento',

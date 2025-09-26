@@ -30,26 +30,26 @@
 
   <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownUser">
     <li>
-      <a class="dropdown-item" href="#" (click)="abrirModalPerfil($event)">
+      <a class="dropdown-item" (click)="abrirModalPerfil()">
         <i class="fa-solid fa-user-circle me-2"></i> Mi Perfil
       </a>
     </li>
     <li>
-      <a class="dropdown-item" href="#" (click)="abrirModalConfiguracionPerfil($event)">
+      <a class="dropdown-item"  (click)="abrirModalConfiguracionPerfil()">
         <i class="fa-solid fa-cog me-2"></i> Configuración
       </a>
     </li>
     <li><hr class="dropdown-divider" /></li>
     <li>
-      <a class="dropdown-item" href="#" (click)="cerrarSesion()">
+      <a class="dropdown-item"  (click)="cerrarSesion()">
         <i class="fa-solid fa-right-from-bracket me-2"></i> Cerrar sesión
       </a>
     </li>
   </ul>
-  <app-modal-perfil-usuario #miPerfil></app-modal-perfil-usuario>
 
-  <app-modal-configuracion-usuario
-    (perfilActualizado)="onPerfilActualizado(); miPerfil.cargarPerfil()"
-  >
-  </app-modal-configuracion-usuario>
+  <!-- Ng-container invisible para evitar warnings de Angular -->
+  <ng-container>
+    <app-modal-perfil-usuario *ngIf="false"></app-modal-perfil-usuario>
+    <app-modal-configuracion-usuario *ngIf="false"></app-modal-configuracion-usuario>
+  </ng-container>
 </div>
