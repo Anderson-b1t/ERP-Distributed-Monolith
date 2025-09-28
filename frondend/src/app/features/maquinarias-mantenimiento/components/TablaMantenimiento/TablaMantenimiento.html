@@ -70,12 +70,11 @@
                 <tr style="cursor: pointer">
                     <th scope="row">{{ getNumeroItemSeguro(i)}}</th>
                     <td>{{ man.nombreMaquina }}</td>
-                    <td>{{ man.fecha }}</td>
+                    <td>{{ formatDDMMYYYY(man.fecha) }}</td>
                     <td>{{ man.tipo }}</td>
                     <td>{{ man.descripcion }}</td>
                     <td>{{ man.nombreResponsable }}</td>
                     <td colspan="6">
-                    <strong>Detalles:</strong>
                     <table>
                         <thead>
                         <tr>
