@@ -17,6 +17,8 @@ import { MensajeService } from '@/src/app/core/services/eventos.service';
 import { EventEmitter, Output } from '@angular/core';
 import { BienesCampamentoService } from '../../../services/BienesCampamentos.service';
 import { RecepcionEventService } from '../../../services/RecepcionEvent.service';
+import { MermaCampamentoService } from '../../../services/MermaCampamento.service';
+import { MermaCampamentoDto } from '../../../Dto/MermaCampamentoDto';
 
 @Component({
   selector: 'app-tablaCampamentoBienesRecepcion',
@@ -27,6 +29,7 @@ import { RecepcionEventService } from '../../../services/RecepcionEvent.service'
 })
 export class TablaCampamentoBienesRecepcionCompont {
   pendientes: RecepcionBienesCampamento[] = [];
+  merma: MermaCampamentoDto[] = [];
   idAlmacen!: number;
   @Output() recepcionConfirmada = new EventEmitter<number>(); // emitirá el id del item confirmado
 
@@ -37,6 +40,7 @@ export class TablaCampamentoBienesRecepcionCompont {
     private mensajes: MensajeService,
     private recep: BienesCampamentoService,
     private recepcionEvent: RecepcionEventService,
+    private MermaRecepcion: MermaCampamentoService,
   ) {}
 
   ngOnInit(): void {
@@ -56,6 +60,17 @@ export class TablaCampamentoBienesRecepcionCompont {
       this.pendientes = data.map((x) => ({
         ...x,
         cantidadRecibida: x.cantidadAsignada,
+        observacionRecepcion: x.observacionRecepcion,
+      }));
+      this.cdr.detectChanges();
+    });
+  }
+
+  cargarMerma() {
+    this.MermaRecepcion.getByAlmacen(this.idAlmacen).subscribe((data) => {
+      this.merma = data.map((x) => ({
+        ...x,
+        cantidadRecibida: x.cantidadAsignada,
       }));
       this.cdr.detectChanges();
     });
@@ -65,8 +80,9 @@ export class TablaCampamentoBienesRecepcionCompont {
     const dto: ConfirmarRecepcion = {
       idRecepcion: item.idRecepcion,
       cantidadRecibida: item.cantidadRecibida!,
-      observacion: item.observacion,
+      observacionRecepcion: item.observacionRecepcion ?? '',
     };
+    console.log('tus datos son:', dto);
 
     this.recepcionService.confirmarRecepcion(dto).subscribe((res) => {
       if (res.success) {

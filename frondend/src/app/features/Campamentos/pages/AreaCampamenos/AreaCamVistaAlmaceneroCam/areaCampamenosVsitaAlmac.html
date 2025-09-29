@@ -42,24 +42,41 @@
             routerLink="/AreaCampamenos/areaCampamenosVsitaAlmac/tablaAsignacionesCampaBienes"
           >
             <i class="fa-solid fa-people-arrows me-2 text-info"></i>
-            Asignaciones 
+            Asignaciones
           </a>
         </li>
 
         <!-- recepciones -->
+   
         <li class="nav-item dropdown me-3">
           <a
-            class="nav-link nav-hover text-white"
+            class="nav-link dropdown-toggle nav-hover text-white"
+            href="#"
+            id="requerimientosDropdown"
             role="button"
-            routerLink="/AreaCampamenos/areaCampamenosVsitaAlmac/tablaCampamentoBienesRecepcion"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
           >
-            <i class="fa-solid fa-truck me-2 text-warning"></i>
-            Recpcion Bienes
+              <i class="fa-solid fa-truck me-2 text-warning"></i> Recpcion Bienes
           </a>
+          <ul class="dropdown-menu shadow-sm rounded">
+            <li>
+              <a
+                class="dropdown-item"
+                routerLink="/AreaCampamenos/areaCampamenosVsitaAlmac/tablaCampamentoBienesRecepcion"
+              >
+              <i class="fa-solid fa-box-open text-primary"></i>
+                Confirmar Recepcion
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" routerLink="/AreaCampamenos/areaCampamenosVsitaAlmac/tabla-merma">
+             <i class="fa-solid fa-scale-unbalanced text-warning"></i> Mermas
+              </a>
+            </li>
+          </ul>
         </li>
 
-        <!-- Asignaciones -->
-       
         <!-- Requerimientos -->
         <li class="nav-item dropdown me-3">
           <a

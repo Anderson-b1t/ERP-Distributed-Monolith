@@ -1,45 +1,79 @@
-
-
 <div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes">
-  <h5 class="fw-bold mb-3 text-center">Lista de Pedidos a confirmar Entrega</h5>
-  <br>
-  <table class="table table-striped">
-    <thead>
-      <tr>
-        <th>Bien</th>
-        <th>Almacén</th>
-        <th>Cantidad Asignada</th>
-        <th>Fecha Entrega</th>
-        <th>Recibido</th>
-        <th>Observación</th>
-        <th>Acción</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let item of pendientes">
-        <td>{{ item.nombreBien }}</td>
-        <td>{{ item.nombreAlmacen }}</td>
-        <td>{{ item.cantidadAsignada }}</td>
-        <td>{{ item.fechaEntrega | date:'short' }}</td>
-        <td>
-          <input type="number" class="form-control" [(ngModel)]="item.cantidadRecibida" [max]="item.cantidadAsignada" min="0">
-        </td>
-        <td>
-          <input type="text" class="form-control" [(ngModel)]="item.observacion">
-        </td>
-        <td>
-          <button class="btn btn-success btn-sm" (click)="confirmar(item)">Confirmar</button>
-        </td>
-      </tr>
-      <tr *ngIf="pendientes.length === 0">
-        <td colspan="7" class="text-center">No hay recepciones pendientes.</td>
-      </tr>
-    </tbody>
-  </table>
+  <h5 class="fw-bold mb-3 text-center text-primary">
+    <i class="fa-solid fa-truck-ramp-box me-2 text-success"></i>
+    Lista de Pedidos a Confirmar Entrega
+  </h5>
+
+  <div class="table-responsive">
+    <table class="table table-dark table-hover table-bordered align-middle text-center">
+      <thead class="table-secondary text-dark">
+        <tr>
+          <th><i class="fa-solid fa-box"></i> Bien</th>
+          <th><i class="fa-solid fa-warehouse"></i> Almacén</th>
+          <th><i class="fa-solid fa-cubes"></i> Cant. Asignada</th>
+          <th><i class="fa-solid fa-calendar-day"></i> Fecha Entrega</th>
+          <th><i class="fa-solid fa-file-lines"></i> Descripción</th>
+          <th><i class="fa-solid fa-hand-holding-box"></i> Cant. Recibida</th>
+          <th><i class="fa-solid fa-comment-dots"></i> Observación</th>
+          <th><i class="fa-solid fa-gear"></i> Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of pendientes">
+          <td>{{ item.nombreBien }}</td>
+          <td>{{ item.nombreAlmacen }}</td>
+          <td>
+            <span class="badge bg-info text-dark fs-6">{{ item.cantidadAsignada }}</span>
+          </td>
+        <td>{{ item.fechaEntrega| date:'dd/MM/yyyy, hh:mm a' }}</td>
+
+
+          <!-- Descripción del envío -->
+          <td>
+            <textarea
+              class="form-control form-control-sm"
+              [(ngModel)]="item.observacion"
+              rows="2"
+              disabled
+            ></textarea>
+          </td>
+
+          <!-- Cantidad recibida -->
+          <td>
+            <input
+              type="number"
+              class="form-control form-control-sm text-center"
+              [(ngModel)]="item.cantidadRecibida"
+              [max]="item.cantidadAsignada"
+              min="0"
+            />
+          </td>
+
+          <!-- Observación de recepción -->
+          <td>
+            <textarea
+              class="form-control form-control-sm"
+              [(ngModel)]="item.observacionRecepcion"
+              rows="2"
+              placeholder="Escriba observación..."
+            ></textarea>
+          </td>
+
+          <!-- Acción -->
+          <td>
+            <button class="btn btn-success btn-sm px-3" (click)="confirmar(item)">
+              <i class="fa-solid fa-circle-check me-1"></i> Confirmar
+            </button>
+          </td>
+        </tr>
+
+        <!-- Si no hay datos -->
+        <tr *ngIf="pendientes.length === 0">
+          <td colspan="8" class="text-center text-muted py-3">
+            <i class="fa-solid fa-circle-info me-2"></i> No hay recepciones pendientes.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </div>
-
-
-
-
-
-

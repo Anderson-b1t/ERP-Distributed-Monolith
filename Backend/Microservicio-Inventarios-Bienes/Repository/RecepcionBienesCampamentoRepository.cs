@@ -41,7 +41,7 @@ namespace Microservicio_Inventarios_Bienes.Repository
                 {
                     dto.IdRecepcion,
                     dto.CantidadRecibida,
-                    dto.Observacion,
+                    dto.ObservacionRecepcion,
                     Usuario = usuario
                 },
                 commandType: CommandType.StoredProcedure

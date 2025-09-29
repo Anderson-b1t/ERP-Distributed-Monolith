@@ -57,6 +57,7 @@ builder.Services.AddScoped<IStockCampamentoRepository, StockCampamentoRepository
 builder.Services.AddScoped<IPedidosBienesRepository, PedidosBienesRepository>();
 builder.Services.AddScoped<IControlStockCategoriaRepository, ControlStockCategoriaRepository>();
 builder.Services.AddScoped<IStockHistorialRepository, StockHistorialRepository>();
+builder.Services.AddScoped<IMermaCampamentoRepository, MermaCampamentoRepository>();
 
 
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
@@ -73,6 +74,7 @@ builder.Services.AddScoped<IStockCampamentoService, StockCampamentoService>();
 builder.Services.AddScoped<IPedidosBienesService, PedidosBienesService>();
 builder.Services.AddScoped<IControlStockCategoriaService, ControlStockCategoriaService>();
 builder.Services.AddScoped<IStockHistorialService, StockHistorialService>();
+builder.Services.AddScoped<IMermaCampamentoService, MermaCampamentoService>();
 
 builder.Services.AddHttpClient();
 

@@ -65,11 +65,11 @@
             <td>{{ item.nombreBien }}</td>
             <td class="text-center">{{ item.cantidadEntregada }}</td>
             <td>{{ item.nombreAlmacen }}</td>
-            <td class="text-center">{{ item.fechaAsignacion | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+            <td class="text-center">{{ item.fechaAsignacion | date:'dd/MM/yyyy, hh:mm a' }}</td>
             <td class="text-center">
               {{
                 item.fechaDevolucion
-                  ? (item.fechaDevolucion | date: 'dd/MM/yyyy HH:mm:ss')
+                  ? (item.fechaDevolucion | date:'dd/MM/yyyy, hh:mm a')
                   : '-'
               }}
             </td>

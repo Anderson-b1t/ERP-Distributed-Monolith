@@ -1,25 +1,28 @@
 <div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes">
-  <div class="card">
-
+  <div class="card border-0 shadow-sm">
     <!-- Header -->
-    <div class="card-header bg-light text-center d-flex justify-content-between align-items-center">
-      <h5 class="fw-bold mb-0 text-center">
-        Lista de Bienes
-      </h5>
+    <div
+      class="card-header bg-primary bg-gradient text-white d-flex justify-content-between align-items-center"
+    >
+      <h5 class="fw-bold mb-0"><i class="fa-solid fa-boxes-stacked me-2"></i> Lista de Bienes</h5>
     </div>
 
     <!-- Filtros y acciones -->
     <div class="card-body d-flex flex-wrap gap-3 align-items-center justify-content-between">
       <div class="d-flex flex-wrap gap-2 align-items-center">
         <!-- Buscador -->
-        <input
-          type="text"
-          class="form-control form-control-sm"
-          style="min-width: 220px"
-          [(ngModel)]="searchTerm"
-          placeholder="Buscar..."
-          (ngModelChange)="page = 1; cargarDatos()"
-        />
+        <div class="input-group input-group-sm" style="min-width: 250px">
+          <span class="input-group-text bg-light">
+            <i class="fa fa-search text-muted"></i>
+          </span>
+          <input
+            type="text"
+            class="form-control"
+            [(ngModel)]="searchTerm"
+            placeholder="Buscar bien, marca, código..."
+            (ngModelChange)="page = 1; cargarDatos()"
+          />
+        </div>
 
         <!-- Checkbox stock bajo -->
         <div class="form-check mb-0">
@@ -30,7 +33,10 @@
             [(ngModel)]="filtrarStockBajo"
             (change)="cargarDatos()"
           />
-          <label class="form-check-label" for="stockBajoCheck">Stock bajo</label>
+          <label class="form-check-label" for="stockBajoCheck">
+            <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i>
+            Stock bajo
+          </label>
         </div>
       </div>
 
@@ -38,7 +44,7 @@
       <div>
         <button
           type="button"
-          class="btn btn-sm btn-secondary"
+          class="btn btn-sm btn-success shadow-sm"
           [disabled]="!puedeAsignar()"
           (click)="AsignarBienSeleccionado()"
         >
@@ -76,6 +82,7 @@
               *ngFor="let bien of bienes$ | async; let i = index"
               (click)="seleccionarBien(bien)"
               [class.table-active]="bienSeleccionado?.id_Bienes === bien.id_Bienes"
+              style="cursor: pointer"
             >
               <td class="text-center">
                 <input
@@ -86,25 +93,48 @@
                 />
               </td>
               <td>{{ (page - 1) * pageSize + i + 1 }}</td>
-              <td>{{ bien.nombre }}</td>
+              <td class="fw-semibold">{{ bien.nombre }}</td>
               <td>{{ bien.marca }}</td>
-              <td>{{ bien.codigo }}</td>
-              <td class="text-center">{{ bien.cantidadTotal || 0 }}</td>
+              <td>
+                <span class="badge bg-secondary">{{ bien.codigo }}</span>
+              </td>
+
+              <!-- Cantidad con badge según stock -->
+              <td class="text-center">
+                <span
+                  class="badge"
+                  [ngClass]="{
+                    'bg-success': (bien.cantidadTotal || 0) > 10,
+                    'bg-warning text-dark':
+                      (bien.cantidadTotal || 0) > 0 && (bien.cantidadTotal || 0) <= 10,
+                    'bg-danger': (bien.cantidadTotal || 0) === 0,
+                  }"
+                >
+                  {{ bien.cantidadTotal || 0 }}
+                </span>
+              </td>
+
               <td>{{ bien.unidad }}</td>
-              <td class="text-center">{{ formatDateFromBackend(bien.fecha) }}</td>
+              <td class="text-center">
+                <i class="fa-solid fa-calendar-day text-muted me-1"></i>
+                {{ formatDateFromBackend(bien.fecha) }}
+              </td>
               <td>{{ bien.categoriaNombre }}</td>
               <td class="text-center">
                 <img
                   *ngIf="bien.imagen"
                   [src]="bien.imagen"
-                  style="width: 50px; height: 50px; object-fit: cover"
+                  class="rounded shadow-sm border"
+                  style="width: 45px; height: 45px; object-fit: cover"
                   alt="Imagen del bien"
                 />
               </td>
             </tr>
+
+            <!-- Si no hay datos -->
             <tr *ngIf="(bienes$ | async)?.length === 0">
               <td colspan="10" class="text-center text-muted py-3">
-                No se encontraron registros
+                <i class="fa-solid fa-circle-info me-2"></i> No se encontraron registros
               </td>
             </tr>
           </tbody>
@@ -113,7 +143,7 @@
     </div>
 
     <!-- Footer con paginación -->
-    <div class="card-footer d-flex justify-content-center">
+    <div class="card-footer bg-light d-flex justify-content-center">
       <ngb-pagination
         [collectionSize]="(total$ | async) || 0"
         [(page)]="page"
@@ -126,6 +156,5 @@
       >
       </ngb-pagination>
     </div>
-
   </div>
 </div>

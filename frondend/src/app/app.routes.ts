@@ -282,6 +282,13 @@ export const routes: Routes = [
                   ).then((m) => m.TablaCampamentoBienesRecepcionCompont),
               },
                 {
+                path: 'tabla-merma',
+                loadComponent: () =>
+                  import(
+                    './features/Campamentos/components/Tablas/tabla-merma/tabla-merma'
+                  ).then((m) => m.TablaMerma),
+              },
+                {
                 path: 'tablaAsignacionesCampaBienes',
                 loadComponent: () =>
                   import(

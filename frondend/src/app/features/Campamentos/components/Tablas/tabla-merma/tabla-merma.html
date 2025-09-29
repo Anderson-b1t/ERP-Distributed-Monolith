@@ -1,0 +1,52 @@
+<div class="container mt-4">
+  <h3 class="mb-3 text-primary">
+    <i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>
+    Registro de Mermas
+  </h3>
+
+  <!-- Si no hay datos -->
+  <div *ngIf="merma.length === 0" class="alert alert-info text-center">
+    <i class="fa-solid fa-circle-info me-2"></i> No hay registros de mermas.
+  </div>
+
+  <!-- Tabla -->
+  <div *ngIf="merma.length > 0" class="table-responsive shadow rounded">
+    <table class="table table-hover align-middle">
+       <thead class="table-dark text-white text-center">
+        <tr>
+          <th><i class="fa-solid fa-box"></i> Bien</th>
+          <th><i class="fa-solid fa-warehouse"></i> Almacén</th>
+          <th><i class="fa-solid fa-cubes"></i> Asignada</th>
+          <th><i class="fa-solid fa-hand-holding-box"></i> Recibida</th>
+          <th><i class="fa-solid fa-circle-exclamation text-danger"></i> Faltante</th>
+          <th><i class="fa-solid fa-calendar-day"></i> Fecha</th>
+          <th><i class="fa-solid fa-user"></i> Usuario</th>
+          <th><i class="fa-solid fa-comment-dots"></i> Observación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let m of merma" class="text-center">
+          <td>{{ m.nombreBien }}</td>
+          <td>{{ m.nombreAlmacen }}</td>
+          <td>{{ m.cantidadAsignada }}</td>
+          <td>{{ m.cantidadRecibida }}</td>
+          <td>
+            <span class="badge" 
+                  [ngClass]="m.cantidadFaltante > 0 ? 'bg-danger' : 'bg-success'">
+              {{ m.cantidadFaltante }}
+            </span>
+          </td>
+<td>{{ m.fechaRegistro | date:'dd/MM/yyyy, hh:mm a' }}</td>
+
+          <td>{{ m.usuario }}</td>
+          <td>
+            <span *ngIf="m.observacion; else noObs">{{ m.observacion }}</span>
+            <ng-template #noObs>
+              <span class="text-muted fst-italic">Sin observación</span>
+            </ng-template>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
