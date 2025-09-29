@@ -62,7 +62,7 @@
                 <th scope="col" sortable="descripcion">Descripcion</th>
                 <th scope="col" sortable="responsable">Responsable</th>
                 <th scope="col" sortable="detalles">Detalles</th> 
-                <th scope="col">Opciones</th>
+                <!-- <th scope="col">Opciones</th> -->
               </tr>
             </thead>
             <tbody>
@@ -70,12 +70,11 @@
                 <tr style="cursor: pointer">
                     <th scope="row">{{ getNumeroItemSeguro(i)}}</th>
                     <td>{{ man.nombreMaquina }}</td>
-                    <td>{{ man.fecha }}</td>
+                    <td>{{ formatDDMMYYYY(man.fecha) }}</td>
                     <td>{{ man.tipo }}</td>
                     <td>{{ man.descripcion }}</td>
                     <td>{{ man.nombreResponsable }}</td>
                     <td colspan="6">
-                    <strong>Detalles:</strong>
                     <table>
                         <thead>
                         <tr>
@@ -95,8 +94,8 @@
                     </td>
         
         
-                  <td>
-                    <!-- DROPDOWN CORREGIDO -->
+                  <!-- <td>
+                    
                     <div ngbDropdown (click)="$event.stopPropagation()" class="position-static">
                       <button type="button" class="btn btn-outline-primary btn-sm btn-acciones-custom" ngbDropdownToggle>
                         Acciones
@@ -111,7 +110,7 @@
                         </button>
                       </div>
                     </div>
-                  </td>
+                  </td> -->
                 </tr>
               }
               
