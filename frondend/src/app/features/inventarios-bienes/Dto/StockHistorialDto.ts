@@ -11,4 +11,6 @@ export interface StockHistorialDto {
   fechaMovimiento: string;
   precioUnitarioAnterior: number;
   precioUnitarioNuevo: number;
+  nombreBien: string;
+  nombreAlmacen?: string;
 }

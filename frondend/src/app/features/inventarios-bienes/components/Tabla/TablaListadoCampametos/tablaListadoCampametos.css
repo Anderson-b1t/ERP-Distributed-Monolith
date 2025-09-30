@@ -1,0 +1,127 @@
+/* 🎨 Contenedor general */
+.contenedor-bienes {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+/* ✨ Animación de entrada */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 📋 Tablas */
+.table {
+  border-radius: 0.5rem;
+  overflow: hidden;
+  font-size: 0.9rem;
+}
+
+.table thead {
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+  text-align: center;
+  padding: 0.75rem;
+}
+
+/* ✅ Badge de estados */
+.badge {
+  font-size: 0.8rem;
+  border-radius: 20px;
+}
+
+/* 🎯 Inputs y selects */
+.form-control,
+.form-select {
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+}
+
+/* 🛠️ Acciones */
+i.bi {
+  font-size: 1.2rem;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+i.bi:hover {
+  transform: scale(1.15);
+  opacity: 0.85;
+}
+
+/* 📱 Responsividad */
+@media (max-width: 992px) {
+  /* Ajustar filtros */
+  .contenedor-bienes form .row {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 768px) {
+  .table-responsive {
+    border: none;
+  }
+
+  .table {
+    font-size: 0.8rem;
+  }
+
+  /* Compactar filtros */
+  .form-control,
+  .form-select {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.6rem;
+  }
+
+  /* Íconos más pequeños */
+  i.bi {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 576px) {
+  /* Tabla en "cards" */
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table tr {
+    margin-bottom: 1rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+
+  .table td {
+    text-align: right;
+    position: relative;
+    padding-left: 50%;
+    border: none !important;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    width: 50%;
+    padding-left: 0.75rem;
+    font-weight: bold;
+    text-align: left;
+    color: #555;
+  }
+}

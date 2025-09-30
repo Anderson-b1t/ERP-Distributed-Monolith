@@ -40,6 +40,26 @@ namespace Microservicio_Inventarios_Bienes.Service
             return await _repository.GetByAlmacenAsync(idAlmacen);
         }
 
-       
+        public async Task<(IEnumerable<MermaCampamento> Data, int TotalRegistros)> BuscarMermasAsync(
+            int? idAlmacen,
+            string? nombreBien,
+            DateTime? fechaInicio,
+            DateTime? fechaFin,
+            int page,
+            int pageSize)
+        {
+            return await _repository.BuscarMermasAsync(
+                idAlmacen,
+                nombreBien,
+                fechaInicio,
+                fechaFin,
+                page,
+                pageSize
+            );
+        }
+
+
+
+
     }
 }

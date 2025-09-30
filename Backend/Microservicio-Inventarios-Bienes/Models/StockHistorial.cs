@@ -14,5 +14,7 @@
         public DateTime FechaMovimiento { get; set; }
         public decimal? PrecioUnitarioAnterior { get; set; }
         public decimal? PrecioUnitarioNuevo { get; set; }
+        public string? NombreBien { get; set; }
+        public string? NombreAlmacen { get; set; }
     }
 }

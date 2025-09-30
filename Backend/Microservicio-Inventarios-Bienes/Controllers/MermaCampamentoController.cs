@@ -61,5 +61,34 @@ namespace Microservicio_Inventarios_Bienes.Controllers
             return Ok(result);
         }
 
+        [HttpGet("buscar")]
+        public async Task<IActionResult> BuscarMermas(
+            [FromQuery] int? idAlmacen,
+            [FromQuery] string? nombreBien,
+            [FromQuery] DateTime? fechaInicio,
+            [FromQuery] DateTime? fechaFin,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 10)
+        {
+            var resultado = await _service.BuscarMermasAsync(
+                idAlmacen,
+                nombreBien,
+                fechaInicio,
+                fechaFin,
+                page,
+                pageSize
+            );
+
+            return Ok(new
+            {
+                data = resultado.Data,
+                totalRegistros = resultado.TotalRegistros,
+                page,
+                pageSize
+            });
+        }
+
+
+
     }
 }

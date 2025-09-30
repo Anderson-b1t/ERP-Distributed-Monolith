@@ -12,7 +12,7 @@
   <!-- Tabla -->
   <div *ngIf="merma.length > 0" class="table-responsive shadow rounded">
     <table class="table table-hover align-middle">
-       <thead class="table-dark text-white text-center">
+      <thead class="table-dark text-white text-center">
         <tr>
           <th><i class="fa-solid fa-box"></i> Bien</th>
           <th><i class="fa-solid fa-warehouse"></i> Almacén</th>
@@ -31,12 +31,11 @@
           <td>{{ m.cantidadAsignada }}</td>
           <td>{{ m.cantidadRecibida }}</td>
           <td>
-            <span class="badge" 
-                  [ngClass]="m.cantidadFaltante > 0 ? 'bg-danger' : 'bg-success'">
+            <span class="badge" [ngClass]="m.cantidadFaltante > 0 ? 'bg-danger' : 'bg-success'">
               {{ m.cantidadFaltante }}
             </span>
           </td>
-<td>{{ m.fechaRegistro | date:'dd/MM/yyyy, hh:mm a' }}</td>
+          <td>{{ m.fechaRegistro | date: 'dd/MM/yyyy, hh:mm a' }}</td>
 
           <td>{{ m.usuario }}</td>
           <td>

@@ -98,7 +98,6 @@
         <tr>
           <!-- columnas normales -->
           <th>#</th>
-          <th>Stock</th>
           <th>Bien</th>
           <th>Almacén</th>
           <th>Cantidad Agregada</th>
@@ -120,9 +119,8 @@
         <tr *ngFor="let item of historial; let i = index">
           <!-- datos normales -->
           <td>{{ i + 1 }}</td>
-          <td>{{ item.idStock }}</td>
-          <td>{{ item.idBienes }}</td>
-          <td>{{ item.idAlmacen }}</td>
+         <td>{{ item.nombreBien.split(' ').slice(0, 8).join(' ') }}</td>
+          <td>{{ item.nombreAlmacen }}</td>
           <td [ngClass]="{ 'text-success': item.cantidad > 0, 'text-danger': item.cantidad < 0 }">
             {{ item.cantidad }}
           </td>
@@ -130,7 +128,7 @@
           <td>S/.{{ item.precioUnitario | number: '1.2-2' }}</td>
           <td>{{ item.observacion }}</td>
           <td>{{ item.usuario }}</td>
-          <td>{{ item.fechaMovimiento | date: 'short' }}</td>
+           <td>{{ item.fechaMovimiento| date:'dd/MM/yyyy, hh:mm a' }}</td>
 
           <!-- separador visual -->
           <td style="width: 8px; background-color: black"></td>

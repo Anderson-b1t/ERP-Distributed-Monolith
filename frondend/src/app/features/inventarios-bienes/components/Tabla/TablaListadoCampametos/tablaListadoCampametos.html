@@ -1,29 +1,36 @@
-<div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes">
-  <h5 class="fw-bold mb-3 text-center">Lista de envios pendientes </h5>
+<div class="tab-content bg-white shadow rounded-4 p-4 animate-fade contenedor-bienes">
+  <!-- 🔹 Título -->
+  <h4 class="fw-bold mb-4 text-center text-warning">
+    <i class="bi bi-hourglass-split me-2"></i> Lista de envíos pendientes
+  </h4>
 
   <form>
     <!-- 🔹 Filtros -->
-    <div class="d-flex flex-wrap align-items-center justify-content-start gap-3 mb-3">
+    <div class="row g-3 align-items-center mb-4">
       <!-- Buscar -->
-      <div class="d-flex align-items-center gap-2">
-        <label class="fw-bold mb-0" for="search-bienes">Buscar:</label>
+      <div class="col-md-4">
+        <label for="search-bienes" class="fw-semibold">
+          <i class="bi bi-search me-1"></i> Buscar
+        </label>
         <input
           id="search-bienes"
           type="text"
-          class="form-control"
+          class="form-control shadow-sm"
           [(ngModel)]="searchTerm"
           (ngModelChange)="page = 1; cargarBienesPorSede()"
-          placeholder="Buscar por bien"
+          placeholder="Escribe el nombre del bien..."
           name="searchTerm"
         />
       </div>
 
       <!-- Select almacén -->
-      <div class="d-flex align-items-center gap-2">
-        <label class="fw-bold mb-0" for="select-almacen">Almacén:</label>
+      <div class="col-md-4">
+        <label for="select-almacen" class="fw-semibold">
+          <i class="bi bi-building me-1"></i> Almacén
+        </label>
         <select
           id="select-almacen"
-          class="form-select"
+          class="form-select shadow-sm"
           [(ngModel)]="almacenSeleccionado"
           (ngModelChange)="onAlmacenChange()"
           [ngModelOptions]="{ standalone: true }"
@@ -36,31 +43,39 @@
       </div>
     </div>
 
-    <!-- Tabla -->
-    <div class="table-responsive">
-      <table class="table table-bordered table-hover">
-        <thead class="table-dark text-white">
-          <tr>
+    <!-- 🔹 Tabla -->
+    <div class="table-responsive shadow-sm rounded-3 overflow-hidden">
+     <table class="table table-hover align-middle">
+        <thead class="table-dark text-center">
+          <tr class="text-center">
             <th>#</th>
-
-            <th>Nombre Bien</th>
-            <th>Nombre Almacén</th>
-            <th>Cantidad</th>
-            <th>Fecha Asignación</th>
-            <th>Estado</th>
-            <th>Acciones</th>
+            <th><i class="bi bi-box me-1"></i> Bien</th>
+            <th><i class="bi bi-warehouse me-1"></i> Almacén</th>
+            <th><i class="bi bi-123 me-1"></i> Cantidad</th>
+            <th><i class="bi bi-calendar-event me-1"></i> Fecha Asignación</th>
+            <th><i class="bi bi-flag me-1"></i> Estado</th>
+            <th><i class="bi bi-gear me-1"></i> Acciones</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let asignacion of bienesPorSede$ | async; let i = index">
-            <th scope="row">{{ (page - 1) * pageSize + i + 1 }}</th>
-
-            <td>{{ asignacion.nombreBien }}</td>
-
+          <tr *ngFor="let asignacion of bienesPorSede$ | async; let i = index" class="text-center">
+            <td>{{ (page - 1) * pageSize + i + 1 }}</td>
+            <td class="fw-semibold">{{ asignacion.nombreBien }}</td>
             <td>{{ asignacion.nombreAlmacen }}</td>
             <td>{{ asignacion.cantidad }}</td>
             <td>{{ formatDateFromBackend(asignacion.fechaAsignacion) }}</td>
-            <td>{{ asignacion.estado }}</td>
+            <td>
+              <span
+                class="badge px-3 py-2"
+                [ngClass]="{
+                  'bg-warning text-dark': asignacion.estado === 'Pendiente',
+                  'bg-success': asignacion.estado === 'Confirmado',
+                  'bg-danger': asignacion.estado === 'Rechazado',
+                }"
+              >
+                {{ asignacion.estado }}
+              </span>
+            </td>
             <td>
               <i
                 class="bi bi-pencil-square text-primary me-2"
@@ -78,14 +93,17 @@
           </tr>
 
           <tr *ngIf="(bienesPorSede$ | async)?.length === 0">
-            <td colspan="10" class="text-center">No se encontraron registros</td>
+            <td colspan="7" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+              No se encontraron registros
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <!-- Paginación -->
-    <div class="d-flex justify-content-between p-2 align-items-center">
+    <!-- 🔹 Paginación -->
+    <div class="d-flex justify-content-between align-items-center mt-4">
       <ngb-pagination
         [collectionSize]="totalBienesPorSede"
         [(page)]="page"
@@ -93,48 +111,59 @@
         (pageChange)="cargarBienesPorSede()"
       ></ngb-pagination>
 
-      <select
-        class="form-select w-auto"
-        [(ngModel)]="pageSize"
-        (ngModelChange)="page = 1; cargarBienesPorSede()"
-        [ngModelOptions]="{ standalone: true }"
-      >
-        <option [ngValue]="5">5 por página</option>
-        <option [ngValue]="10">10 por página</option>
-        <option [ngValue]="20">20 por página</option>
-      </select>
+      <div class="d-flex align-items-center gap-2">
+        <label class="fw-semibold mb-0"><i class="bi bi-list-ol me-1"></i> Mostrar</label>
+        <select
+          class="form-select shadow-sm w-auto"
+          [(ngModel)]="pageSize"
+          (ngModelChange)="page = 1; cargarBienesPorSede()"
+          [ngModelOptions]="{ standalone: true }"
+        >
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+        </select>
+        <span class="fw-semibold">por página</span>
+      </div>
     </div>
   </form>
 </div>
 
-
-
-<div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes">
-  <h5 class="fw-bold mb-3 text-center">Lista de envios confirmados </h5>
+<br />
+<br />
+<div class="tab-content bg-white shadow rounded-4 p-4 animate-fade contenedor-bienes">
+  <!-- 🔹 Título -->
+  <h4 class="fw-bold mb-4 text-center text-primary">
+    <i class="bi bi-box-seam me-2"></i> Lista de envíos confirmados
+  </h4>
 
   <form>
     <!-- 🔹 Filtros -->
-    <div class="d-flex flex-wrap align-items-center justify-content-start gap-3 mb-3">
+    <div class="row g-3 align-items-center mb-4">
       <!-- Buscar -->
-      <div class="d-flex align-items-center gap-2">
-        <label class="fw-bold mb-0" for="search-bienes">Buscar:</label>
+      <div class="col-md-4">
+        <label for="search-bienes" class="fw-semibold">
+          <i class="bi bi-search me-1"></i> Buscar
+        </label>
         <input
           id="search-bienes"
           type="text"
-          class="form-control"
+          class="form-control shadow-sm"
           [(ngModel)]="searchTerm"
           (ngModelChange)="page = 1; cargarBienesPorSedeConfir()"
-          placeholder="Buscar por bien"
+          placeholder="Escribe el nombre del bien..."
           name="searchTerm"
         />
       </div>
 
       <!-- Select almacén -->
-      <div class="d-flex align-items-center gap-2">
-        <label class="fw-bold mb-0" for="select-almacen">Almacén:</label>
+      <div class="col-md-4">
+        <label for="select-almacen" class="fw-semibold">
+          <i class="bi bi-building me-1"></i> Almacén
+        </label>
         <select
           id="select-almacen"
-          class="form-select"
+          class="form-select shadow-sm"
           [(ngModel)]="almacenSeleccionado"
           (ngModelChange)="onAlmacenChangeconfir()"
           [ngModelOptions]="{ standalone: true }"
@@ -147,43 +176,55 @@
       </div>
     </div>
 
-    <!-- Tabla -->
-    <div class="table-responsive">
-      <table class="table table-bordered table-hover">
-        <thead class="table-dark text-white">
-          <tr>
+    <!-- 🔹 Tabla -->
+    <div class="table-responsive shadow-sm rounded-3 overflow-hidden">
+      <table class="table table-hover align-middle">
+        <thead class="table-dark text-center">
+          <tr class="text-center">
             <th>#</th>
-
-            <th>Nombre Bien</th>
-            <th>Nombre Almacén</th>
-            <th>Cantidad</th>
-            <th>Fecha Confirmacion</th>
-            <th>Estado</th>
-         
+            <th><i class="bi bi-box me-1"></i> Bien</th>
+            <th><i class="bi bi-warehouse me-1"></i> Almacén</th>
+            <th><i class="bi bi-123 me-1"></i> Cantidad</th>
+            <th><i class="bi bi-calendar-check me-1"></i> Fecha Confirmación</th>
+            <th><i class="bi bi-flag me-1"></i> Estado</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let asignacion of bienesPorSedeConfirmacion$ | async; let i = index">
-            <th scope="row">{{ (page - 1) * pageSize + i + 1 }}</th>
-
-            <td>{{ asignacion.nombreBien }}</td>
-
+          <tr
+            *ngFor="let asignacion of bienesPorSedeConfirmacion$ | async; let i = index"
+            class="text-center"
+          >
+            <td>{{ (page - 1) * pageSize + i + 1 }}</td>
+            <td class="fw-semibold">{{ asignacion.nombreBien }}</td>
             <td>{{ asignacion.nombreAlmacen }}</td>
             <td>{{ asignacion.cantidad }}</td>
             <td>{{ formatDateFromBackend(asignacion.fechaAsignacion) }}</td>
-            <td>{{ asignacion.estado }}</td>
-            
+            <td>
+              <span
+                class="badge px-3 py-2"
+                [ngClass]="{
+                  'bg-success': asignacion.estado === 'Confirmado',
+                  'bg-warning text-dark': asignacion.estado === 'Pendiente',
+                  'bg-danger': asignacion.estado === 'Rechazado',
+                }"
+              >
+                {{ asignacion.estado }}
+              </span>
+            </td>
           </tr>
 
-          <tr *ngIf="(bienesPorSede$ | async)?.length === 0">
-            <td colspan="10" class="text-center">No se encontraron registros</td>
+          <tr *ngIf="(bienesPorSedeConfirmacion$ | async)?.length === 0">
+            <td colspan="6" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+              No se encontraron registros
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <!-- Paginación -->
-    <div class="d-flex justify-content-between p-2 align-items-center">
+    <!-- 🔹 Paginación -->
+    <div class="d-flex justify-content-between align-items-center mt-4">
       <ngb-pagination
         [collectionSize]="totalBienesPorSedeconfirmacion"
         [(page)]="pageConfirmacion"
@@ -191,17 +232,139 @@
         (pageChange)="cargarBienesPorSedeConfir()"
       ></ngb-pagination>
 
-      <select
-        class="form-select w-auto"
-        [(ngModel)]="pageSizeConfirmacion"
-        (ngModelChange)="pageConfirmacion = 1; cargarBienesPorSedeConfir()"
-        [ngModelOptions]="{ standalone: true }"
-      >
-        <option [ngValue]="5">5 por página</option>
-        <option [ngValue]="10">10 por página</option>
-        <option [ngValue]="20">20 por página</option>
-      </select>
+      <div class="d-flex align-items-center gap-2">
+        <label class="fw-semibold mb-0"><i class="bi bi-list-ol me-1"></i> Mostrar</label>
+        <select
+          class="form-select shadow-sm w-auto"
+          [(ngModel)]="pageSizeConfirmacion"
+          (ngModelChange)="pageConfirmacion = 1; cargarBienesPorSedeConfir()"
+          [ngModelOptions]="{ standalone: true }"
+        >
+          <option [ngValue]="5">5</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+        </select>
+        <span class="fw-semibold">por página</span>
+      </div>
     </div>
   </form>
 </div>
 
+<br />
+<br />
+
+<div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes">
+  <h4 class="fw-bold mb-4 text-center text-primary">
+    <i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>
+    Registro de Mermas
+  </h4>
+
+  <!-- Filtros -->
+  <div class="d-flex flex-wrap gap-3 mb-3 align-items-end">
+    <!-- Buscar por nombre del bien -->
+    <div>
+      <label class="form-label fw-bold"><i class="fa fa-search me-1"></i> Buscar Bien</label>
+      <input
+        type="text"
+        class="form-control"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="page = 1; cargarMermas()"
+        placeholder="Escriba el nombre del bien..."
+      />
+    </div>
+
+    <!-- Filtro por almacén -->
+    <div>
+      <label class="form-label fw-bold"><i class="fa fa-warehouse me-1"></i> Almacén</label>
+      <select
+        class="form-select"
+        [(ngModel)]="selectedAlmacenMerma"
+        (change)="page = 1; cargarMermas()"
+      >
+        <option [ngValue]="null">Todos los almacenes</option>
+        <option *ngFor="let alm of almacenes" [ngValue]="alm.id_Almacen">
+          {{ alm.nombre }}
+        </option>
+      </select>
+    </div>
+
+    <!-- Filtro por fechas -->
+    <div>
+      <label class="form-label fw-bold"><i class="fa fa-calendar-day me-1"></i> Fecha Inicio</label>
+      <input
+        type="date"
+        class="form-control"
+        [(ngModel)]="fechaInicio"
+        (change)="page = 1; cargarMermas()"
+      />
+    </div>
+    <div>
+      <label class="form-label fw-bold"><i class="fa fa-calendar-day me-1"></i> Fecha Fin</label>
+      <input
+        type="date"
+        class="form-control"
+        [(ngModel)]="fechaFin"
+        (change)="page = 1; cargarMermas()"
+      />
+    </div>
+  </div>
+
+  <!-- Si no hay datos -->
+  <div *ngIf="merma.length === 0" class="alert alert-info text-center">
+    <i class="fa-solid fa-circle-info me-2"></i> No hay registros de mermas.
+  </div>
+
+  <!-- Tabla -->
+  <div *ngIf="merma.length > 0" class="table-responsive shadow rounded">
+    <table class="table table-hover align-middle">
+      <thead class="table-dark text-center">
+        <tr>
+          <th><i class="fa-solid fa-box"></i> Bien</th>
+          <th><i class="fa-solid fa-warehouse"></i> Almacén</th>
+          <th><i class="fa-solid fa-cubes"></i> Asignada</th>
+          <th><i class="fa-solid fa-hand-holding-box"></i> Recibida</th>
+          <th><i class="fa-solid fa-circle-exclamation text-danger"></i> Faltante</th>
+          <th><i class="fa-solid fa-calendar-day"></i> Fecha</th>
+          <th><i class="fa-solid fa-user"></i> Usuario</th>
+          <th><i class="fa-solid fa-comment-dots"></i> Observación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let m of merma" class="text-center">
+          <td>{{ m.nombreBien }}</td>
+          <td>{{ m.nombreAlmacen }}</td>
+          <td>{{ m.cantidadAsignada }}</td>
+          <td>{{ m.cantidadRecibida }}</td>
+          <td>
+            <span class="badge" [ngClass]="m.cantidadFaltante > 0 ? 'bg-danger' : 'bg-success'">
+              {{ m.cantidadFaltante }}
+            </span>
+          </td>
+          <td>{{ formatDateFromBackend(m.fechaRegistro) }}</td>
+          <td>{{ m.usuario }}</td>
+          <td>
+            <span *ngIf="m.observacion; else noObs">{{ m.observacion }}</span>
+            <ng-template #noObs>
+              <span class="text-muted fst-italic">Sin observación</span>
+            </ng-template>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginación -->
+  <div class="d-flex justify-content-center mt-3">
+    <ngb-pagination
+      [(page)]="page"
+      [pageSize]="pageSize"
+      [collectionSize]="totalRegistrosMerma"
+      (pageChange)="cargarMermas()"
+      [maxSize]="5"
+      [rotate]="true"
+      [ellipses]="false"
+      size="sm"
+    >
+    </ngb-pagination>
+  </div>
+</div>

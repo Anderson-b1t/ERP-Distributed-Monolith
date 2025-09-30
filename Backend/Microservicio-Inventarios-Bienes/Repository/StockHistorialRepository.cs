@@ -39,9 +39,31 @@ namespace Microservicio_Inventarios_Bienes.Repository
         // ✅ Listar todos
         public async Task<IEnumerable<StockHistorialDto>> GetAllAsync()
         {
-            var query = "SELECT * FROM StockHistorial ORDER BY FechaMovimiento DESC";
+                var query = @"
+            SELECT 
+                s.IdHistorial,
+                s.IdStock,
+                s.IdBienes,
+                b.nombre AS NombreBien,
+                s.IdAlmacen,
+                a.nombre AS NombreAlmacen,
+                s.Cantidad,
+                s.TipoMovimiento,
+                s.PrecioUnitario,
+                s.Observacion,
+                s.Usuario,
+                s.FechaMovimiento,
+                s.PrecioUnitarioAnterior,
+                s.PrecioUnitarioNuevo
+            FROM StockHistorial s
+            INNER JOIN Bienes b ON s.IdBienes = b.id_bienes
+            INNER JOIN Almacen a ON s.IdAlmacen = a.id_almacen
+            ORDER BY s.FechaMovimiento DESC;
+        ";
+
             using var connection = _context.CreateConnection();
             return await connection.QueryAsync<StockHistorialDto>(query);
         }
+
     }
 }

@@ -92,6 +92,16 @@ export const routes: Routes = [
                     './features/inventarios-bienes/pages/AreaBienes/Cotizacionbien/cotizacionbien'
                   ).then((m) => m.CotizacionBien),
               },
+                  {
+                path: 'nueva-cotizacion',
+                loadComponent: () =>
+                  import(
+                    './features/inventarios-bienes/pages/AreaBienes/Cotizacionbien/nueva-cotizacion/nueva-cotizacion'
+                  ).then((m) => m.NuevaCotizacion),
+              },
+
+
+             
               {
                 path: 'tablaListadoAsignaciones',
                 loadComponent: () =>

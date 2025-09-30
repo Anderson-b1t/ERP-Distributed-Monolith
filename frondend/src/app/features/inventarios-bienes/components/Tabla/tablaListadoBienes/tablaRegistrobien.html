@@ -100,15 +100,29 @@
                 />
               </th>
               <th>#</th>
-              <th [sortable]="'nombre'" (sort)="onSort($event)">Nombre</th>
-              <th [sortable]="'marca'" (sort)="onSort($event)">Marca</th>
-              <th [sortable]="'codigo'" (sort)="onSort($event)">Código</th>
-              <th [sortable]="'cantidadTotal'" (sort)="onSort($event)">Cantidad</th>
-              <th [sortable]="'unidad'" (sort)="onSort($event)">Unidad</th>
-              <th [sortable]="'fecha'" (sort)="onSort($event)">Fecha</th>
-              <th [sortable]="'categoriaNombre'" (sort)="onSort($event)">Categoría</th>
-              <th>Imagen</th>
-              <th>Acciones</th>
+              <th [sortable]="'nombre'" (sort)="onSort($event)">
+                <i class="fa-solid fa-box me-1"></i> Nombre
+              </th>
+              <th [sortable]="'marca'" (sort)="onSort($event)">
+                <i class="fa-solid fa-trademark me-1"></i> Marca
+              </th>
+              <th [sortable]="'codigo'" (sort)="onSort($event)">
+                <i class="fa-solid fa-barcode me-1"></i> Código
+              </th>
+              <th [sortable]="'cantidadTotal'" (sort)="onSort($event)">
+                <i class="fa-solid fa-cubes me-1"></i> Cantidad
+              </th>
+              <th [sortable]="'unidad'" (sort)="onSort($event)">
+                <i class="fa-solid fa-ruler me-1"></i> Unidad
+              </th>
+              <th [sortable]="'fecha'" (sort)="onSort($event)">
+                <i class="fa-solid fa-calendar-day me-1"></i> Fecha
+              </th>
+              <th [sortable]="'categoriaNombre'" (sort)="onSort($event)">
+                <i class="fa-solid fa-layer-group me-1"></i> Categoría
+              </th>
+              <th><i class="fa-solid fa-image me-1"></i> Imagen</th>
+              <th><i class="fa-solid fa-gears me-1"></i> Acciones</th>
             </tr>
           </thead>
           <tbody>

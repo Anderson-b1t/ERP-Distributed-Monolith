@@ -14,7 +14,6 @@
         public string? Usuario { get; set; }
         public string? Observacion { get; set; }
         public string? NombreBien { get; set; }
-
         public string? NombreAlmacen { get; set; }
 
     }

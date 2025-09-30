@@ -32,6 +32,8 @@ import {
 import { RecepcionBienesService } from '../../../services/RecepcionBienes.service';
 import { RecepcionBienesCampamento } from '@/src/app/features/Campamentos/Dto/RecepcionBienesCampamentoDto';
 import { RecepcionBienesCampamentoService } from '@/src/app/features/Campamentos/services/RecepcionBienesCampamento.service';
+import { MermaCampamentoDto } from '@/src/app/features/Campamentos/Dto/MermaCampamentoDto';
+import { MermaCampamentoService } from '@/src/app/features/Campamentos/services/MermaCampamento.service';
 
 @Component({
   selector: 'app-tabla-listado-campamentos',
@@ -42,9 +44,8 @@ import { RecepcionBienesCampamentoService } from '@/src/app/features/Campamentos
     AsyncPipe,
     NgbPaginationModule,
     NgbDropdownModule,
-    NgbDatepickerModule
-  
-],
+    NgbDatepickerModule,
+  ],
   templateUrl: './tablaListadoCampametos.html',
   styleUrls: ['./tablaListadoCampametos.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,7 +54,7 @@ export class TablaListadoCampametos implements OnInit {
   bienesPorSede$!: Observable<BienesSedeAlmacenDto[]>;
 
   bienesPorSedeConfirmacion$!: Observable<BienesSedeAlmacenDto[]>;
-   
+
   recempcionbienescampamento$!: Observable<RecepcionBienesCampamento[]>;
 
   searchTerm = '';
@@ -61,43 +62,57 @@ export class TablaListadoCampametos implements OnInit {
   fechaFin: NgbDateStruct | null = null;
 
   almacenes: AlmacenDto[] = []; // 👈 no como {} ni null
- recepcion: RecepcionBienesCampamento[]=[]; /////cargar aca la observable 
+  recepcion: RecepcionBienesCampamento[] = []; /////cargar aca la observable
   almacenSeleccionado: number | null = null;
   public serviceRecepcion = inject(RecepcionBienesService);
-   public serviceRecepcioncampamento = inject(RecepcionBienesCampamentoService); 
+  public serviceRecepcioncampamento = inject(RecepcionBienesCampamentoService);
   page = 1;
   pageSize = 10;
   totalBienesPorSede = 0;
 
+  pageConfirmacion = 1;
+  pageSizeConfirmacion = 10;
+  totalBienesPorSedeconfirmacion = 0;
 
-pageConfirmacion = 1;
-pageSizeConfirmacion = 10;
-totalBienesPorSedeconfirmacion = 0;
+  /////merma
+  merma: MermaCampamentoDto[] = [];
+
+  // filtros
+  searchTermMerma: string = '';
+  selectedAlmacenMerma: number | null = null;
+  fechaInicioMerma: NgbDateStruct | null = null;
+  fechaFinMerma: NgbDateStruct | null = null;
+
+  // paginación
+  pageMerma: number = 1;
+  pageSizeMerma: number = 5;
+  totalRegistrosMerma: number = 0;
+
   constructor(
     private bienesService: BienesSedeAlmacenService,
     private modalService: NgbModal,
     private alamacenesService: AlmacenService,
     private mensajeService: MensajeService,
-
+    private mermaService: MermaCampamentoService,
     private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
-
-
-
     this.cargarAlmacenes();
     this.cargarBienesPorSede();
     this.cargarBienesPorSedeConfir();
     this.cargarRecepciones();
+
+    this.cargarMermas();
   }
 
-cargarRecepciones() {
-  if (!this.almacenSeleccionado) return;
+  cargarRecepciones() {
+    if (!this.almacenSeleccionado) return;
 
-  this.recempcionbienescampamento$ = this.serviceRecepcioncampamento
-    .getPendientes(this.almacenSeleccionado);
-}
+    this.recempcionbienescampamento$ = this.serviceRecepcioncampamento.getPendientes(
+      this.almacenSeleccionado,
+    );
+  }
 
   cargarAlmacenes() {
     this.alamacenesService.getAlmacenesCampamentos().subscribe({
@@ -111,31 +126,23 @@ cargarRecepciones() {
   }
 
   onRecepcionConfirmada(idRecepcion: number) {
-  console.log('Item confirmado con id:', idRecepcion);
-  
-  
-  this.cargarBienesPorSedeConfir();
-}
+    console.log('Item confirmado con id:', idRecepcion);
 
+    this.cargarBienesPorSedeConfir();
+  }
 
   onAlmacenChange() {
     this.page = 1;
 
     this.cargarBienesPorSede();
-
   }
 
-    onAlmacenChangeconfir() {
-
+  onAlmacenChangeconfir() {
     this.pageConfirmacion = 1;
- 
+
     this.cargarBienesPorSedeConfir();
-     this.cargarRecepciones(); 
+    this.cargarRecepciones();
   }
-
-
-
-  
 
   cargarBienesPorSede() {
     const fechaInicioStr = this.fechaInicio ? this.formatDateStruct(this.fechaInicio) : null;
@@ -159,28 +166,25 @@ cargarRecepciones() {
   }
 
   cargarBienesPorSedeConfir() {
-  const fechaInicioStr = this.fechaInicio ? this.formatDateStruct(this.fechaInicio) : null;
-  const fechaFinStr = this.fechaFin ? this.formatDateStruct(this.fechaFin) : null;
+    const fechaInicioStr = this.fechaInicio ? this.formatDateStruct(this.fechaInicio) : null;
+    const fechaFinStr = this.fechaFin ? this.formatDateStruct(this.fechaFin) : null;
 
-  this.bienesPorSedeConfirmacion$ = this.bienesService
-    .getPagedConfirm(
-      this.searchTerm,
-      this.almacenSeleccionado,
-      fechaInicioStr,
-      fechaFinStr,
-      this.pageConfirmacion,
-      this.pageSizeConfirmacion
-    )
-    .pipe(
-      tap((resp) => (this.totalBienesPorSedeconfirmacion = resp.totalCount)),
-      map((resp) => resp.items)
-    );
+    this.bienesPorSedeConfirmacion$ = this.bienesService
+      .getPagedConfirm(
+        this.searchTerm,
+        this.almacenSeleccionado,
+        fechaInicioStr,
+        fechaFinStr,
+        this.pageConfirmacion,
+        this.pageSizeConfirmacion,
+      )
+      .pipe(
+        tap((resp) => (this.totalBienesPorSedeconfirmacion = resp.totalCount)),
+        map((resp) => resp.items),
+      );
 
-
-
-
-  this.cdr.detectChanges();
-}
+    this.cdr.detectChanges();
+  }
 
   onDateRangeChange(): void {
     this.page = 1;
@@ -193,10 +197,6 @@ cargarRecepciones() {
     const d = String(date.day).padStart(2, '0');
     return `${date.year}-${m}-${d}`;
   }
-
-
-
-
 
   formatDateFromBackend(fecha?: string): string {
     if (!fecha) return '-';
@@ -262,5 +262,40 @@ cargarRecepciones() {
         this.cargarBienesPorSede(); // 🔹 refresca la tabla
       }
     });
+  }
+
+  cargarMermas() {
+    const fechaInicioStr = this.fechaInicioMerma
+      ? this.formatDateStruct(this.fechaInicioMerma)
+      : null;
+    const fechaFinStr = this.fechaFinMerma ? this.formatDateStruct(this.fechaFinMerma) : null;
+
+    this.mermaService
+      .buscarMermas(
+        this.selectedAlmacenMerma,
+        this.searchTermMerma,
+        fechaInicioStr,
+        fechaFinStr,
+        this.pageMerma,
+        this.pageSizeMerma,
+      )
+      .subscribe({
+        next: (resp) => {
+          this.merma = resp.data;
+          this.totalRegistrosMerma = resp.total;
+          this.cdr.markForCheck();
+        },
+        error: (err) => console.error('Error cargando mermas', err),
+      });
+  }
+
+  onAlmacenChangeMerma() {
+    this.pageMerma = 1;
+    this.cargarMermas();
+  }
+
+  onDateRangeChangeMerma() {
+    this.pageMerma = 1;
+    this.cargarMermas();
   }
 }
