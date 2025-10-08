@@ -20,20 +20,19 @@
         public int Total { get; set; }
     }
 
-    public class CreateBienesDto
-    {
+
+
+    public class RegistroMaquinariaDto {
         public string Nombre { get; set; } = string.Empty;
-        public string? Marca { get; set; } = string.Empty;
-        public string? Codigo { get; set; } = string.Empty;
-        public string? Unidad { get; set; } = string.Empty;
-        //string.Empty hace que éste vacio y no nulo que son dos valores diferentes
-        public string? Fecha {  get; set; } = string.Empty;
+        public string? Marca { get; set; }
+        public string? Codigo { get; set; }
         public string? Descripcion { get; set; }
         public string? Imagen { get; set; }
-
-        // 👉 Relación con otras tablas
         public int IdAlmacen { get; set; }
-        public string? Usuario { get; set; }
+        public decimal PrecioUnitario { get; set; } = 0;
+        public string? Observacion { get; set; }
+        public DateTime Fecha { get; set; } = DateTime.Now;
+
 
     }
 

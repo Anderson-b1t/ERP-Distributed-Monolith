@@ -73,7 +73,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
             };
         }
 
-        public async Task<int> CreateMaquinariaSER(CreateBienesDto dto,string user)
+        public async Task<int> CreateMaquinariaSER(RegistroMaquinariaDto dto,string user)
         {
             // Aquí podrías agregar validaciones adicionales
             return await _repository.CreateNuevaMaquinaria(dto,user);

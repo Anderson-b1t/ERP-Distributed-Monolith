@@ -53,34 +53,33 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
             }
         }
 
-        public async Task<int> CreateNuevaMaquinaria(CreateBienesDto dto,string user)
+        public async Task<int> CreateNuevaMaquinaria(RegistroMaquinariaDto dto, string user)
         {
             using var connection = _context.CreateConnection();
-
 
             var parameters = new
             {
                 dto.Nombre,
                 dto.Marca,
                 dto.Codigo,
-                dto.Unidad,
-                IdCategoria = 2,
                 dto.Descripcion,
-                Imagen = "", // ← Manejo de null para SQL
+                dto.Imagen,
                 dto.IdAlmacen,
-                //Fecha = DateTime.Now,
-                Fecha=dto.Fecha,
+                dto.PrecioUnitario,
+                dto.Observacion,
+                dto.Fecha,  
                 Usuario = user
             };
 
             return await connection.ExecuteScalarAsync<int>(
-                "sp_CrearBien",
+                "sp_RegistroMaquina",
                 parameters,
                 commandType: CommandType.StoredProcedure
             );
         }
 
-  
+
+
 
     }
 }

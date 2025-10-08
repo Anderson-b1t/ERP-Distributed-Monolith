@@ -4,8 +4,8 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, catchError, of, switchMap, tap, throwError } from 'rxjs';
 
 import { MensajeService } from './eventos.service';
-import { MaquinariaDto } from '../Dto/MaquinariaDto';
-import { CreateRecepcionBinesDto, RecepcionBinesDto } from '../Dto/RecepcionBinesDto';
+import { MaquinariaDto, RegistroMaquinariaDto } from '../Dto/MaquinariaDto';
+
 
 @Injectable({
   providedIn: 'root'
@@ -80,7 +80,7 @@ export class ServicioMaquinaria {
 }
 
   //----creacion de un nuevo bien de tipo maquina---//
-createBienMaquina(dto: CreateRecepcionBinesDto) {
+createBienMaquina(dto: RegistroMaquinariaDto) {
   var aux=dto.imagen
   dto.imagen="cargando img"
   return this.http.post<number>(this.Urlbase, dto).pipe(

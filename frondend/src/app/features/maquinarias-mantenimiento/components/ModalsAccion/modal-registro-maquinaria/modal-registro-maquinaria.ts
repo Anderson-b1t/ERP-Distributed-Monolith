@@ -1,12 +1,13 @@
 import { ChangeDetectorRef, Component, ElementRef, inject, OnInit, QueryList, ViewChild, ViewChildren, ViewEncapsulation } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MensajeService } from '../../../services/eventos.service';
-
-import { CreateRecepcionBinesDto } from '../../../Dto/RecepcionBinesDto';
 import { ServicioMaquinaria } from '../../../services/Maquinaria.service';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { Spanish } from 'flatpickr/dist/l10n/es';
 import flatpickr from 'flatpickr';
+import { RegistroMaquinariaDto } from '../../../Dto/MaquinariaDto';
+
+
 
 @Component({
   selector: 'app-modal-registro-maquinaria',
@@ -37,16 +38,13 @@ constructor(private fb: FormBuilder,
       nombre: ['', [Validators.required, Validators.maxLength(100)]],
       marca: ['', [Validators.maxLength(50)]],
       codigo: ['', [Validators.maxLength(50)]],
-      // cantidadTotal: [0, [Validators.required, Validators.min(1)]],
-      unidad: ['', Validators.required],
-      //fecha: ['', Validators.required],//verificar
-      fecha: [this.formatDDMMYYYY(this.fechaActual), Validators.required], 
-      tipoMovimiento: ['Ingreso Stock'],
       descripcion: [{ value: null, disabled: true }],
-      // agregarCategoriaBtn: [{ value: null, disabled: true }],
       imagenBase64: [null], // ✅ aquí guardamos la imagen seleccionada
       idAlmacen: [1, Validators.required],
-      // idCategoria: [2, Validators.required],
+      precioUnitario: [0,[Validators.required,Validators.min(0.01),Validators.pattern(/^\d+(\.\d{1,2})?$/)]],
+      observacion: [{ value: null, disabled: true }],//falta implementar
+      fecha: [this.formatDDMMYYYY(this.fechaActual), Validators.required]
+      
     });
 
 
@@ -63,27 +61,27 @@ constructor(private fb: FormBuilder,
       const fp = flatpickr(input.nativeElement, {
         allowInput: true,
         static: true,
-        dateFormat: 'd/m/Y',
+        dateFormat: 'd/m/Y', 
         locale: Spanish,
         defaultDate: this.fechaActual,
         onChange: (selectedDates: Date[]) => {
           if (selectedDates.length > 0) {
             this.fechaActual = selectedDates[0];
-            this.formularioRegistroMaq.patchValue({ fecha: this.formatDDMMYYYY(this.fechaActual) });
+            this.formularioRegistroMaq.patchValue({ 
+            fecha: this.formatDDMMYYYY(this.fechaActual) 
+             });
             this.cdr.detectChanges();
           }
         },
-        // onMonthChange: () => this.actualizarInputParcial(fp),
-        // onYearChange: () => this.actualizarInputParcial(fp),
+        onMonthChange: () => this.actualizarInputParcial(fp),
+        onYearChange: () => this.actualizarInputParcial(fp),
       });
 
       this.fpInstances[index] = fp;
     });
   }
 
-  /** Actualiza el input si cambia solo mes o año */
-  /** Actualiza el input si cambia solo mes o año */
-  private actualizarInputParcial(fp: any): void {
+    private actualizarInputParcial(fp: any): void {
     // Tomamos el día actual, si no hay fecha usamos 1
     const day = this.fechaActual ? this.fechaActual.getDate() : 1;
 
@@ -104,6 +102,8 @@ constructor(private fb: FormBuilder,
     this.cdr.detectChanges();
   }
 
+
+
   /** Convierte Date a dd/mm/yyyy */
   private formatDDMMYYYY(fecha: Date): string {
     const dd = String(fecha.getDate()).padStart(2, '0');
@@ -123,25 +123,22 @@ constructor(private fb: FormBuilder,
     // --------------------- REGISTRO ---------------------
     registrarBien() {
 
-          // Convertimos la fecha a ISO
-    var fechaStr = this.formularioRegistroMaq.value.fecha;
-    const [dd, mm, yyyy] = fechaStr.split('/').map(Number);
-    const fechaISO = new Date(yyyy, mm - 1, dd).toISOString();
 
-      const request: CreateRecepcionBinesDto = {
+    const fechaStr = this.formularioRegistroMaq.value.fecha;
+    const [dd, mm, yyyy] = fechaStr.split('/').map(Number);
+    const fechaObj = new Date(yyyy, mm - 1, dd);
+
+
+      const request: RegistroMaquinariaDto = {
         nombre: this.formularioRegistroMaq.value.nombre,
         marca: this.formularioRegistroMaq.value.marca || null,
         codigo: this.formularioRegistroMaq.value.codigo || null,
-        // cantidadTotal: this.formularioRegistroMaq.value.cantidadTotal ?? 0,
-        unidad: this.formularioRegistroMaq.value.unidad || null,
-        fecha: fechaISO,
-        // tipoMovimiento: this.formularioRegistroMaq.value.tipoMovimiento || 'Ingreso Stock',
-        tipoMovimiento: 'Ingreso Stock',
         descripcion: this.formularioRegistroMaq.value.descripcion || null,
         imagen: this.formularioRegistroMaq.value.imagenBase64 ?? null, // ✅ importante
-        // idCategoria : Number(idCategoria),
-        // categoriaNombre: String(selectedCat),
         idAlmacen: this.formularioRegistroMaq.value.idAlmacen ?? 1,//se deberia modificar
+        precioUnitario: this.formularioRegistroMaq.value.precioUnitario,
+        observacion:this.formularioRegistroMaq.value.descripcion || null,
+        fecha: fechaObj
       };
   
       console.log(' Datos enviados al backend:', request);
@@ -149,15 +146,13 @@ constructor(private fb: FormBuilder,
       this._recepcionBienService.createBienMaquina(request).subscribe({
         next: () => {
           this.formularioRegistroMaq.reset({
-            //idCategoria: null,
-            idAlmacen: 1,
-            tipoMovimiento: 'Ingreso Stock',
+            //resetear
+          idAlmacen: 1,
+          
           });
-          // this.cargarCategorias();
-          // this.recargaService.dispararRecarga();aqui
+
   
           if (this.fileInput) this.fileInput.nativeElement.value = '';
-          // this._recepcionBienService.getStockBajo();
           this.activeModal.close('guardar');
         },
         error: (err) => console.error('Error al registrar bien:', err),

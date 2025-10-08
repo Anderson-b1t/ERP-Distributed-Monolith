@@ -10,7 +10,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services.IServices
             int page = 1,
             int pageSize = 5,
             string searchTerm = "");
-        Task<int> CreateMaquinariaSER(CreateBienesDto dto, string user);
+        Task<int> CreateMaquinariaSER(RegistroMaquinariaDto dto, string user);
 
     }
     

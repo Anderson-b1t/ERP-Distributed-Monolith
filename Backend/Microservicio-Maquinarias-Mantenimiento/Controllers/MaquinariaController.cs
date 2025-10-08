@@ -56,8 +56,10 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
 
 
         [HttpPost]
-        public async Task<ActionResult<int>> CreateMaquinariaCTRL([FromBody] CreateBienesDto dto)
+        public async Task<ActionResult<int>> CreateMaquinariaCTRL([FromBody] RegistroMaquinariaDto dto)
         {
+
+ 
             var user = User.Identity?.Name ?? "Desconocido";
             var newId = await _service.CreateMaquinariaSER(dto,user);
             return newId;
