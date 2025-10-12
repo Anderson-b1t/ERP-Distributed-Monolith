@@ -18,5 +18,6 @@ export interface RegistroMaquinariaDto {
   precioUnitario?: number;   // opcional, con valor por defecto en el backend si no se envía
   observacion?: string;
   fecha?: Date | null;       // se puede enviar o dejar que el SP use GETDATE()
+  
 
 }

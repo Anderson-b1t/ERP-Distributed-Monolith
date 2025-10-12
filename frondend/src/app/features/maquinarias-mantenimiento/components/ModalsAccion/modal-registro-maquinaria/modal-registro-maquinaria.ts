@@ -67,9 +67,7 @@ constructor(private fb: FormBuilder,
         onChange: (selectedDates: Date[]) => {
           if (selectedDates.length > 0) {
             this.fechaActual = selectedDates[0];
-            this.formularioRegistroMaq.patchValue({ 
-            fecha: this.formatDDMMYYYY(this.fechaActual) 
-             });
+            this.formularioRegistroMaq.patchValue({ fecha: this.formatDDMMYYYY(this.fechaActual)});
             this.cdr.detectChanges();
           }
         },

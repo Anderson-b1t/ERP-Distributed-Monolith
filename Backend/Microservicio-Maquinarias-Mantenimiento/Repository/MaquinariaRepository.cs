@@ -55,6 +55,18 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
 
         public async Task<int> CreateNuevaMaquinaria(RegistroMaquinariaDto dto, string user)
         {
+
+            var fecha = dto.Fecha.Date; // fecha sin hora (del front)
+            var zonaPeru = TimeZoneInfo.FindSystemTimeZoneById("SA Pacific Standard Time");
+            var ahora = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, zonaPeru);
+
+
+            var fechaCompleta = new DateTime(
+                fecha.Year, fecha.Month, fecha.Day,
+                ahora.Hour, ahora.Minute, ahora.Second
+            );
+            dto.Fecha = fechaCompleta;
+
             using var connection = _context.CreateConnection();
 
             var parameters = new
