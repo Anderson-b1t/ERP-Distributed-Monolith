@@ -1,4 +1,4 @@
-export interface ConCombustibleDto {
+export interface ConCombustible2Dto {
 
 idConCombustible:number;
 id_maquina:number;
@@ -10,6 +10,20 @@ ruta?:string;
 observaciones?:string;
 }
 
+
+export interface ConCombustibleDto {
+  idConCombustible: number;
+  id_maquina: number;
+  nombreMaquina: string;          // 👈 NUEVO
+  id_asignacion_bien: number;
+  id_combustible: number;
+  nombreCombustible: string;      // 👈 NUEVO
+  unidad: string;                 // 👈 NUEVO
+  cantidadAsignada: number;
+  fecha: string;
+  ruta?: string;
+  observaciones?: string;
+}
 
 
 export interface RegConCombustibleDto{

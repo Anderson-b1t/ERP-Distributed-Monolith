@@ -28,7 +28,7 @@
 
     }
 
-    public class ConCombustibleDto
+    public class ConCombustible2Dto
     {
 
         public int idConCombustible { get; set; }
@@ -42,4 +42,20 @@
 
 
     }
+    public class ConCombustibleDto
+    {
+        public int IdConCombustible { get; set; }
+        public int Id_Maquina { get; set; }
+        public string? NombreMaquina { get; set; }
+        public int Id_Asignacion_Bien { get; set; }
+        public int Id_Combustible { get; set; }
+        public string? NombreCombustible { get; set; }
+        public string? Unidad { get; set; }  // 👈 NUEVO CAMPO
+        public decimal CantidadAsignada { get; set; }
+        public DateTime Fecha { get; set; }
+        public string? Ruta { get; set; }
+        public string? Observaciones { get; set; }
+    }
+
+
 }

@@ -73,9 +73,85 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
 
         }
 
-
         public async Task<PagRespuestaDto<ConCombustibleDto>> ListPagConCombustible(
-            int page, int pageSize, string searchTerm)
+     int page,
+     int pageSize,
+     string searchTerm,
+     DateTime? fechaInicio,
+     DateTime? fechaFin)
+        {
+            using var conexion = _context.CreateConnection();
+
+            var query = @"
+    -- 1️⃣ Consulta principal optimizada sin JOINs ni búsqueda por ruta/observaciones
+    SELECT 
+        c.IdConCombustible,
+        c.id_maquina,
+        c.NombreMaquina,
+        ISNULL(c.id_asignacion_bien, 0) AS id_asignacion_bien,
+        c.id_combustible,
+        c.NombreCombustible,
+        c.Unidad,
+        c.CantidadAsignada,
+        c.Fecha,
+        c.Ruta,
+        c.Observaciones
+    FROM dbo.ConsumoCombustible c
+    WHERE
+        (
+            @searchTerm IS NULL 
+            OR c.NombreMaquina LIKE '%' + @searchTerm + '%'
+            OR c.NombreCombustible LIKE '%' + @searchTerm + '%'
+        )
+        AND (
+            (@fechaInicio IS NULL AND @fechaFin IS NULL)
+            OR (@fechaInicio IS NOT NULL AND @fechaFin IS NULL AND c.Fecha >= @fechaInicio)
+            OR (@fechaInicio IS NULL AND @fechaFin IS NOT NULL AND c.Fecha <= @fechaFin)
+            OR (@fechaInicio IS NOT NULL AND @fechaFin IS NOT NULL AND c.Fecha BETWEEN @fechaInicio AND @fechaFin)
+        )
+    ORDER BY c.IdConCombustible DESC
+    OFFSET (@offset) ROWS FETCH NEXT (@pageSize) ROWS ONLY;
+
+    -- 2️⃣ Contar total de registros (sin paginar)
+    SELECT COUNT(*)
+    FROM dbo.ConsumoCombustible c
+    WHERE
+        (
+            @searchTerm IS NULL 
+            OR c.NombreMaquina LIKE '%' + @searchTerm + '%'
+            OR c.NombreCombustible LIKE '%' + @searchTerm + '%'
+        )
+        AND (
+            (@fechaInicio IS NULL AND @fechaFin IS NULL)
+            OR (@fechaInicio IS NOT NULL AND @fechaFin IS NULL AND c.Fecha >= @fechaInicio)
+            OR (@fechaInicio IS NULL AND @fechaFin IS NOT NULL AND c.Fecha <= @fechaFin)
+            OR (@fechaInicio IS NOT NULL AND @fechaFin IS NOT NULL AND c.Fecha BETWEEN @fechaInicio AND @fechaFin)
+        );
+    ";
+
+            var multi = await conexion.QueryMultipleAsync(query, new
+            {
+                searchTerm = string.IsNullOrWhiteSpace(searchTerm) ? null : searchTerm,
+                fechaInicio,
+                fechaFin,
+                offset = (page - 1) * pageSize,
+                pageSize
+            });
+
+            var registros = (await multi.ReadAsync<ConCombustibleDto>()).ToList();
+            var total = await multi.ReadSingleAsync<int>();
+
+            return new PagRespuestaDto<ConCombustibleDto>
+            {
+                Registros = registros,
+                Total = total
+            };
+        }
+
+
+
+        public async Task<PagRespuestaDto<ConCombustibleDto>> ListPagConCombustible2(
+            int page, int pageSize, string searchTerm, DateTime? fechaInicio , DateTime? fechaFin)
         {
             using var conexion = _context.CreateConnection();
 

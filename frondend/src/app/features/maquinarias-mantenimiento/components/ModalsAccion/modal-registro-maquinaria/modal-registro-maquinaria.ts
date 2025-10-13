@@ -124,7 +124,10 @@ constructor(private fb: FormBuilder,
 
     const fechaStr = this.formularioRegistroMaq.value.fecha;
     const [dd, mm, yyyy] = fechaStr.split('/').map(Number);
-    const fechaObj = new Date(yyyy, mm - 1, dd);
+    const fechaObj = new Date(yyyy, mm - 1, dd).toISOString();
+    //const fechaUTC = new Date(Date.UTC(yyyy, mm - 1, dd)).toISOString();//como utc
+    //const fechaLocal = new Date(yyyy, mm - 1, dd); // hora local 00:00
+
 
 
       const request: RegistroMaquinariaDto = {

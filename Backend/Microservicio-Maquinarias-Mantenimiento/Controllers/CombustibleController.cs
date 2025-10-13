@@ -63,11 +63,9 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
       
 
         public async Task<ActionResult<PagRespuestaDto<ConCombustibleDto>>> GetPagConCombustibleCTRL(
-        int page = 1,
-        int pageSize = 5,
-        string searchTerm = "")
+        int page = 1, int pageSize = 5, string searchTerm = "", DateTime? fechaInicio = null, DateTime? fechaFin = null)
         {
-            var respuesta = await _service.PagConCombustibleSER(page, pageSize, searchTerm);
+            var respuesta = await _service.PagConCombustibleSER(page, pageSize, searchTerm, fechaInicio, fechaFin);
 
 
             if (respuesta.Registros == null || !respuesta.Registros.Any())

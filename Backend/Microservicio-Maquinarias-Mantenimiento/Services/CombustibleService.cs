@@ -69,9 +69,9 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
 
         public async Task<PagRespuestaDto<ConCombustibleDto>> PagConCombustibleSER(int page,
        int pageSize,
-       string searchTerm)
+       string searchTerm, DateTime? fechaInicio , DateTime? fechaFin )
         {
-            return await _repository.ListPagConCombustible(page,pageSize,searchTerm);
+            return await _repository.ListPagConCombustible(page,pageSize,searchTerm,fechaInicio , fechaFin );
         }
 
         }

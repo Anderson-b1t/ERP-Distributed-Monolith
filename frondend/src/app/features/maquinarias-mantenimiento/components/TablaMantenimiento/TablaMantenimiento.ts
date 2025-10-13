@@ -1,7 +1,7 @@
 import { environment } from '@/src/environments/environment';
-import { Component, inject } from '@angular/core';
+import { Component, inject, ViewChild } from '@angular/core';
 import { MensajeService } from '../../services/eventos.service';
-import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDateStruct, NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { take } from 'rxjs';
@@ -14,17 +14,19 @@ import { MantenimientoService } from '../../services/mantenimiento.service';
   styleUrl: './TablaMantenimiento.css'
 })
 export class TablaMantenimiento {
+  @ViewChild('dpInicio', { static: false }) dpInicio!: any;
+  @ViewChild('dpFin', { static: false }) dpFin!: any;
 
 
-//varaibles
+
 private endpoint: string = environment.apiURL;
 bienSeleccionado: any = null; 
 
 busquedaPor = '';
 numPagina = 1;
 tamPaginado = 5;
-fechaInicio="";
-fechaFin="";
+fechaInicio: NgbDateStruct | null = null;//a
+fechaFin: NgbDateStruct | null = null;//a
 
 
 ////-------Servicios inyectados----////
@@ -96,6 +98,84 @@ formatDDMMYYYY(fecha: string | Date): string {
   const mm = String(date.getMonth() + 1).padStart(2, '0');
   const yyyy = date.getFullYear();
   return `${dd}/${mm}/${yyyy}`;
+}
+
+
+
+  // Método para actualizar las fechas seleccionadas
+  onDateRangeChange() {
+    console.log('Fecha inicio:', this.fechaInicio, 'Fecha fin:', this.fechaFin);
+
+    // Detectamos si al menos un input tiene fecha
+    const hayFechaInicio = !!this.fechaInicio;
+    const hayFechaFin = !!this.fechaFin;
+
+    if (!hayFechaInicio && !hayFechaFin) {
+      // Ambos vacíos → recargamos todos los registros
+      console.log('Ambas fechas borradas → recargando tabla completa');
+      this._servicioMantenimiento.fechaInicio = null;
+      this._servicioMantenimiento.fechaFin = null;
+      this._servicioMantenimiento.NumPagina= 1;
+      this.cargarDatos();
+      return;
+    }
+
+    // Si solo uno de los campos está vacío, usamos la fecha que hay
+    // o dejamos null para que el backend ignore ese filtro
+    this._servicioMantenimiento.fechaInicio = hayFechaInicio ? this.fechaInicio : null;
+    this._servicioMantenimiento.fechaFin = hayFechaFin ? this.fechaFin : null;
+
+    this._servicioMantenimiento.NumPagina = 1;
+    this.cargarDatos();
+  }
+
+    // En tu componente
+  formatDate(date: NgbDateStruct | Date | string | null): string {
+    if (!date) return '';
+
+    // Si es string, convertir a Date
+    if (typeof date === 'string') {
+      date = new Date(date);
+    }
+
+    // Si es NgbDateStruct
+    if ('day' in date && 'month' in date && 'year' in date) {
+      const day = String(date.day).padStart(2, '0');
+      const month = String(date.month).padStart(2, '0');
+      return `${day}/${month}/${date.year}`;
+    }
+
+    // Si es Date
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
+
+
+
+    onInputClear() {
+    // Si ambos campos están vacíos, recarga la tabla completa
+    if (!this.fechaInicio && !this.fechaFin) {
+      this._servicioMantenimiento.fechaInicio = null;
+      this._servicioMantenimiento.fechaFin = null;
+      this._servicioMantenimiento.NumPagina= 1;
+      this.cargarDatos();
+    }
+  }
+
+  limpiarFecha() {
+  // 🔹 Reinicia las variables locales
+  this.fechaInicio = null;
+  this.fechaFin = null;
+
+  // 🔹 También reinicia las del servicio, para evitar filtros activos
+  this._servicioMantenimiento.fechaInicio = null;
+  this._servicioMantenimiento.fechaFin = null;
+
+  // 🔹 Reinicia a la primera página
+  this._servicioMantenimiento.NumPagina = 1;
+  this.cargarDatos();
 }
 
 }

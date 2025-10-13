@@ -4,6 +4,7 @@ import { Injectable } from "@angular/core";
 import { MensajeService } from "./eventos.service";
 import { BehaviorSubject, catchError, of, switchMap, tap, throwError } from "rxjs";
 import { ConCombustibleDto, RegConCombustibleDto} from "../Dto/ConCombustibleDto";
+import { NgbDateStruct } from "@ng-bootstrap/ng-bootstrap";
 
 
 @Injectable({
@@ -14,6 +15,9 @@ export class ConCombustibleService {
   public BusquedaPor: string = '';
   public NumPagina: number = 1;
   public TamPaginado: number = 5;
+
+  fechaInicio: NgbDateStruct | null = null;
+  fechaFin: NgbDateStruct | null = null;
 
   //endpoints
   private endpoint: string = environment.apiURL;
@@ -46,14 +50,33 @@ export class ConCombustibleService {
  getRegistrosPaginadosConCombustible(
   NumPagina: number,
   TamPaginado: number,
-  BusquedaPor: string
+  BusquedaPor: string,
+  fechaInicio:NgbDateStruct | null,   // opcional, formato "YYYY-MM-DD"
+  fechaFin: NgbDateStruct  | null      // opcional, formato "YYYY-MM-DD"
 ) {
   this._loading.next(true);
 
+      // ✅ CORREGIDO: Convertimos NgbDateStruct → string (YYYY-MM-DD)
+    const formatoFecha = (f: NgbDateStruct | null): string =>
+      f ? `${f.year}-${String(f.month).padStart(2, '0')}-${String(f.day).padStart(2, '0')}` : '';
+
+    const params = new URLSearchParams({
+      page: NumPagina.toString(),
+      pageSize: TamPaginado.toString(),
+      searchTerm: BusquedaPor || '',
+      fechaInicio: formatoFecha(fechaInicio),
+      fechaFin: formatoFecha(fechaFin)
+    });
+
+        // ✅ CORREGIDO:
+    const url = `${this.Urlbase}?${params.toString()}`;
+
+
   return this.http
-    .get<{ registros: ConCombustibleDto[]; total: number }>(
-      `${this.Urlbase}?page=${NumPagina}&pageSize=${TamPaginado}&searchTerm=${encodeURIComponent(BusquedaPor)}`
-    )
+    // .get<{ registros: ConCombustibleDto[]; total: number }>(
+    //   `${this.Urlbase}?page=${NumPagina}&pageSize=${TamPaginado}&searchTerm=${encodeURIComponent(BusquedaPor)}`
+    // )
+    .get<{ registros: ConCombustibleDto[]; total: number }>(url)
     .pipe(
       tap((res) => {
         this._listPagConCombustible.next(res.registros ?? []); // siempre array

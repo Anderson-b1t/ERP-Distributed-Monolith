@@ -133,6 +133,8 @@ export class ModalAsignacionComb implements OnInit {
             this.cdr.detectChanges();
           }
         },
+        onMonthChange: () => this.actualizarInputParcial(fp),
+        onYearChange: () => this.actualizarInputParcial(fp),
       });
 
       this.fpInstances[index] = fp;
@@ -167,4 +169,25 @@ export class ModalAsignacionComb implements OnInit {
     });
   }
 
+
+      private actualizarInputParcial(fp: any): void {
+    // Tomamos el día actual, si no hay fecha usamos 1
+    const day = this.fechaActual ? this.fechaActual.getDate() : 1;
+
+    // Creamos nueva fecha con mes/año seleccionados y día actual
+    const fechaParcial = new Date(fp.currentYear, fp.currentMonth, day);
+
+    // Actualizamos this.fechaActual
+    this.fechaActual = fechaParcial;
+
+    // Actualizamos el formulario en dd/mm/yyyy
+    this.formularioRegConComb.patchValue({ fecha: this.formatDDMMYYYY(fechaParcial) });
+
+    // Opcional: actualizar visualmente Flatpickr sin triggerChange infinito
+    if (!fp.selectedDates.length) {
+      fp.setDate(fechaParcial, false); // false = no dispara onChange de nuevo
+    }
+
+    this.cdr.detectChanges();
+  }
 }

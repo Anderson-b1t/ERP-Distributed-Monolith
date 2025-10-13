@@ -10,8 +10,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services.IServices
     Task<IEnumerable<CombustibleDto>> SoloListadoCombustibleSER();
     Task<int> CreateRegConCombustibleSER(RegConCombustibleDto dto, string user);
      Task<PagRespuestaDto<ConCombustibleDto>> PagConCombustibleSER(int page,
-int pageSize,
-string searchTerm);
+           int pageSize, string searchTerm, DateTime? fechaInicio, DateTime? fechaFi);
     }
 
 }
