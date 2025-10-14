@@ -222,4 +222,15 @@
     </form>
 
   </div>
+
+  <!-- Botones de exportación -->
+<div class="d-flex gap-2 mb-3 justify-content-end">
+  <button class="btn btn-danger btn-sm" (click)="exportarPDF()">
+    <i class="bi bi-file-earmark-pdf"></i> Descargar PDF
+  </button>
+  <button class="btn btn-success btn-sm" (click)="exportarExcel()">
+    <i class="bi bi-file-earmark-excel"></i> Descargar Excel
+  </button>
+</div>
+
 </div>

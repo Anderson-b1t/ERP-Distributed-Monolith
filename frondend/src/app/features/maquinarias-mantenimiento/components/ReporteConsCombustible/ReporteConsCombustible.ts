@@ -6,6 +6,10 @@ import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbDateStruct, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
+//para impresion
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+
 @Component({
   selector: 'app-ReporteConsCombustible',
   imports: [AsyncPipe, NgbModule, FormsModule],
@@ -35,6 +39,7 @@ loading$ = this._consCombustibleService.loading$;
 constructor(){}
    ngOnInit() {   
       this.cargarDatos();
+
     }
 
   // -------- Métodos cargar datos -------- //
@@ -89,9 +94,6 @@ formatDDMMYYYY(fecha: string | Date): string {
   const yyyy = date.getFullYear();
   return `${dd}/${mm}/${yyyy}`;
 }
-
-
-
 
 
   // Método para actualizar las fechas seleccionadas
@@ -170,5 +172,149 @@ formatDDMMYYYY(fecha: string | Date): string {
   this.cargarDatos();
 }
 
+///////////////////////////
+// Métodos para exportar //
+///////////////////////////
+
+private buildFileName(ext = 'pdf'): string {
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2, '0');
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const yyyy = now.getFullYear();
+  return `Consumo Combustible ${dd}-${mm}-${yyyy}.${ext}`;
+}
+
+async exportarPDF(): Promise<void> {
+  try {
+    const response: any = await this.reportesConsCombus$.pipe(take(1)).toPromise();
+    const data = Array.isArray(response) ? response : response?.data ?? [];
+
+    if (!data || data.length === 0) {
+      this._mensajeService.info('No hay registros para exportar.');
+      return;
+    }
+
+    const doc = new jsPDF({
+      orientation: 'landscape',
+      unit: 'pt',
+      format: 'a4',
+    });
+
+    const head = [['#', 'Maquina', 'ID Asignación', 'Combustible', 'Cantidad', 'Fecha', 'Ruta', 'Observaciones']];
+    const rows = data.map((r: any, idx: number) => [
+      String(idx + 1),
+      String(r.nombreMaquina ?? ''),
+      String(r.id_asignacion_bien ?? ''),
+      String(r.nombreCombustible ?? ''),
+      `${String(r.cantidadAsignada ?? '')} ${String(r.unidad ?? '')}`.trim(),
+      this.formatDDMMYYYY(r.fecha ?? ''),
+      String(r.ruta ?? ''),
+      String(r.observaciones ?? ''),
+    ]);
+
+    doc.setFontSize(14);
+    doc.text('Reportes consumo combustible', 40, 40);
+
+    autoTable(doc, {
+      head,
+      body: rows,
+      startY: 60,
+      styles: { fontSize: 9, cellPadding: 4 },
+      headStyles: { fillColor: [40, 40, 40], textColor: 255 },
+      columnStyles: {
+        0: { cellWidth: 30 },
+        4: { cellWidth: 80 },
+        5: { cellWidth: 70 },
+      },
+      didDrawPage: (dataArg: any) => {
+        const page = (doc as any).getNumberOfPages();
+        doc.setFontSize(8);
+        doc.text(
+          `Página ${page}`,
+          doc.internal.pageSize.getWidth() - 60,
+          doc.internal.pageSize.getHeight() - 10
+        );
+      },
+    });
+
+    doc.save(this.buildFileName('pdf'));
+    this._mensajeService.exito('PDF generado correctamente.');
+  } catch (err) {
+    console.error('Error exportando PDF:', err);
+    this._mensajeService.error('Error al generar PDF.');
+  }
+}
+
+
+async exportarExcel(): Promise<void> {
+  try {
+    const data = await this.reportesConsCombus$.pipe(take(1)).toPromise();
+
+    if (!data || data.length === 0) {
+      this._mensajeService.info('No hay registros para exportar.');
+      return;
+    }
+
+    // import dinámico de sheetjs (xlsx)
+    const XLSX = await import('xlsx');
+
+    // Mapea los datos a un arreglo de objetos plano (columnas legibles como encabezados)
+    const worksheetData = data.map((r: any, idx: number) => ({
+      '#': ((this._consCombustibleService.NumPagina - 1) * (this._consCombustibleService.TamPaginado || 5)) + idx + 1,
+      'Maquina': r.nombreMaquina ?? '',
+      'ID Asignacion bien': r.id_asignacion_bien ?? '',
+      'Combustible': r.nombreCombustible ?? '',
+      'Cantidad': r.cantidadAsignada ?? '',
+      'Unidad': r.unidad ?? '',
+      'Fecha': this.formatDDMMYYYY(r.fecha ?? ''),
+      'Ruta': r.ruta ?? '',
+      'Observaciones': r.observaciones ?? ''
+    }));
+
+    // convertir a worksheet
+    const ws = XLSX.utils.json_to_sheet(worksheetData, { header: ['#','Maquina','ID Asignacion bien','Combustible','Cantidad','Unidad','Fecha','Ruta','Observaciones'] });
+
+    // ajustar anchos de columna simples (opcional)
+    const wsCols = [
+      { wch: 6 },  // #
+      { wch: 20 }, // Maquina
+      { wch: 16 }, // ID
+      { wch: 16 }, // Combustible
+      { wch: 12 }, // Cantidad
+      { wch: 8 },  // Unidad
+      { wch: 14 }, // Fecha
+      { wch: 30 }, // Ruta
+      { wch: 40 }  // Observaciones
+    ];
+    (ws as any)['!cols'] = wsCols;
+
+    // workbook
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Consumo');
+
+    // escribir como arraybuffer
+    const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+
+    // crear blob y descargar
+    const blob = new Blob([wbout], { type: 'application/octet-stream' });
+
+    // descargar: usamos enlace temporal (no necesita file-saver)
+    const filename = this.buildFileName('xlsx');
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+
+    this._mensajeService.exito('Excel generado correctamente.');
+
+  } catch (err) {
+    console.error('Error exportando Excel', err);
+    this._mensajeService.error('Error al generar Excel.');
+  }
+}
 
 }
