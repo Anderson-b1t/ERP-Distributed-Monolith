@@ -97,6 +97,72 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
         }
 
 
+        // ===========================
+        // 📂 Repositorio
+        // ===========================
+        public async Task<IEnumerable<MantenimientoDto>> GetMantenimientosFiltradosParaExportarREPO(
+            string searchTerm,
+            DateTime? fechaInicio,
+            DateTime? fechaFin)
+        {
+            using var conexion = _context.CreateConnection();
+
+            // 🔹 Query sin paginación — solo filtrado
+            var sql = @"
+        SELECT 
+            m.Id_mantenimiento,
+            m.Id_maquina,
+            b.Nombre AS NombreMaquina,
+            m.Fecha,
+            m.Tipo,
+            m.Descripcion,
+            m.Costo,
+            m.Id_responsable,
+            e.Nombres AS NombreResponsable
+        FROM dbo.Mantenimiento m
+        INNER JOIN dbo.Bienes b ON m.Id_maquina = b.Id_bienes
+        INNER JOIN dbo.Empleados e ON m.Id_responsable = e.Id_empleado
+        WHERE
+            (b.Nombre LIKE '%' + @SearchTerm + '%' OR e.Nombres LIKE '%' + @SearchTerm + '%')
+            AND (@FechaInicio IS NULL OR m.Fecha >= @FechaInicio)
+            AND (@FechaFin IS NULL OR m.Fecha <= @FechaFin)
+        ORDER BY m.Fecha DESC;
+    ";
+
+            var mantenimientos = (await conexion.QueryAsync<MantenimientoDto>(
+                sql,
+                new
+                {
+                    SearchTerm = string.IsNullOrWhiteSpace(searchTerm) ? "" : searchTerm,
+                    FechaInicio = fechaInicio,
+                    FechaFin = fechaFin
+                }
+            )).ToList();
+
+            // 🔹 Cargar detalles (repuestos) asociados
+            if (mantenimientos.Any())
+            {
+                var ids = mantenimientos.Select(m => m.Id_mantenimiento).ToList();
+
+                var detalles = await conexion.QueryAsync<DetalleMantenimientoDto>(@"
+            SELECT 
+                d.Id_detalle, 
+                d.Id_mantenimiento, 
+                d.Id_bien_repuesto, 
+                b.Nombre AS NombreRepuesto, 
+                d.Cantidad
+            FROM DetalleMantenimiento d
+            INNER JOIN Bienes b ON d.Id_bien_repuesto = b.Id_bienes
+            WHERE d.Id_mantenimiento IN @Ids", new { Ids = ids });
+
+                foreach (var m in mantenimientos)
+                {
+                    m.Detalles = detalles.Where(d => d.Id_mantenimiento == m.Id_mantenimiento).ToList();
+                }
+            }
+
+            return mantenimientos;
+        }
 
 
     }

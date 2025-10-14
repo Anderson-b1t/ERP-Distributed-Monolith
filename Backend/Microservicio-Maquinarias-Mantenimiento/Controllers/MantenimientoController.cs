@@ -45,6 +45,15 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
             return newId;
         }
 
+        [HttpGet("exportar")]
+        public async Task<ActionResult<IEnumerable<MantenimientoDto>>> GetMantenimientosFiltradosParaExportar(
+            string searchTerm = "",
+            DateTime? fechaInicio = null,
+            DateTime? fechaFin = null)
+        {
+            var registros = await _service.GetMantenimientosFiltradosParaExportarSER(searchTerm, fechaInicio, fechaFin);
+            return Ok(registros);
+        }
 
     }
 }

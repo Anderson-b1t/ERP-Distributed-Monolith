@@ -7,6 +7,13 @@ import { FormsModule } from '@angular/forms';
 import { take } from 'rxjs';
 import { MantenimientoService } from '../../services/mantenimiento.service';
 
+//para impresion
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
+
 @Component({
   selector: 'app-TablaMantenimiento',
   imports: [AsyncPipe, NgbModule, FormsModule],
@@ -177,6 +184,343 @@ formatDDMMYYYY(fecha: string | Date): string {
   this._servicioMantenimiento.NumPagina = 1;
   this.cargarDatos();
 }
+
+
+// // ✅ Exportar PDF (todas las páginas filtradas)
+// async exportarPDF(): Promise<void> {
+//   try {
+//     // 🔹 Traemos todos los registros filtrados directamente desde el servicio
+// const response = await firstValueFrom(
+//   this._servicioMantenimiento.getRegistrosFiltradosMantenimiento(
+//     this.busquedaPor,
+//     this.fechaInicio,
+//     this.fechaFin
+//   )
+// );
+
+//     const data = Array.isArray(response) ? response : response?.data ?? [];
+
+//     if (!data || data.length === 0) {
+//       this._servicioMensaje.info('No hay mantenimientos para exportar.');
+//       return;
+//     }
+
+//     const doc = new jsPDF({
+//       orientation: 'landscape',
+//       unit: 'pt',
+//       format: 'a4',
+//     });
+
+//     doc.setFontSize(14);
+//     doc.text('📋 Reporte de Mantenimientos', 40, 40);
+
+//     const head = [['#', 'Máquina', 'Fecha', 'Tipo', 'Descripción', 'Responsable', 'Repuesto', 'Cantidad']];
+
+//     const body: any[] = [];
+//     data.forEach((r: any, i: number) => {
+//       if (r.detalles && r.detalles.length > 0) {
+//         r.detalles.forEach((d: any, j: number) => {
+//           body.push([
+//             j === 0 ? String(i + 1) : '',
+//             j === 0 ? String(r.nombreMaquina ?? '') : '',
+//             j === 0 ? this.formatDDMMYYYY(r.fecha ?? '') : '',
+//             j === 0 ? String(r.tipo ?? '') : '',
+//             j === 0 ? String(r.descripcion ?? '') : '',
+//             j === 0 ? String(r.nombreResponsable ?? '') : '',
+//             String(d.nombreRepuesto ?? ''),
+//             String(d.cantidad ?? ''),
+//           ]);
+//         });
+//       } else {
+//         body.push([
+//           String(i + 1),
+//           String(r.nombreMaquina ?? ''),
+//           this.formatDDMMYYYY(r.fecha ?? ''),
+//           String(r.tipo ?? ''),
+//           String(r.descripcion ?? ''),
+//           String(r.nombreResponsable ?? ''),
+//           '—',
+//           '—',
+//         ]);
+//       }
+//     });
+
+//     autoTable(doc, {
+//       head,
+//       body,
+//       startY: 60,
+//       styles: { fontSize: 9, cellPadding: 4 },
+//       headStyles: { fillColor: [40, 40, 40], textColor: 255 },
+//       columnStyles: {
+//         0: { cellWidth: 25 },
+//         1: { cellWidth: 90 },
+//         2: { cellWidth: 60 },
+//         3: { cellWidth: 70 },
+//         4: { cellWidth: 120 },
+//         5: { cellWidth: 90 },
+//         6: { cellWidth: 130 }, // repuesto más ancho
+//         7: { cellWidth: 50 },
+//       },
+//       didDrawPage: (dataArg: any) => {
+//         const page = (doc as any).getNumberOfPages();
+//         doc.setFontSize(8);
+//         doc.text(
+//           `Página ${page}`,
+//           doc.internal.pageSize.getWidth() - 60,
+//           doc.internal.pageSize.getHeight() - 10
+//         );
+//       },
+//     });
+
+//     doc.save(`Reporte_Mantenimientos_${new Date().toLocaleDateString('es-PE')}.pdf`);
+//     this._servicioMensaje.exito('PDF generado correctamente.');
+//   } catch (err) {
+//     console.error('Error exportando PDF:', err);
+//     this._servicioMensaje.error('Error al generar PDF.');
+//   }
+// }
+
+
+// // ✅ Exportar Excel (todas las páginas filtradas + ancho automático)
+// async exportarExcel(): Promise<void> {
+//   try {
+//     const response: any = await this._servicioMantenimiento
+//       .getRegistrosFiltradosMantenimiento(
+//         this.busquedaPor,
+//         this.fechaInicio,
+//         this.fechaFin
+//       )
+//       .pipe(take(1))
+//       .toPromise();
+
+//     const data = Array.isArray(response) ? response : response?.data ?? [];
+
+//     if (!data || data.length === 0) {
+//       this._servicioMensaje.info('No hay mantenimientos para exportar.');
+//       return;
+//     }
+
+//     const exportData: any[] = [];
+//     data.forEach((r: any, i: number) => {
+//       if (r.detalles && r.detalles.length > 0) {
+//         r.detalles.forEach((d: any, j: number) => {
+//           exportData.push({
+//             '#': j === 0 ? i + 1 : '',
+//             'Máquina': j === 0 ? r.nombreMaquina ?? '' : '',
+//             'Fecha': j === 0 ? this.formatDDMMYYYY(r.fecha ?? '') : '',
+//             'Tipo': j === 0 ? r.tipo ?? '' : '',
+//             'Descripción': j === 0 ? r.descripcion ?? '' : '',
+//             'Responsable': j === 0 ? r.nombreResponsable ?? '' : '',
+//             'Repuesto': d.nombreRepuesto ?? '',
+//             'Cantidad': d.cantidad ?? '',
+//           });
+//         });
+//       } else {
+//         exportData.push({
+//           '#': i + 1,
+//           'Máquina': r.nombreMaquina ?? '',
+//           'Fecha': this.formatDDMMYYYY(r.fecha ?? ''),
+//           'Tipo': r.tipo ?? '',
+//           'Descripción': r.descripcion ?? '',
+//           'Responsable': r.nombreResponsable ?? '',
+//           'Repuesto': '—',
+//           'Cantidad': '—',
+//         });
+//       }
+//     });
+
+//     const worksheet = XLSX.utils.json_to_sheet(exportData);
+
+//     // 🔹 Calcular ancho automático de columnas
+//     const colWidths = Object.keys(exportData[0]).map((key) => {
+//       const maxLen = Math.max(
+//         key.length,
+//         ...exportData.map((row) => String(row[key] ?? '').length)
+//       );
+//       return { wch: Math.min(maxLen + 5, 60) }; // límite 60 chars máx
+//     });
+//     worksheet['!cols'] = colWidths;
+
+//     const workbook = XLSX.utils.book_new();
+//     XLSX.utils.book_append_sheet(workbook, worksheet, 'Mantenimientos');
+
+//     const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+//     const blob = new Blob([excelBuffer], {
+//       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8',
+//     });
+
+//     const nombreArchivo = `Reporte_Mantenimientos_${new Date().toLocaleDateString('es-PE')}.xlsx`;
+//     saveAs(blob, nombreArchivo);
+
+//     this._servicioMensaje.exito('Excel generado correctamente.');
+//   } catch (err) {
+//     console.error('Error exportando Excel:', err);
+//     this._servicioMensaje.error('Error al generar Excel.');
+//   }
+// }
+async exportarPDF(): Promise<void> {
+  try {
+    // ✅ Simple: tu servicio ya devuelve Promise
+    const data: any = await this._servicioMantenimiento.getRegistrosFiltradosMantenimiento(
+      this.busquedaPor,
+      this.fechaInicio,
+      this.fechaFin
+    );
+
+    if (!data || data.length === 0) {
+      this._servicioMensaje.info('No hay mantenimientos para exportar.');
+      return;
+    }
+
+    const doc = new jsPDF({
+      orientation: 'landscape',
+      unit: 'pt',
+      format: 'a4',
+    });
+
+    doc.setFontSize(14);
+    doc.text('Reporte de Mantenimientos', 40, 40);
+
+    const head = [['#', 'Máquina', 'Fecha', 'Tipo', 'Descripción', 'Responsable', 'Repuesto', 'Cantidad']];
+    const body: any[] = [];
+
+    data.forEach((r: any, i: number) => {
+      if (r.detalles && r.detalles.length > 0) {
+        r.detalles.forEach((d: any, j: number) => {
+          body.push([
+            j === 0 ? String(i + 1) : '',
+            j === 0 ? String(r.nombreMaquina ?? '') : '',
+            j === 0 ? this.formatDDMMYYYY(r.fecha ?? '') : '',
+            j === 0 ? String(r.tipo ?? '') : '',
+            j === 0 ? String(r.descripcion ?? '') : '',
+            j === 0 ? String(r.nombreResponsable ?? '') : '',
+            String(d.nombreRepuesto ?? ''),
+            String(d.cantidad ?? ''),
+          ]);
+        });
+      } else {
+        body.push([
+          String(i + 1),
+          String(r.nombreMaquina ?? ''),
+          this.formatDDMMYYYY(r.fecha ?? ''),
+          String(r.tipo ?? ''),
+          String(r.descripcion ?? ''),
+          String(r.nombreResponsable ?? ''),
+          '—',
+          '—',
+        ]);
+      }
+    });
+
+    autoTable(doc, {
+      head,
+      body,
+      startY: 60,
+      styles: { fontSize: 9, cellPadding: 4 },
+      headStyles: { fillColor: [40, 40, 40], textColor: 255 },
+      columnStyles: {
+        0: { cellWidth: 25 },
+        1: { cellWidth: 90 },
+        2: { cellWidth: 60 },
+        3: { cellWidth: 70 },
+        4: { cellWidth: 120 },
+        5: { cellWidth: 90 },
+        6: { cellWidth: 130 },
+        7: { cellWidth: 50 },
+      },
+      didDrawPage: (dataArg: any) => {
+        const pageNumber = dataArg.pageNumber;
+        const totalPages = (doc as any).internal.getNumberOfPages();
+        doc.setFontSize(8);
+        doc.text(
+          `Página ${pageNumber} de ${totalPages}`,
+          doc.internal.pageSize.getWidth() - 100,
+          doc.internal.pageSize.getHeight() - 10
+        );
+      },
+    });
+
+    doc.save(`Reporte_Mantenimientos_${new Date().toLocaleDateString('es-PE')}.pdf`);
+    this._servicioMensaje.exito('PDF generado correctamente.');
+  } catch (err) {
+    console.error('Error exportando PDF:', err);
+    this._servicioMensaje.error('Error al generar PDF.');
+  }
+}
+async exportarExcel(): Promise<void> {
+  try {
+    // ✅ Igual: tu servicio ya devuelve Promise
+    const data: any = await this._servicioMantenimiento.getRegistrosFiltradosMantenimiento(
+      this.busquedaPor,
+      this.fechaInicio,
+      this.fechaFin
+    );
+
+    if (!data || data.length === 0) {
+      this._servicioMensaje.info('No hay mantenimientos para exportar.');
+      return;
+    }
+
+    const exportData: any[] = [];
+    data.forEach((r: any, i: number) => {
+      if (r.detalles && r.detalles.length > 0) {
+        r.detalles.forEach((d: any, j: number) => {
+          exportData.push({
+            '#': j === 0 ? i + 1 : '',
+            'Máquina': j === 0 ? r.nombreMaquina ?? '' : '',
+            'Fecha': j === 0 ? this.formatDDMMYYYY(r.fecha ?? '') : '',
+            'Tipo': j === 0 ? r.tipo ?? '' : '',
+            'Descripción': j === 0 ? r.descripcion ?? '' : '',
+            'Responsable': j === 0 ? r.nombreResponsable ?? '' : '',
+            'Repuesto': d.nombreRepuesto ?? '',
+            'Cantidad': d.cantidad ?? '',
+          });
+        });
+      } else {
+        exportData.push({
+          '#': i + 1,
+          'Máquina': r.nombreMaquina ?? '',
+          'Fecha': this.formatDDMMYYYY(r.fecha ?? ''),
+          'Tipo': r.tipo ?? '',
+          'Descripción': r.descripcion ?? '',
+          'Responsable': r.nombreResponsable ?? '',
+          'Repuesto': '—',
+          'Cantidad': '—',
+        });
+      }
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+
+    // ✅ Ajuste automático de ancho de columnas
+    const colWidths = Object.keys(exportData[0]).map((key) => {
+      const maxLen = Math.max(
+        key.length,
+        ...exportData.map((row) => String(row[key] ?? '').length)
+      );
+      return { wch: Math.min(maxLen + 5, 60) };
+    });
+    worksheet['!cols'] = colWidths;
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Mantenimientos');
+
+    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([excelBuffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8',
+    });
+
+    const nombreArchivo = `Reporte_Mantenimientos_${new Date().toLocaleDateString('es-PE')}.xlsx`;
+    saveAs(blob, nombreArchivo);
+
+    this._servicioMensaje.exito('Excel generado correctamente.');
+  } catch (err) {
+    console.error('Error exportando Excel:', err);
+    this._servicioMensaje.error('Error al generar Excel.');
+  }
+}
+
+
 
 }
 

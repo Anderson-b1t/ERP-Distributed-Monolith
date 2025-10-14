@@ -23,5 +23,12 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
             // Aquí podrías agregar validaciones adicionales
             return await _repository.CreateRegMantenimientoREPO(dto, user);
         }
+        public async Task<IEnumerable<MantenimientoDto>> GetMantenimientosFiltradosParaExportarSER(
+             string searchTerm, DateTime? fechaInicio, DateTime? fechaFin)
+        {
+            var registros = await _repository.GetMantenimientosFiltradosParaExportarREPO(searchTerm, fechaInicio, fechaFin);
+            return registros;
+        }
+
     }
 }

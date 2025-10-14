@@ -2,7 +2,7 @@ import { environment } from '@/src/environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { MensajeService } from './eventos.service';
-import { BehaviorSubject, catchError, tap, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, firstValueFrom, tap, throwError } from 'rxjs';
 
 import { MantenimientoDto, RegistroMantenimientoDto } from '../Dto/MantenimientoDto';
 import { NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
@@ -100,4 +100,42 @@ createRegistoMantenimiento(dto: RegistroMantenimientoDto) {
   );
 }
   
+
+
+
+  // ==========================================================
+  // 📋 FILTRADOS (para exportar PDF / Excel)
+  // ==========================================================
+  async getRegistrosFiltradosMantenimiento(
+    BusquedaPor: string = '',
+    fechaInicio: NgbDateStruct | null,
+    fechaFin: NgbDateStruct | null
+  ) {
+    // 🔹 Convertimos fechas
+    const formatoFecha = (f: NgbDateStruct | null): string =>
+      f
+        ? `${f.year}-${String(f.month).padStart(2, '0')}-${String(f.day).padStart(2, '0')}`
+        : '';
+
+    const params = new URLSearchParams({
+      searchTerm: BusquedaPor || '',
+      fechaInicio: formatoFecha(fechaInicio),
+      fechaFin: formatoFecha(fechaFin),
+    });
+
+    const url = `${this.Urlbase}/exportar?${params.toString()}`;
+
+    try {
+      const response = await firstValueFrom(
+        this.http
+          .get<MantenimientoDto[]>(url)
+          .pipe(catchError((err) => throwError(() => err)))
+      );
+
+      return response;
+    } catch (err) {
+      this.mensaje.error('Error al obtener mantenimientos filtrados');
+      throw err;
+    }}
+
 }
