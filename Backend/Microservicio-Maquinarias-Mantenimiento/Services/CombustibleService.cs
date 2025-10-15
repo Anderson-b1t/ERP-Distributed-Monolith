@@ -74,5 +74,12 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
             return await _repository.ListPagConCombustible(page,pageSize,searchTerm,fechaInicio , fechaFin );
         }
 
+        public async Task<IEnumerable<ConCombustibleDto>> GetConCombustibleFiltradosParaExportarSER(
+     string searchTerm, DateTime? fechaInicio, DateTime? fechaFin)
+        {
+            var registros = await _repository.GetConCombustibleFiltradosParaExportarREPO(searchTerm, fechaInicio, fechaFin);
+            return registros;
         }
+
+    }
 }
