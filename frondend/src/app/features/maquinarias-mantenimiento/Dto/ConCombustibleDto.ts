@@ -13,17 +13,19 @@ observaciones?:string;
 
 export interface ConCombustibleDto {
   idConCombustible: number;
-  id_maquina: number;
+  id_Maquina: number;
   nombreMaquina: string;          // 👈 NUEVO
-  id_asignacion_bien: number;
-  id_combustible: number;
+  id_Asignacion_Bien: number;
+  id_Combustible: number;
   nombreCombustible: string;      // 👈 NUEVO
   unidad: string;                 // 👈 NUEVO
   cantidadAsignada: number;
   fecha: string;
   ruta?: string;
   observaciones?: string;
+  nombreEmpleadoActual?:string;
 }
+
 
 
 export interface RegConCombustibleDto{

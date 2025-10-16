@@ -55,6 +55,7 @@
         public DateTime Fecha { get; set; }
         public string? Ruta { get; set; }
         public string? Observaciones { get; set; }
+        public string? NombreEmpleadoActual { get; set; }
     }
 
 

@@ -16,7 +16,7 @@
               name="searchTerm"
               [value]="busquedaPor"
               (input)="onSearch($event)"
-              placeholder="Buscar por Maquina o Combustible" />
+              placeholder="Buscar por Maquina o Resposable" />
 
             <!-- Estados de búsqueda -->
             @if (loading$ | async) {
@@ -130,7 +130,8 @@
               <tr>
                 <th scope="col">#</th>
                 <th scope="col" sortable="maquina">Maquina</th>
-                <th scope="col" sortable="asigancion bien">ID Asigancion bien</th>
+                <!-- <th scope="col" sortable="asigancion bien">ID Asigancion bien</th> -->
+                <th scope="col" sortable="asigancion bien">Responsable/Maquina</th> 
                 <th scope="col" sortable="combustible">Combustible</th>
                 <th scope="col" sortable="cantidad Asiganda">Cantidad Asiganda</th>
                 <th scope="col" sortable="fecha">Fecha</th>
@@ -144,7 +145,10 @@
                 <tr style="cursor: pointer">
                   <th scope="row">{{ getNumeroItemSeguro(i)}}</th>
                   <td>{{ repo.nombreMaquina}}</td>
-                  <td>{{ repo.id_asignacion_bien}}</td>
+                 <td> @if(repo.id_Asignacion_Bien!=0 ){
+                    {{repo.nombreEmpleadoActual}}
+                  }@else{ No asignado}
+                  </td>
                   <td>{{ repo.nombreCombustible}}</td>
                  <td>{{ repo.cantidadAsignada }} {{ repo.unidad }}</td>
                   <td>{{ formatDDMMYYYY(repo.fecha)}}</td>

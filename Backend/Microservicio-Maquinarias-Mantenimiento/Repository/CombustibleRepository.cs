@@ -72,36 +72,41 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
             return nuevoId;
 
         }
-
         public async Task<PagRespuestaDto<ConCombustibleDto>> ListPagConCombustible(
-     int page,
-     int pageSize,
-     string searchTerm,
-     DateTime? fechaInicio,
-     DateTime? fechaFin)
+    int page,
+    int pageSize,
+    string searchTerm,
+    DateTime? fechaInicio,
+    DateTime? fechaFin)
         {
             using var conexion = _context.CreateConnection();
 
             var query = @"
-    -- 1️⃣ Consulta principal optimizada sin JOINs ni búsqueda por ruta/observaciones
+    -- 1️⃣ Consulta principal con LEFT JOIN a empleado actual
     SELECT 
         c.IdConCombustible,
-        c.id_maquina,
+        c.id_maquina AS Id_Maquina,
         c.NombreMaquina,
-        ISNULL(c.id_asignacion_bien, 0) AS id_asignacion_bien,
-        c.id_combustible,
+        ISNULL(c.id_asignacion_bien, 0) AS Id_Asignacion_Bien,
+        c.id_combustible AS Id_Combustible,
         c.NombreCombustible,
         c.Unidad,
         c.CantidadAsignada,
         c.Fecha,
         c.Ruta,
-        c.Observaciones
+        c.Observaciones,
+        -- 👇 nuevo campo derivado
+        ISNULL(e.nombres + ' ' + e.apellidos, '') AS NombreEmpleadoActual
     FROM dbo.ConsumoCombustible c
+    LEFT JOIN dbo.asignar_bien ab ON ab.id_asignacion_bien = c.id_asignacion_bien
+    LEFT JOIN dbo.empleados e ON e.id_empleado = ab.id_empleado
     WHERE
         (
             @searchTerm IS NULL 
             OR c.NombreMaquina LIKE '%' + @searchTerm + '%'
             OR c.NombreCombustible LIKE '%' + @searchTerm + '%'
+            OR e.nombres LIKE '%' + @searchTerm + '%'
+            OR e.apellidos LIKE '%' + @searchTerm + '%'
         )
         AND (
             (@fechaInicio IS NULL AND @fechaFin IS NULL)
@@ -115,11 +120,15 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
     -- 2️⃣ Contar total de registros (sin paginar)
     SELECT COUNT(*)
     FROM dbo.ConsumoCombustible c
+    LEFT JOIN dbo.asignar_bien ab ON ab.id_asignacion_bien = c.id_asignacion_bien
+    LEFT JOIN dbo.empleados e ON e.id_empleado = ab.id_empleado
     WHERE
         (
             @searchTerm IS NULL 
             OR c.NombreMaquina LIKE '%' + @searchTerm + '%'
             OR c.NombreCombustible LIKE '%' + @searchTerm + '%'
+            OR e.nombres LIKE '%' + @searchTerm + '%'
+            OR e.apellidos LIKE '%' + @searchTerm + '%'
         )
         AND (
             (@fechaInicio IS NULL AND @fechaFin IS NULL)
@@ -150,59 +159,6 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
 
 
 
-        //    public async Task<PagRespuestaDto<ConCombustibleDto>> ListPagConCombustible2(
-        //        int page, int pageSize, string searchTerm, DateTime? fechaInicio , DateTime? fechaFin)
-        //    {
-        //        using var conexion = _context.CreateConnection();
-
-        //        var query = @"
-        //-- 1. Obtener los registros paginados
-        //SELECT 
-        //    c.IdConCombustible,
-        //    c.id_maquina,
-        //    c.id_asignacion_bien,
-        //    c.id_combustible,
-        //    c.CantidadAsignada,
-        //    CONVERT(varchar(10), c.Fecha, 105) AS Fecha, -- formato YYYY-MM-DD
-        //    c.Ruta,
-        //    c.Observaciones
-        //FROM dbo.ConsumoCombustible c
-        //WHERE (@searchTerm IS NULL OR 
-        //       c.Ruta LIKE '%' + @searchTerm + '%' OR
-        //       c.Observaciones LIKE '%' + @searchTerm + '%' OR
-        //       CAST(c.id_combustible AS NVARCHAR) LIKE '%' + @searchTerm + '%')
-        //ORDER BY c.Fecha DESC
-        //OFFSET (@offset) ROWS
-        //FETCH NEXT (@pageSize) ROWS ONLY;
-
-        //-- 2. Contar total de registros
-        //SELECT COUNT(*) 
-        //FROM dbo.ConsumoCombustible c
-        //WHERE (@searchTerm IS NULL OR 
-        //       c.Ruta LIKE '%' + @searchTerm + '%' OR
-        //       c.Observaciones LIKE '%' + @searchTerm + '%' OR
-        //       CAST(c.id_combustible AS NVARCHAR) LIKE '%' + @searchTerm + '%');
-        //";
-
-        //        var multi = await conexion.QueryMultipleAsync(query, new
-        //        {
-        //            searchTerm = string.IsNullOrWhiteSpace(searchTerm) ? null : searchTerm,
-        //            offset = (page - 1) * pageSize,
-        //            pageSize
-        //        });
-
-        //        var registros = (await multi.ReadAsync<ConCombustibleDto>()).ToList();
-        //        var total = await multi.ReadSingleAsync<int>();
-
-        //        return new PagRespuestaDto<ConCombustibleDto>
-        //        {
-        //            Registros = registros,
-        //            Total = total
-        //        };
-        //    }
-
-
-
         public async Task<IEnumerable<ConCombustibleDto>> GetConCombustibleFiltradosParaExportarREPO(
             string searchTerm,
             DateTime? fechaInicio,
@@ -211,32 +167,37 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
             using var conexion = _context.CreateConnection();
 
             var query = @"
-        SELECT 
-            c.IdConCombustible,
-            c.id_maquina,
-            c.NombreMaquina,
-            ISNULL(c.id_asignacion_bien, 0) AS id_asignacion_bien,
-            c.id_combustible,
-            c.NombreCombustible,
-            c.Unidad,
-            c.CantidadAsignada,
-            c.Fecha,
-            c.Ruta,
-            c.Observaciones
-        FROM dbo.ConsumoCombustible c
-        WHERE
-            (
-                @searchTerm IS NULL 
-                OR c.NombreMaquina LIKE '%' + @searchTerm + '%'
-                OR c.NombreCombustible LIKE '%' + @searchTerm + '%'
-            )
-            AND (
-                (@fechaInicio IS NULL AND @fechaFin IS NULL)
-                OR (@fechaInicio IS NOT NULL AND @fechaFin IS NULL AND c.Fecha >= @fechaInicio)
-                OR (@fechaInicio IS NULL AND @fechaFin IS NOT NULL AND c.Fecha <= @fechaFin)
-                OR (@fechaInicio IS NOT NULL AND @fechaFin IS NOT NULL AND c.Fecha BETWEEN @fechaInicio AND @fechaFin)
-            )
-        ORDER BY c.IdConCombustible DESC;";
+    SELECT 
+        c.IdConCombustible,
+        c.id_maquina AS Id_Maquina,
+        c.NombreMaquina,
+        ISNULL(c.id_asignacion_bien, 0) AS Id_Asignacion_Bien,
+        c.id_combustible AS Id_Combustible,
+        c.NombreCombustible,
+        c.Unidad,
+        c.CantidadAsignada,
+        c.Fecha,
+        c.Ruta,
+        c.Observaciones,
+        ISNULL(e.nombres + ' ' + e.apellidos, '') AS NombreEmpleadoActual
+    FROM dbo.ConsumoCombustible c
+    LEFT JOIN dbo.asignar_bien ab ON ab.id_asignacion_bien = c.id_asignacion_bien
+    LEFT JOIN dbo.empleados e ON e.id_empleado = ab.id_empleado
+    WHERE
+        (
+            @searchTerm IS NULL 
+            OR c.NombreMaquina LIKE '%' + @searchTerm + '%'
+            OR c.NombreCombustible LIKE '%' + @searchTerm + '%'
+            OR e.nombres LIKE '%' + @searchTerm + '%'
+            OR e.apellidos LIKE '%' + @searchTerm + '%'
+        )
+        AND (
+            (@fechaInicio IS NULL AND @fechaFin IS NULL)
+            OR (@fechaInicio IS NOT NULL AND @fechaFin IS NULL AND c.Fecha >= @fechaInicio)
+            OR (@fechaInicio IS NULL AND @fechaFin IS NOT NULL AND c.Fecha <= @fechaFin)
+            OR (@fechaInicio IS NOT NULL AND @fechaFin IS NOT NULL AND c.Fecha BETWEEN @fechaInicio AND @fechaFin)
+        )
+    ORDER BY c.IdConCombustible DESC;";
 
             var registros = await conexion.QueryAsync<ConCombustibleDto>(query, new
             {
@@ -247,7 +208,6 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
 
             return registros;
         }
-
 
 
     }
