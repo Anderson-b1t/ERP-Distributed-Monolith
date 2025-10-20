@@ -6,6 +6,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { Spanish } from 'flatpickr/dist/l10n/es';
 import flatpickr from 'flatpickr';
 import { RegistroMaquinariaDto } from '../../../Dto/MaquinariaDto';
+import { environment } from '@/src/environments/environment';
 
 
 
@@ -22,6 +23,9 @@ export class ModalEditarMaquina implements OnInit{
   @ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef>;
 
   fpInstance: any;
+
+  private endpoint: string = environment.apiURL;
+  private readonly DEFAULT_IMG = `${this.endpoint}/uploadsBien/ImagenBien/c46cd71a-4ade-43bd-b1c1-6b01fab928a6.png`;
 
   fpInstances: flatpickr.Instance[] = [];
   formularioRegistroMaq: FormGroup;
@@ -200,5 +204,9 @@ constructor(private fb: FormBuilder,
     if (this.fileInput) this.fileInput.nativeElement.value = '';
     this.cdr.detectChanges();
   }
+
+  getImagenUrl(path: string | null | undefined): string {
+  return (!path || path.trim() === '') ? this.DEFAULT_IMG : `https://localhost:7264${path}`;
+}
 
 }

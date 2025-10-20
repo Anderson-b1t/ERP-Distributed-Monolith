@@ -204,16 +204,74 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 
 
 
+        //[HttpPost("upload-photo/{id}")]
+        //public async Task<IActionResult> SubirFoto(int id, IFormFile foto)
+        //{
+        //    if (foto == null || foto.Length == 0)
+        //        return BadRequest("La imagen es requerida.");
+
+        //    var fileName = $"{Guid.NewGuid()}{Path.GetExtension(foto.FileName)}";
+        //    var filePath = Path.Combine("wwwroot/uploadsBien/ImagenBien", fileName);
+        //    Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+
+        //    using (var stream = new FileStream(filePath, FileMode.Create))
+        //    {
+        //        await foto.CopyToAsync(stream);
+        //    }
+
+        //    var fotoUrl = $"/uploadsBien/ImagenBien/{fileName}";
+
+        //    // Llamada al nuevo método del service
+        //    await _service.UpdateFotoAsync(id, fotoUrl);
+
+        //    return Ok(new { message = "Foto subida correctamente", url = fotoUrl });
+        //}
         [HttpPost("upload-photo/{id}")]
-        public async Task<IActionResult> SubirFoto(int id, IFormFile foto)
+        public async Task<IActionResult> SubirFoto(
+    int id,
+    IFormFile? foto,
+    [FromForm] string? accion = null)
         {
+            var uploadPath = Path.Combine("wwwroot", "uploadsBien", "ImagenBien");
+            Directory.CreateDirectory(uploadPath);
+
+            // 🧹 NUEVO: Eliminar imagen
+            if (!string.IsNullOrEmpty(accion) && accion.Equals("eliminar", StringComparison.OrdinalIgnoreCase))
+            {
+                // Buscar cualquier archivo que contenga el ID en el nombre o cualquier imagen del bien
+                var existingFiles = Directory.GetFiles(uploadPath)
+                    .Where(f => Path.GetFileNameWithoutExtension(f).Contains(id.ToString()))
+                    .ToList();
+
+                foreach (var file in existingFiles)
+                {
+                    try { System.IO.File.Delete(file); } catch { /* ignorar */ }
+                }
+
+                // Actualizamos la base de datos (set imagen = null)
+                await _service.UpdateFotoAsync(id, null);
+
+                return Ok(new { message = "Imagen eliminada correctamente" });
+            }
+
+            // 🖼️ MODO ORIGINAL: compatibilidad total
             if (foto == null || foto.Length == 0)
                 return BadRequest("La imagen es requerida.");
 
-            var fileName = $"{Guid.NewGuid()}{Path.GetExtension(foto.FileName)}";
-            var filePath = Path.Combine("wwwroot/uploadsBien/ImagenBien", fileName);
-            Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
+            var fileName = $"{id}_{Guid.NewGuid()}{Path.GetExtension(foto.FileName)}";
+            var filePath = Path.Combine(uploadPath, fileName);
 
+            // Si ya existía una imagen anterior, la reemplazamos (buscando físicamente)
+            var oldFiles = Directory.GetFiles(uploadPath)
+                .Where(f => Path.GetFileNameWithoutExtension(f).Contains(id.ToString()))
+                .ToList();
+
+            foreach (var old in oldFiles)
+            {
+                try { System.IO.File.Delete(old); } catch { /* ignorar */ }
+            }
+
+            // Guardar nueva imagen
             using (var stream = new FileStream(filePath, FileMode.Create))
             {
                 await foto.CopyToAsync(stream);
@@ -221,11 +279,12 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 
             var fotoUrl = $"/uploadsBien/ImagenBien/{fileName}";
 
-            // Llamada al nuevo método del service
+            // Actualizar BD con la nueva ruta
             await _service.UpdateFotoAsync(id, fotoUrl);
 
             return Ok(new { message = "Foto subida correctamente", url = fotoUrl });
         }
+
 
 
 

@@ -29,8 +29,8 @@ namespace Microservicio_Inventarios_Bienes.Repository.IRepository
               List<int>? listaCategorias = null
           );
 
-        Task<bool> UpdateFotoAsync(int id, string fotoUrl);
-
+        //Task<bool> UpdateFotoAsync(int id, string fotoUrl);
+        Task<bool> UpdateFotoAsync(int id, string? fotoUrl);
         Task<IEnumerable<Guid>> ObtenerLotesAsync();
 
 

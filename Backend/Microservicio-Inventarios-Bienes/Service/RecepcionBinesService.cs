@@ -103,14 +103,26 @@ namespace Microservicio_Inventarios_Bienes.Service
 
 
 
-        public async Task<bool> UpdateFotoAsync(int id, string Imagen)
+        //public async Task<bool> UpdateFotoAsync(int id, string Imagen)
+        //{
+        //    var actualizado = await _repository.UpdateFotoAsync(id, Imagen);
+        //    if (!actualizado)
+        //        throw new KeyNotFoundException("El empleado que intentas actualizar no existe ❌");
+
+        //    return true;
+        //}
+
+        public async Task<bool> UpdateFotoAsync(int id, string? imagen)
         {
-            var actualizado = await _repository.UpdateFotoAsync(id, Imagen);
+            var actualizado = await _repository.UpdateFotoAsync(id, imagen);
+
             if (!actualizado)
-                throw new KeyNotFoundException("El empleado que intentas actualizar no existe ❌");
+                throw new KeyNotFoundException("El bien que intentas actualizar no existe ❌");
 
             return true;
         }
+
+
 
 
         public async Task<RecepcionBinesDto> RegistrarMasivoAsync(IFormFile file, string usuario)

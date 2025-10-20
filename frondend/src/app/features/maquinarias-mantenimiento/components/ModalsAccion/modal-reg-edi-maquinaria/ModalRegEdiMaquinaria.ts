@@ -16,6 +16,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { Spanish } from 'flatpickr/dist/l10n/es';
 import flatpickr from 'flatpickr';
 import { RegistroMaquinariaDto } from '../../../Dto/MaquinariaDto';
+import { environment } from '@/src/environments/environment';
 
 @Component({
   selector: 'app-ModalRegEdiMaquinaria',
@@ -30,6 +31,9 @@ export class ModalRegEdiMaquinaria implements OnInit {
   @ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef>;
 
   fpInstance: any;
+
+    private endpoint: string = environment.apiURL;
+    private readonly DEFAULT_IMG = `${this.endpoint}/uploadsBien/ImagenBien/c46cd71a-4ade-43bd-b1c1-6b01fab928a6.png`;
 
   fpInstances: flatpickr.Instance[] = [];
   formularioRegistroMaq: FormGroup;
@@ -48,7 +52,8 @@ export class ModalRegEdiMaquinaria implements OnInit {
       marca: ['', [Validators.maxLength(50)]],
       codigo: ['', [Validators.maxLength(50)]],
       descripcion: [{ value: null, disabled: true }],
-      imagenBase64: [null],
+      // imagenBase64: [null],
+      imagenBase64: [undefined],
       idAlmacen: [1, Validators.required],
       precioUnitario: [0,[Validators.required, Validators.min(0.01), Validators.pattern(/^\d+(\.\d{1,2})?$/)],],
       observacion: [{ value: null, disabled: true }],
@@ -128,7 +133,7 @@ export class ModalRegEdiMaquinaria implements OnInit {
           marca: res.marca,
           codigo: res.codigo,
           descripcion: res.descripcion,
-          imagenBase64: res.imagen ?? null,
+          imagenBase64:this.getImagenUrl(res.imagen),//verificar
           idAlmacen: res.idAlmacen,
           precioUnitario: res.precioUnitario ?? 0,
           observacion: res.observacion,
@@ -191,6 +196,9 @@ export class ModalRegEdiMaquinaria implements OnInit {
   //revisar
   onFileSelected(event: any): void {
     const file = event.target.files[0];
+    //verificar
+    if (!file) return;
+    //
     if (file) {
       if (!file.type.startsWith('image/')) {
         this._mensaje.error('Solo se permiten archivos de imagen');
@@ -214,10 +222,16 @@ export class ModalRegEdiMaquinaria implements OnInit {
     this.cdr.detectChanges();
   }
 
+
   private formatDDMMYYYY(fecha: Date): string {
     const dd = String(fecha.getDate()).padStart(2, '0');
     const mm = String(fecha.getMonth() + 1).padStart(2, '0');
     const yyyy = fecha.getFullYear();
     return `${dd}/${mm}/${yyyy}`;
   }
+
+
+    getImagenUrl(path: string | null | undefined): string {
+  return (!path || path.trim() === '') ? this.DEFAULT_IMG : `https://localhost:7264${path}`;
+}
 }

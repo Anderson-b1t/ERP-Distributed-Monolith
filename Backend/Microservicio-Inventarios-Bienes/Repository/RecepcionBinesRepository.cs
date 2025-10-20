@@ -424,15 +424,24 @@ namespace Microservicio_Inventarios_Bienes.Repository
 
 
 
-        public async Task<bool> UpdateFotoAsync(int id, string imagen)
+        //public async Task<bool> UpdateFotoAsync(int id, string imagen)
+        //{
+        //    var query = "UPDATE bienes SET imagen = @Imagen WHERE id_bienes = @Id";
+
+        //    using var connection = _context.CreateConnection();
+        //    var affectedRows = await connection.ExecuteAsync(query, new { Imagen = imagen, Id = id });
+        //    return affectedRows > 0;
+        //}
+
+        public async Task<bool> UpdateFotoAsync(int id, string? imagen)
         {
-            var query = "UPDATE bienes SET imagen = @Imagen WHERE id_bienes = @Id";
+            const string query = @"UPDATE bienes SET imagen = @Imagen WHERE id_bienes = @Id";
 
             using var connection = _context.CreateConnection();
-            var affectedRows = await connection.ExecuteAsync(query, new { Imagen = imagen, Id = id });
-            return affectedRows > 0;
-        }
+            var filas = await connection.ExecuteAsync(query, new { Imagen = imagen, Id = id });
 
+            return filas > 0;
+        }
 
 
 

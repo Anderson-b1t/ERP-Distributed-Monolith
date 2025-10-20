@@ -29,7 +29,8 @@ namespace Microservicio_Inventarios_Bienes.Service.IService
 
 
         Task UpdateAsync(int idBien, UpdateRecepcionBinesDto dto, int idCategoria, int idAlmacen, string usuario);
-        Task<bool> UpdateFotoAsync(int id, string Imagen);
+        Task<bool> UpdateFotoAsync(int id, string? Imagen);
+        //Task<bool> UpdateFotoAsync(int id, string Imagen);
         Task RevertirLoteAsync(Guid idLote, string usuario);
         Task<RecepcionBinesDto> RegistrarMasivoAsync(IFormFile file, string usuario);
         Task<IEnumerable<Guid>> ObtenerLotesAsync();
