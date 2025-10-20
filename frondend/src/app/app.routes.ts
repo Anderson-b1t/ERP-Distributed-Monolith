@@ -191,6 +191,12 @@ export const routes: Routes = [
               import(
                 './features/maquinarias-mantenimiento/components/ReporteConsCombustible/ReporteConsCombustible'
               ).then((m) => m.ReporteConsCombustible),
+          },{
+            path: 'reporteAsignacionMaquina',
+            loadComponent: () =>
+              import(
+                './features/maquinarias-mantenimiento/components/ReporteAsignacionMaquinas/RepoAsignacionMaquina'
+              ).then((m) => m.ReporteAsigMaquina),
           },
         ],
       },

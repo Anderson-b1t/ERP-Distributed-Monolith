@@ -11,6 +11,8 @@ import { FormsModule } from '@angular/forms';
 import { environment } from '@/src/environments/environment';
 import { MaquinariaDto } from '../../Dto/MaquinariaDto';
 import { ModalRegistroMantenimiento } from '../ModalsAccion/modal-registro-mantenimiento/modal-registro-mantenimiento';
+import { ModalEditarMaquina } from '../ModalsAccion/modal-editar-maquinaria/modal-editar-maquinaria';
+import { ModalRegEdiMaquinaria } from '../ModalsAccion/modal-reg-edi-maquinaria/ModalRegEdiMaquinaria';
 
 
 
@@ -156,11 +158,6 @@ AsignarCombustible(maquina: MaquinariaDto) {
   }
 
 
-  // OPTIMIZAR 
-Editar(id_repuesto?:number){
-
-
-}
 DarDeBaja(id_repuesto?:number){
 
 
@@ -197,5 +194,45 @@ RealizarMantenimiento(maquina: MaquinariaDto) {
     },
     () => {} // Cancelado → no hacer nada
   );}
+
+
+  EditarMaquinaria(id:number) {
+  const modalRef = this.modalService.open(ModalEditarMaquina, {
+    size: 'md',
+    backdrop: 'static',
+  });
+
+  modalRef.componentInstance.id = id ?? null;
+
+  modalRef.result.then(
+    (result) => {
+      if (result === 'guardar') {
+        this.cargarDatos(); // Refresca la tabla principal solo si guardó
+      }
+    },
+    () => {} // Cancelado → no hacer nada
+  );
+}
+
+
+abrirModalMaquinaria(id?: number) {
+  const modalRef = this.modalService.open(ModalRegEdiMaquinaria, {
+    size: 'lg',
+    backdrop: 'static',
+  });
+
+  // Si tiene id → editar; si no → registrar
+  modalRef.componentInstance.id = id ?? null;
+
+  modalRef.result.then(
+    (resultado) => {
+      if (resultado === 'guardar') {
+        this.cargarDatos(); // 🔁 Refresca tabla
+      }
+    },
+    () => {} // Si cancela, no hace nada
+  );
+}
+
 
 }

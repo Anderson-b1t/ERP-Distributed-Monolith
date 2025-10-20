@@ -130,4 +130,33 @@ createBienMaquina(dto: RegistroMaquinariaDto) {
 }
 
 
+// Obtener una maquinaria por su ID
+getMaquinariaById(id: number) {
+  this._loading.next(true);
+
+  return this.http.get<RegistroMaquinariaDto>(`${this.Urlbase}/${id}`).pipe(
+    tap((res) => {
+      this._loading.next(false);
+      if (!res) {
+        this.mensaje.info(`No se encontró la maquinaria con ID ${id}`);
+      }
+    }),
+    catchError((err) => {
+      this._loading.next(false);
+      this.mensaje.error('Error al obtener los datos de la maquinaria');
+      return throwError(() => err);
+    })
+  );
+}
+// ✅ Actualizar maquinaria existente
+updateMaquinaria(id: number, dto: RegistroMaquinariaDto) {
+  return this.http.put(`${this.Urlbase}/${id}`, dto).pipe(
+    tap(() => this.mensaje.exito('Maquinaria actualizada correctamente')),
+    catchError((err) => {
+      this.mensaje.error('Error al actualizar la maquinaria');
+      return throwError(() => err);
+    })
+  );
+}
+
 }

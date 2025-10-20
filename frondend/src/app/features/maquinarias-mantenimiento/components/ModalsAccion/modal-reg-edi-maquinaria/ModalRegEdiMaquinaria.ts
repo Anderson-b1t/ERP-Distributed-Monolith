@@ -1,0 +1,223 @@
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  inject,
+  OnInit,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+  ViewEncapsulation,
+} from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MensajeService } from '../../../services/eventos.service';
+import { ServicioMaquinaria } from '../../../services/Maquinaria.service';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { Spanish } from 'flatpickr/dist/l10n/es';
+import flatpickr from 'flatpickr';
+import { RegistroMaquinariaDto } from '../../../Dto/MaquinariaDto';
+
+@Component({
+  selector: 'app-ModalRegEdiMaquinaria',
+  imports: [ReactiveFormsModule],
+  templateUrl: './ModalRegEdiMaquinaria.html',
+  styleUrl: './ModalRegEdiMaquinaria.css',
+  encapsulation: ViewEncapsulation.None,
+})
+export class ModalRegEdiMaquinaria implements OnInit {
+  @ViewChild('fileInput') fileInput!: any;
+  @ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef;
+  @ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef>;
+
+  fpInstance: any;
+
+  fpInstances: flatpickr.Instance[] = [];
+  formularioRegistroMaq: FormGroup;
+  fechaActual: Date = new Date();
+
+  id: number | null = null; // ✅ Recibido desde el padre
+  esEdicion: boolean = false;
+
+  private _servicio = inject(ServicioMaquinaria);
+  private _mensaje = inject(MensajeService);
+  private cdr = inject(ChangeDetectorRef);
+
+  constructor(private fb: FormBuilder, public activeModal: NgbActiveModal) {
+    this.formularioRegistroMaq = this.fb.group({
+      nombre: ['', [Validators.required, Validators.maxLength(100)]],
+      marca: ['', [Validators.maxLength(50)]],
+      codigo: ['', [Validators.maxLength(50)]],
+      descripcion: [{ value: null, disabled: true }],
+      imagenBase64: [null],
+      idAlmacen: [1, Validators.required],
+      precioUnitario: [0,[Validators.required, Validators.min(0.01), Validators.pattern(/^\d+(\.\d{1,2})?$/)],],
+      observacion: [{ value: null, disabled: true }],
+      fecha: [this.formatDDMMYYYY(this.fechaActual), Validators.required],
+    });
+  }
+
+  ngOnInit(): void {
+    if (this.id && this.id > 0) {
+      this.esEdicion = true;
+      this.cargarMaquinaria(this.id);
+    }
+  }
+
+
+    ngAfterViewInit(): void {
+      this.fechaInputs.forEach((input, index) => {
+        const fp = flatpickr(input.nativeElement, {
+          allowInput: true,
+          static: true,
+          dateFormat: 'd/m/Y', 
+          locale: Spanish,
+          defaultDate: this.fechaActual,
+          onChange: (selectedDates: Date[]) => {
+            if (selectedDates.length > 0) {
+              this.fechaActual = selectedDates[0];
+              this.formularioRegistroMaq.patchValue({ fecha: this.formatDDMMYYYY(this.fechaActual)});
+              this.cdr.detectChanges();
+            }
+          },
+          onMonthChange: () => this.actualizarInputParcial(fp),
+          onYearChange: () => this.actualizarInputParcial(fp),
+        });
+  
+        this.fpInstances[index] = fp;
+      });
+    }
+
+        private actualizarInputParcial(fp: any): void {
+    // Tomamos el día actual, si no hay fecha usamos 1
+    const day = this.fechaActual ? this.fechaActual.getDate() : 1;
+
+    // Creamos nueva fecha con mes/año seleccionados y día actual
+    const fechaParcial = new Date(fp.currentYear, fp.currentMonth, day);
+
+    // Actualizamos this.fechaActual
+    this.fechaActual = fechaParcial;
+
+    // Actualizamos el formulario en dd/mm/yyyy
+    this.formularioRegistroMaq.patchValue({ fecha: this.formatDDMMYYYY(fechaParcial) });
+
+    // Opcional: actualizar visualmente Flatpickr sin triggerChange infinito
+    if (!fp.selectedDates.length) {
+      fp.setDate(fechaParcial, false); // false = no dispara onChange de nuevo
+    }
+
+    this.cdr.detectChanges();
+  }
+
+
+    abrirCalendario(index = 0): void {
+    if (this.fpInstances[index]) {
+      this.fpInstances[index].open();
+    }
+  }
+
+  private cargarMaquinaria(id: number): void {
+    this._servicio.getMaquinariaById(id).subscribe({
+      next: (res) => {
+        if (!res) return;
+
+        // 🧠 Convertir fecha ISO a dd/mm/yyyy si existe
+        let fechaConvertida = this.formatDDMMYYYY(new Date(res.fecha ?? new Date()));
+
+        this.formularioRegistroMaq.patchValue({
+          nombre: res.nombre,
+          marca: res.marca,
+          codigo: res.codigo,
+          descripcion: res.descripcion,
+          imagenBase64: res.imagen ?? null,
+          idAlmacen: res.idAlmacen,
+          precioUnitario: res.precioUnitario ?? 0,
+          observacion: res.observacion,
+          fecha: fechaConvertida,
+        });
+
+        if (res.descripcion) this.formularioRegistroMaq.get('descripcion')?.enable();
+
+        this.cdr.detectChanges();
+      },
+      error: () => this._mensaje.error('Error al cargar datos de la maquinaria'),
+    });
+  }
+
+  registrarBien() {
+    const fechaStr = this.formularioRegistroMaq.value.fecha;
+    const [dd, mm, yyyy] = fechaStr.split('/').map(Number);
+    const fechaObj = new Date(yyyy, mm - 1, dd).toISOString();
+
+    const request: RegistroMaquinariaDto = {
+      nombre: this.formularioRegistroMaq.value.nombre,
+      marca: this.formularioRegistroMaq.value.marca || null,
+      codigo: this.formularioRegistroMaq.value.codigo || null,
+      descripcion: this.formularioRegistroMaq.value.descripcion || null,
+      imagen: this.formularioRegistroMaq.value.imagenBase64 ?? null,
+      idAlmacen: this.formularioRegistroMaq.value.idAlmacen ?? 1,
+      precioUnitario: this.formularioRegistroMaq.value.precioUnitario,
+      observacion: this.formularioRegistroMaq.value.descripcion || null,
+      fecha: fechaObj,
+    };
+
+    if (this.esEdicion && this.id) {
+      // ✅ Actualizar
+      this._servicio.updateMaquinaria(this.id, request).subscribe({
+        next: () => this.activeModal.close('guardar'),
+        error: (err) => console.error('Error al actualizar maquinaria:', err),
+      });
+    } else {
+      // ✅ Registrar nuevo
+      this._servicio.createBienMaquina(request).subscribe({
+        next: () => this.activeModal.close('guardar'),
+        error: (err) => console.error('Error al registrar bien:', err),
+      });
+    }
+  }
+
+  toggleDescripcion(event: Event) {
+    const checked = (event.target as HTMLInputElement).checked;
+    const control = this.formularioRegistroMaq.get('descripcion');
+    if (checked) {
+      control?.enable();
+      if (!control?.value) control?.setValue('');
+    } else {
+      control?.setValue(null);
+      control?.disable();
+    }
+  }
+
+
+  //revisar
+  onFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      if (!file.type.startsWith('image/')) {
+        this._mensaje.error('Solo se permiten archivos de imagen');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.formularioRegistroMaq.patchValue({ imagenBase64: reader.result as string });
+        // this.formularioRegistroMaq.get('imagenBase64')?.markAsDirty();
+        // this.formularioRegistroMaq.markAsDirty();
+        this.cdr.detectChanges();
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  limpiarImagen(): void {
+    this.formularioRegistroMaq.patchValue({ imagenBase64: null });
+    if (this.fileInput) this.fileInput.nativeElement.value = '';
+    this.cdr.detectChanges();
+  }
+
+  private formatDDMMYYYY(fecha: Date): string {
+    const dd = String(fecha.getDate()).padStart(2, '0');
+    const mm = String(fecha.getMonth() + 1).padStart(2, '0');
+    const yyyy = fecha.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+}

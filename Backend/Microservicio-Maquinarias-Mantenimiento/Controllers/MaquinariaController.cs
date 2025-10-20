@@ -65,6 +65,44 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
             return newId;
         }
 
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<RegistroMaquinariaDto>> GetMaquinariaByIdCTRL(int id)
+        {
+            if (id <= 0)
+                return BadRequest("El ID debe ser mayor que cero.");
+
+            var maquinaria = await _service.GetMaquinariaByIdSER(id);
+
+            if (maquinaria == null)
+                return NotFound($"No se encontró maquinaria con ID {id}");
+
+            return Ok(maquinaria);
+        }
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> UpdateMaquinariaCTRL(int id, [FromBody] RegistroMaquinariaDto dto)
+        {
+            if (id <= 0)
+                return BadRequest("El ID debe ser mayor que cero.");
+
+            if (dto == null)
+                return BadRequest("Los datos de la maquinaria son requeridos.");
+            var user = User.Identity?.Name ?? "Desconocido";
+            try
+            {
+                var actualizado = await _service.UpdateMaquinariaSER(id, dto,user);
+
+                if (!actualizado)
+                    return NotFound($"No se encontró maquinaria con ID {id}");
+
+                // ✅ Sin mensaje — solo confirmamos éxito
+                return Ok();
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Error interno del servidor: {ex.Message}");
+            }
+        }
 
 
 

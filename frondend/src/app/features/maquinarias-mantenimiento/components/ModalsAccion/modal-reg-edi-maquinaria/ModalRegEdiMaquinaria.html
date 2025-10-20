@@ -1,0 +1,114 @@
+<div class="modal-header">
+  <h4 class="modal-title">{{ esEdicion ? 'Editar maquinaria' : 'Registrar maquinaria' }}</h4>
+  <button type="button" class="btn-close" (click)="activeModal.dismiss('cerrar')"></button>
+</div>
+
+<div class="modal-body">
+  <form [formGroup]="formularioRegistroMaq" (ngSubmit)="registrarBien()">
+    <div class="mb-2">
+      <label>Nombre:</label>
+      <input type="text" formControlName="nombre" list="listaNombres" class="form-control" />
+    </div>
+
+    <div class="mb-2">
+      <label>Marca:</label>
+      <input type="text" formControlName="marca" list="listaMarca" class="form-control" />
+
+    </div>
+
+    <div class="mb-2">
+      <label>Código:</label>
+      <input type="text" formControlName="codigo" list="listaCodigo" class="form-control" />
+    </div>
+
+    <div class="mb-2">
+      <label>Precio:</label>
+      <input type="number" formControlName="precioUnitario" list="listaPrecio" class="form-control"  placeholder="Ingrese el precio unitario" />
+    </div>
+
+
+          <!-- Fecha -->
+    <div class="mb-2">
+        <label>Fecha:</label>
+        <div class="input-group">
+          <input
+            type="text"
+            formControlName="fecha"
+            #fechaInput
+            class="form-control"
+            placeholder="Seleccione una fecha"
+          />
+          <span class="input-group-text" style="cursor: pointer" (click)="abrirCalendario(0)"
+            ><i class="fas fa-calendar"></i
+          ></span>
+        </div>
+    </div>
+    
+    <!-- Imagen base64 -->
+    <!-- Input de imagen -->
+    <div class="mb-2">
+      <label>Imagen:</label>
+      <input
+        type="file"
+        class="form-control"
+        accept="image/*"
+        #fileInput
+        (change)="onFileSelected($event)"
+      />
+    </div>
+
+    <!-- Vista previa -->
+     @if(formularioRegistroMaq.get('imagenBase64')?.value){
+    <div class="mb-2" >
+      <label>Vista previa:</label>
+      <div class="d-flex align-items-center gap-2">
+        <img
+          [src]="formularioRegistroMaq.get('imagenBase64')?.value"
+          alt="Imagen seleccionada"
+          class="img-fluid rounded border"
+          style="max-height: 150px; object-fit: contain"
+        />
+      </div>
+
+      <div class="mb-2">
+        <!-- Botón para limpiar -->
+        <button type="button" class="btn btn-sm btn-danger" (click)="limpiarImagen()">
+          Quitar
+        </button>
+      </div>
+    </div>}
+<!-- 
+    <input type="hidden" formControlName="tipoMovimiento" /> -->
+
+
+    <!-- Checkbox para activar descripción -->
+    <div class="mb-2 form-check">
+      <input
+        type="checkbox"
+        class="form-check-input"
+        id="activarDescripcion"
+        (change)="toggleDescripcion($event)"
+      />
+      <label class="form-check-label" for="activarDescripcion">Agregar descripción</label>
+    </div>
+
+    <!-- Textarea de descripción -->
+    <div class="mb-2">
+      <label>Descripción:</label>
+      <textarea
+        formControlName="descripcion"
+        class="form-control"
+        [disabled]="formularioRegistroMaq.get('descripcion')?.disabled ?? true"
+      ></textarea>
+    </div>
+
+    <div class="modal-footer">
+    <button type="submit" class="btn btn-primary" [disabled]="formularioRegistroMaq.invalid">
+        {{ esEdicion ? 'Guardar cambios' : 'Registrar' }}
+    </button>
+    <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss('cancelar')">
+        Cancelar
+    </button>
+    </div>
+  </form>
+</div>

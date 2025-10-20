@@ -59,9 +59,9 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
             return newId;
         }
 
-        [HttpGet]
-      
 
+
+        [HttpGet]
         public async Task<ActionResult<PagRespuestaDto<ConCombustibleDto>>> GetPagConCombustibleCTRL(
         int page = 1, int pageSize = 5, string searchTerm = "", DateTime? fechaInicio = null, DateTime? fechaFin = null)
         {

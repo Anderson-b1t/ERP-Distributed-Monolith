@@ -79,5 +79,16 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
             return await _repository.CreateNuevaMaquinaria(dto,user);
         }
 
+        public async Task<RegistroMaquinariaDto?> GetMaquinariaByIdSER(int id)
+        {
+            return await _repository.GetMaquinariaByIdREPO(id);
+        }
+
+        public async Task<bool> UpdateMaquinariaSER(int id, RegistroMaquinariaDto dto,string user)
+        {
+            return await _repository.UpdateMaquinariaREPO(id, dto,user);
+        }
+
+
     }
 }

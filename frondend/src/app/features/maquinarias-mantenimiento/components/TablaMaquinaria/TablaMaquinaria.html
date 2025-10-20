@@ -30,7 +30,8 @@
 
           <!-- Botones de acción (derecha) -->
           <div class="d-flex gap-2">
-            <button type="button" class="btn btn-warning" (click)="RegistrarNuvaMaquina()">
+            <!-- <button type="button" class="btn btn-warning" (click)="RegistrarNuvaMaquina()"> -->
+            <button type="button" class="btn btn-warning" (click)="abrirModalMaquinaria()">
               + Agregar Maquina
             </button>
 
@@ -156,7 +157,7 @@
                           <div class="dropdown-divider"></div>
 
                           <!-- Editar -->
-                          <button ngbDropdownItem (click)="Editar(maq.id_bienes)" class="dropdown-item-custom">
+                          <button ngbDropdownItem (click)="abrirModalMaquinaria(maq.id_bienes)" class="dropdown-item-custom">
                             <i class="bi bi-pencil-square text-primary me-2"></i> Editar
                           </button>
                         </div>

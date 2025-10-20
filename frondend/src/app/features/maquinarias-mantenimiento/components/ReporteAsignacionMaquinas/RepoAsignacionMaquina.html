@@ -1,0 +1,241 @@
+<div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes">
+  <div>
+    <h5 style="text-align: center" class="fw-bold mb-3">📋 Reportes Asignacion Maquina</h5>
+    
+    <!-- FORMULARIO CENTRAL -->
+    <form>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <!-- Grupo de búsqueda (izquierda) -->
+          <div class="d-flex align-items-center gap-2">
+            <label class="fw-bold mb-0 me-2" for="table-complete-search">Buscar:</label>
+            <input
+              id="table-complete-search"
+              type="text"
+              class="form-control"
+              style="width: 300px;"
+              name="searchTerm"
+              [value]="busquedaPor"
+              (input)="onSearch($event)"
+              placeholder="Buscar por Maquina o Resposable" />
+
+            <!-- Estados de búsqueda -->
+            @if (loading$ | async) {
+              <span class="ms-2 text-muted">Buscando...</span>
+            } @else if (busquedaPor !== "") {
+              <button type="button" class="btn btn-outline-secondary btn-sm ms-2" (click)="clearSearch()">
+                <i class="bi bi-x-circle"></i> Limpiar
+              </button>
+            }
+          </div>
+          
+        <div class="calendar-container d-flex align-items-center gap-2">
+          <!-- Fecha inicio -->
+          <div class="input-group" style="width: 180px">
+            <input
+              class="form-control form-control-sm"
+              placeholder="Fecha de inicio"
+              ngbDatepicker
+              #dpInicio="ngbDatepicker"
+              [(ngModel)]="fechaInicio"
+              [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="onDateRangeChange()"
+              (input)="onInputClear()"
+              [value]="formatDate(fechaInicio)"
+            />
+            <button class="btn btn-outline-secondary btn-sm" (click)="dpInicio.toggle()">
+              <i class="bi bi-calendar"></i>
+            </button>
+          </div>
+
+          <!-- Fecha fin -->
+          <div class="input-group" style="width: 180px">
+            <input
+              class="form-control form-control-sm"
+              placeholder="Fecha de fin"
+              ngbDatepicker
+              #dpFin="ngbDatepicker"
+              [(ngModel)]="fechaFin"
+              [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="onDateRangeChange()"
+              (input)="onInputClear()"
+              [value]="formatDate(fechaFin)"
+            />
+            <button class="btn btn-outline-secondary btn-sm" (click)="dpFin.toggle()">
+              <i class="bi bi-calendar"></i>
+            </button>
+          </div>
+        </div>
+
+
+
+          <!-- Botones de acción (derecha) -->
+          <div class="d-flex gap-2">
+            <!-- <button type="button" class="btn btn-warning" (click)="RegistrarNuvaMaquina()"> -->
+                <button type="button" class="btn btn-warning" >
+              + Agregar Maquina
+            </button>
+
+
+            <div ngbDropdown (click)="$event.stopPropagation()" class="position-static">
+              <button type="button" class="btn btn-primary" ngbDropdownToggle>
+                <i class="bi bi-arrow-clockwise"></i> Filtros / búsqueda avanzada
+              </button>
+              <div ngbDropdownMenu class="dropdown-menu-custom">
+                <button ngbDropdownItem class="dropdown-item-custom">
+                  <i class="bi bi-check-circle-fill text-success me-2"></i> Estado activo
+                </button>
+                <div class="dropdown-divider"></div>
+
+                <button ngbDropdownItem class="dropdown-item-custom">
+                  <i class="bi bi-x-circle-fill text-danger me-2"></i> Estado inactivo
+                </button>
+                <div class="dropdown-divider"></div>
+
+                <button ngbDropdownItem class="dropdown-item-custom">
+                  <i class="bi bi-tools text-warning me-2"></i> Requieren mantenimiento
+                </button>
+                <div class="dropdown-divider"></div>
+
+                <button ngbDropdownItem class="dropdown-item-custom">
+                  <i class="bi bi-wrench-adjustable-circle text-primary me-2"></i> En mantenimiento
+                </button>
+                <div class="dropdown-divider"></div>
+
+                <button ngbDropdownItem class="dropdown-item-custom">
+                  <i class="bi bi-gear-wide-connected text-info me-2"></i> Trabajando
+                </button>
+              </div>
+
+             </div>
+
+
+          </div>
+        </div>
+
+      <!-- Indicador de carga -->
+      @if (loading$ | async) {
+        <div class="text-center my-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+          </div>
+          <p class="mt-2">Cargando maquinarias...</p>
+        </div>
+      }
+
+      <!-- Tabla -->
+      @if (!(loading$ | async)) {
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover">
+            <thead class="table-dark text-white">
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col" sortable="maquina">Maquina</th>
+                <!-- <th scope="col" sortable="asigancion bien">ID Asigancion bien</th> -->
+                <th scope="col" sortable="asigancion bien">Responsable/Maquina</th> 
+               
+                <th scope="col" sortable="cantidad Asiganda">Cantidad Asiganda</th>
+                <th scope="col" sortable="fecha">Fecha</th>
+                <th scope="col">Ruta</th> 
+                <th scope="col">Observaciones</th> 
+                <th scope="col">Opciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (repo of reportesAsignacionMaquina$  | async; track repo.id_historial; let i =$index ) { 
+                <tr style="cursor: pointer">
+                  <th scope="row">{{ getNumeroItemSeguro(i)}}</th>
+                  <td>{{ repo.nombre_bien}}</td>
+                 <td> @if(repo.id_asignacion_bien!=0 ){
+                    {{repo.nombre_empleado}}
+                  }@else{ No asignado}
+                  </td>
+                
+                 <td>{{ repo.nombre_almacen}} </td>
+                  <td>{{ formatDDMMYYYY(repo.fecha_asignacion)}}</td>
+                  <td>{{ formatDDMMYYYY(repo.fecha_devolucion)}}</td>
+                  <td>{{ repo.observacion}}</td>
+                  
+
+                  
+                  <td>
+                      <!-- DROPDOWN CORREGIDO -->
+                      <div ngbDropdown (click)="$event.stopPropagation()" class="position-static">
+                        <button type="button" class="btn btn-outline-primary btn-sm btn-acciones-custom" ngbDropdownToggle>
+                          Acciones
+                        </button>
+                        <div ngbDropdownMenu class="dropdown-menu-custom">
+
+
+                          <!-- Dar de baja -->
+                          <button ngbDropdownItem class="dropdown-item-custom">
+                            <i class="bi bi-trash-fill text-danger me-2"></i> Dar de baja
+                          </button>
+                          <div class="dropdown-divider"></div>
+
+                          <!-- Editar -->
+                          <button ngbDropdownItem class="dropdown-item-custom">
+                            <i class="bi bi-pencil-square text-primary me-2"></i> Editar
+                          </button>
+                        </div>
+                      </div>
+
+                  </td>
+                </tr>
+              }
+              
+              <!-- Mensaje cuando no hay registros -->
+              @if ((reportesAsignacionMaquina$  | async)?.length === 0) {
+                <tr>
+                  <td colspan="7" class="text-center py-4">
+                    <i class="bi bi-inbox display-4 text-muted d-block mb-2"></i>
+                    <span class="text-muted">No se encontraron Registros de maquinas</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Paginación y contador -->
+        <div class="d-flex justify-content-between p-2">
+          <ngb-pagination
+            [collectionSize]="(total$ | async) || 0"
+            [(page)]="numPagina"
+            [pageSize]="tamPaginado"
+            (pageChange)="cargarDatos()">
+          </ngb-pagination>
+
+          <!-- Contador de total -->
+          <span class="badge bg-light border text-dark py-1 px-2 align-self-center"
+                style="font-size: 0.875rem; min-width: 50px; display: inline-block">
+            Total Maquinas: {{ (total$ | async) ?? 0 }}
+          </span>
+
+          <!-- Selector de tamaño de página -->
+          <select
+            class="form-select"
+            style="width: auto"
+            name="pageSize"
+            [(ngModel)]="tamPaginado"
+            (ngModelChange)="cargarDatos()">
+            <option [ngValue]="5">5 por página</option>
+            <option [ngValue]="10">10 por página</option>
+            <option [ngValue]="20">20 por página</option>
+          </select>
+        </div>
+      }
+    </form>
+
+  </div>
+
+  <!-- Botones de exportación -->
+<div class="d-flex gap-2 mb-3 justify-content-end">
+  <button class="btn btn-danger btn-sm" (click)="exportarPDF()">
+    <i class="bi bi-file-earmark-pdf"></i> Descargar PDF
+  </button>
+  <button class="btn btn-success btn-sm" (click)="exportarExcel()">
+    <i class="bi bi-file-earmark-excel"></i> Descargar Excel
+  </button>
+</div>
+
+</div>

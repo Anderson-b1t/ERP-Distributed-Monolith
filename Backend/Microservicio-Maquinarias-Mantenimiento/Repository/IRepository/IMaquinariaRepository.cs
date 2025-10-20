@@ -6,6 +6,9 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository.IRepository
     {
         Task<int> CreateNuevaMaquinaria(RegistroMaquinariaDto dto, string user);
         Task<IEnumerable<MaquinariaDto>> ListadoMaquinaria();
-     
+        Task<RegistroMaquinariaDto?> GetMaquinariaByIdREPO(int id);
+        Task<bool> UpdateMaquinariaREPO(int id, RegistroMaquinariaDto dto, string user);
+
+
     }
 }

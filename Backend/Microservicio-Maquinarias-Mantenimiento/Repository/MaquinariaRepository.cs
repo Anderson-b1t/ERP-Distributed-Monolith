@@ -3,6 +3,7 @@ using Microservicio_Maquinarias_Mantenimiento.Dtos;
 using Microservicio_Maquinarias_Mantenimiento.Models;
 using Microservicio_Maquinarias_Mantenimiento.Repository.IRepository;
 using MicroservicioMaquinariasMantenimiento.Data;
+using Microsoft.Data.SqlClient;
 using System.Data;
 
 
@@ -79,8 +80,85 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
             );
         }
 
+        public async Task<RegistroMaquinariaDto?> GetMaquinariaByIdREPO(int id)
+        {
+            const string query = @"
+        SELECT 
+            b.id_bienes,
+            b.nombre AS Nombre,
+            b.marca AS Marca,
+            b.codigo AS Codigo,
+            b.descripcion AS Descripcion,
+            b.imagen AS Imagen,
+            s.id_almacen AS IdAlmacen,
+            s.precio_unitario AS PrecioUnitario,
+            s.observacion AS Observacion,
+            s.fecha AS Fecha
+        FROM bienes b
+        INNER JOIN stock s ON b.id_bienes = s.id_bienes
+        WHERE b.id_bienes = @Id AND b.id_categoria = @CategoriaId;
+    ";
 
+            using var connection = _context.CreateConnection();
+
+            var parametros = new { Id = id, CategoriaId = 2 };
+
+            var result = await connection.QueryFirstOrDefaultAsync<RegistroMaquinariaDto>(query, parametros);
+
+            if (result == null)
+                return null;
+
+            // Aseguramos valores por defecto si algo viene nulo o vacío
+            result.Fecha = result.Fecha == default ? DateTime.Now : result.Fecha;
+            result.PrecioUnitario = result.PrecioUnitario == 0 ? 0 : result.PrecioUnitario;
+
+            return result;
+        }
+
+
+
+        public async Task<bool> UpdateMaquinariaREPO(int id, RegistroMaquinariaDto dto,string user)
+        {
+            using var connection = _context.CreateConnection();
+
+            var parametros = new DynamicParameters();
+            parametros.Add("@IdBien", id);
+            parametros.Add("@Nombre", dto.Nombre);
+            parametros.Add("@Marca", dto.Marca);
+            parametros.Add("@Codigo", dto.Codigo);
+            parametros.Add("@Descripcion", dto.Descripcion);
+            parametros.Add("@Imagen", dto.Imagen);
+            parametros.Add("@IdAlmacen", dto.IdAlmacen);
+            parametros.Add("@PrecioUnitario", dto.PrecioUnitario);
+            parametros.Add("@Observacion", dto.Observacion);
+            parametros.Add("@Fecha", dto.Fecha);
+            parametros.Add("@Usuario", user);
+
+            try
+            {
+                var resultado = await connection.QueryFirstOrDefaultAsync<string>(
+                    "sp_ActualizarMaquina",
+                    parametros,
+                    commandType: CommandType.StoredProcedure
+                );
+
+                // Si el SP devuelve un mensaje de éxito, confirmamos
+                return resultado != null && resultado.Contains("completada", StringComparison.OrdinalIgnoreCase);
+            }
+            catch (SqlException ex)
+            {
+                // Aquí puedes registrar el error en logs si tienes ILogger
+                throw new Exception($"Error al actualizar maquinaria: {ex.Message}", ex);
+            }
+        
 
 
     }
+
+
+
+
+
+
+}
 }

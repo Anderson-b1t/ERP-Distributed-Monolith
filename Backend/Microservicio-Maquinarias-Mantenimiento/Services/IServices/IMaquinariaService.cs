@@ -11,7 +11,8 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services.IServices
             int pageSize = 5,
             string searchTerm = "");
         Task<int> CreateMaquinariaSER(RegistroMaquinariaDto dto, string user);
-
+   Task<RegistroMaquinariaDto?> GetMaquinariaByIdSER(int id);
+        Task<bool> UpdateMaquinariaSER(int id, RegistroMaquinariaDto dto, string user);
     }
     
 }
