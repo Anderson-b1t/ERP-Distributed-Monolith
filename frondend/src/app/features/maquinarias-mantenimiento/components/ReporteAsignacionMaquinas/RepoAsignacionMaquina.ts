@@ -9,7 +9,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
-import { MaquinaAsignadaService } from '../../services/MaquinaAsignada.service';
+import { AsignacionMaquinaService} from '../../services/AsignacionMaquina.service';
 import { MensajeService } from '../../services/eventos.service';
 
 
@@ -29,7 +29,7 @@ fechaInicio: NgbDateStruct | null = null;
 fechaFin: NgbDateStruct | null = null;
 
 ////-------Servicios inyectados----////
-public _historialAsignacionMaquinaService= inject(MaquinaAsignadaService);
+public _historialAsignacionMaquinaService= inject(AsignacionMaquinaService);
 private _mensajeService = inject(MensajeService);
 
 // Observables expuestos

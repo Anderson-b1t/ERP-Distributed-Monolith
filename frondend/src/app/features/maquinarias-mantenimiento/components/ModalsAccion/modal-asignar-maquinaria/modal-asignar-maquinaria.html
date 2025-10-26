@@ -1,0 +1,104 @@
+
+<div class="modal-header">
+  <h4 class="modal-title">Asignar Maquina</h4>
+  <button type="button" class="btn-close" (click)="activeModal.dismiss('cerrar')"></button>
+</div>
+
+<div class="modal-body">
+  <form [formGroup]="formulario" (ngSubmit)="registrarAsignacionMaquina()">
+    <!-- Nombre máquina (no editable) -->
+    <div class="mb-3">
+      <label>Máquina:</label>
+      <input type="text" formControlName="maquina" class="form-control" readonly />
+    </div>
+
+<!-- Empleado -->
+<div class="mb-3">
+  <label>Empleado:</label>
+  <select formControlName="empleadoSeleccionado" class="form-select">
+    <option value="">Seleccione un empleado</option>
+    @for (e of empleados; track e.id_empleado) {
+      <option [value]="e.id_empleado">
+        {{ e.nombres }} {{ e.apellidos }}
+      </option>
+    }
+  </select>
+</div>
+
+<!-- Almacén -->
+<div class="mb-3">
+  <label>Almacén:</label>
+  <select formControlName="almacenSeleccionado" class="form-select">
+    <option value="">Seleccione un almacén</option>
+    @for (a of almacenes; track a.idAlmacen) {
+      <option [value]="a.idAlmacen">
+        {{ a.nombre }} - {{ a.nombreSede }}
+      </option>
+    }
+  </select>
+</div>
+    
+    <!-- Cantidad -->
+    <div class="mb-3">
+      <label>Cantidad entregada:</label>
+      <input type="number" formControlName="cantidad" class="form-control" min="1" />
+    </div>
+
+
+
+    <!-- Fechas -->
+    <div class="mb-3">
+      <label>Fecha de asignación:</label>
+      <div class="input-group">
+        <input type="text" formControlName="fecha_asignacion" #fechaInput class="form-control" />
+        <span class="input-group-text" style="cursor: pointer" (click)="abrirCalendario(0)">
+          <i class="fas fa-calendar"></i>
+        </span>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label>Fecha de devolución (opcional):</label>
+      <div class="input-group">
+        <input type="text" formControlName="fecha_devolucion" #fechaInput class="form-control" />
+        <span class="input-group-text" style="cursor: pointer" (click)="abrirCalendario(1)">
+          <i class="fas fa-calendar"></i>
+        </span>
+      </div>
+    </div>
+<!-- 
+    <input type="hidden" formControlName="tipoMovimiento" /> -->
+
+
+        <!-- Checkbox para activar Observacion -->
+        <div class="mb-2 form-check">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            id="activarObservacion"
+            (change)="toggleObservacion($event)"
+          />
+          <label class="form-check-label" for="activarObservacion">Agregar observación</label>
+        </div>
+
+        <!-- Textarea de observacion -->
+        <div class="mb-2">
+          <label>Observación:</label>
+          <textarea
+            formControlName="observacion"
+            class="form-control"
+            [disabled]="formulario.get('observacion')?.disabled ?? true"
+          ></textarea>
+        </div>
+
+
+    <div class="modal-footer">
+      <button type="submit" class="btn btn-primary" [disabled]="formulario.invalid">
+        Registrar
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss('cancelar')">
+        Cancelar
+      </button>
+    </div>
+  </form>
+</div>

@@ -25,7 +25,7 @@ listEmpleados$ = this._listEmpleados.asObservable();
 
 constructor(private http: HttpClient, private mensaje: MensajeService) {}
 
-
+//empleadosMecanicos(crear una mas para todos los empleados)
 getSololistadoEmpleados(): Observable<EmpleadoDto[]> {
     // this._loading.next(true);
 

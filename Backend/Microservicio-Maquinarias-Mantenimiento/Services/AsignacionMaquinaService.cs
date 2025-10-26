@@ -5,11 +5,11 @@ using Microservicio_Maquinarias_Mantenimiento.Services.IServices;
 
 namespace Microservicio_Maquinarias_Mantenimiento.Services
 {
-    public class HistorialAsignacionService: IHistorialAsignacionService
+    public class AsignacionMaquinaService : IAsignacionMaquinaService
     {
-        private readonly IHistorialAsignacionRepository _repository;
+        private readonly IAsignacionMaquinaRepository _repository;
 
-        public HistorialAsignacionService(IHistorialAsignacionRepository rep)
+        public AsignacionMaquinaService(IAsignacionMaquinaRepository rep)
         {
             _repository = rep;
 
@@ -24,6 +24,17 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
         {
             var registros = await _repository.GetHistorialAsignacionFiltradosParaExportarREPO(searchTerm, fechaInicio, fechaFin);
             return registros;
+        }
+        public async Task<IEnumerable<AlmacenDto>> GetListAlmacenSER()
+        {
+            var registros = await _repository.GetListAlmacenREPO();
+            return registros;
+        }
+
+        public async Task<int> CreateAsignacionMaquinaSER(CrearAsignarMaquinaDto dto, string user)
+        {
+            // Aquí podrías agregar validaciones adicionales
+            return await _repository.CreateAsignacionMaquinaREPO(dto, user);
         }
     }
 }

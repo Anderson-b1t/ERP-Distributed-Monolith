@@ -141,18 +141,21 @@
               </tr>
             </thead>
             <tbody>
-              @for (repo of reportesAsignacionMaquina$  | async; track repo.id_historial; let i =$index ) { 
+              @for (repo of reportesAsignacionMaquina$  | async; track repo.idHistorial; let i =$index ) { 
                 <tr style="cursor: pointer">
                   <th scope="row">{{ getNumeroItemSeguro(i)}}</th>
-                  <td>{{ repo.nombre_bien}}</td>
-                 <td> @if(repo.id_asignacion_bien!=0 ){
-                    {{repo.nombre_empleado}}
+                  <td>{{ repo.nombreBien}}</td>
+                 <td> @if(repo.idAsignacionBien!=0 ){
+                    {{repo.nombreEmpleado}}
                   }@else{ No asignado}
                   </td>
                 
-                 <td>{{ repo.nombre_almacen}} </td>
-                  <td>{{ formatDDMMYYYY(repo.fecha_asignacion)}}</td>
-                  <td>{{ formatDDMMYYYY(repo.fecha_devolucion)}}</td>
+                 <td>{{ repo.nombreAlmacen}} </td>
+                  <td>{{ formatDDMMYYYY(repo.fechaAsignacion)}}</td>
+                  <td>
+                    {{ repo.fechaDevolucion ? formatDDMMYYYY(repo.fechaDevolucion) : 'Pendiente' }}
+                  </td>
+                 
                   <td>{{ repo.observacion}}</td>
                   
 

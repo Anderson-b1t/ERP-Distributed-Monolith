@@ -13,6 +13,7 @@ import { MaquinariaDto } from '../../Dto/MaquinariaDto';
 import { ModalRegistroMantenimiento } from '../ModalsAccion/modal-registro-mantenimiento/modal-registro-mantenimiento';
 import { ModalEditarMaquina } from '../ModalsAccion/modal-editar-maquinaria/modal-editar-maquinaria';
 import { ModalRegEdiMaquinaria } from '../ModalsAccion/modal-reg-edi-maquinaria/ModalRegEdiMaquinaria';
+import { ModalAsignarMaquina } from '../ModalsAccion/modal-asignar-maquinaria/modal-asignar-maquinaria';
 
 
 
@@ -146,9 +147,7 @@ AsignarCombustible(maquina: MaquinariaDto) {
       );
       
   }
-  AsiganrRepuesto(id_repuesto?:number){
-    
-  }
+
   abrirPreview(imagen: string) {
     this.imagenSeleccionada = imagen;
   }
@@ -223,6 +222,25 @@ abrirModalMaquinaria(id?: number) {
 
   // Si tiene id → editar; si no → registrar
   modalRef.componentInstance.id = id ?? null;
+
+  modalRef.result.then(
+    (resultado) => {
+      if (resultado === 'guardar') {
+        this.cargarDatos(); // 🔁 Refresca tabla
+      }
+    },
+    () => {} // Si cancela, no hace nada
+  );
+}
+
+registroAsignacionMaquina(maquina: MaquinariaDto) {
+  const modalRef = this.modalService.open(ModalAsignarMaquina, {
+    size: 'lg',
+    backdrop: 'static',
+  });
+
+  // Si tiene id → editar; si no → registrar
+  modalRef.componentInstance.maquina = maquina?? null;
 
   modalRef.result.then(
     (resultado) => {

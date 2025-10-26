@@ -43,14 +43,14 @@ builder.Services.AddScoped<ICombustibleRepository, CombustibleRepository>();
 builder.Services.AddScoped<IRepuestoInsumoRepository, RepuestoInsumoRepository>();
 builder.Services.AddScoped<IMantenimientoRepository, MantenimientoRepository>();
 builder.Services.AddScoped<IEmpleadosRepository, EmpleadosRepository>();
-builder.Services.AddScoped<IHistorialAsignacionRepository, HistorialAsignacionRepository>();
+builder.Services.AddScoped<IAsignacionMaquinaRepository, AsignacionMaquinaRepository>();
 
 builder.Services.AddScoped<IMaquinariaService, MaquinariaService>();
 builder.Services.AddScoped<ICombustibleService, CombustibleService>();
 builder.Services.AddScoped<IRepuestoInsumoService, RepuestoInsumoService>();
 builder.Services.AddScoped<IMantenimientoService, MantenimientoService>();
 builder.Services.AddScoped<IEmpleadosService, EmpleadosService>(); 
-builder.Services.AddScoped<IHistorialAsignacionService, HistorialAsignacionService>(); 
+builder.Services.AddScoped<IAsignacionMaquinaService, AsignacionMaquinaService>(); 
 
 
 builder.Services.AddControllers();

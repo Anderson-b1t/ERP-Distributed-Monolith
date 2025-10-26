@@ -2,7 +2,7 @@
 
 namespace Microservicio_Maquinarias_Mantenimiento.Repository.IRepository
 {
-    public interface IHistorialAsignacionRepository
+    public interface IAsignacionMaquinaRepository
     {
         Task<PagRespuestaDto<HistorialAsignacionDto>> GetHistorialAsignacionFiltradosPaginadosREPO(
     int page, int pageSize, string searchTerm, DateTime? fechaInicio, DateTime? fechaFin);
@@ -10,5 +10,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository.IRepository
             string searchTerm,
             DateTime? fechaInicio,
             DateTime? fechaFin);
+        Task<IEnumerable<AlmacenDto>> GetListAlmacenREPO();
+        Task<int> CreateAsignacionMaquinaREPO(CrearAsignarMaquinaDto dto, string user);
     }
 }

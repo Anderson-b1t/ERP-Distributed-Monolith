@@ -4,13 +4,13 @@ import { Injectable } from "@angular/core";
 import { MensajeService } from "./eventos.service";
 import { BehaviorSubject, catchError, firstValueFrom, tap, throwError } from "rxjs";
 import { NgbDateStruct } from "@ng-bootstrap/ng-bootstrap";
-import { HistorialAsignacionDto } from "../Dto/HistorialAsignacionDto";
+import { AsignarMaquinaDto, HistorialAsignacionDto } from "../Dto/AsignacionMaquinaDto";
 
 
 @Injectable({
   providedIn: 'root'
 })
-export class MaquinaAsignadaService {
+export class AsignacionMaquinaService {
 public BusquedaPor: string = '';
 public NumPagina: number = 1;
 public TamPaginado: number = 5;
@@ -19,7 +19,7 @@ fechaFin: NgbDateStruct | null = null;
 
 //endpoints
 private endpoint: string = environment.apiURL;
-private Urlbase: string = `${this.endpoint}HistorialAsignacion`;
+private Urlbase: string = `${this.endpoint}AsignacionMaquina`;
 
 //constructor
 constructor(private http: HttpClient, private mensaje: MensajeService) {}
@@ -81,6 +81,22 @@ getRegistrosPaginadosRegistroAsignacionMaquina(
   }
 
 
+//----NUEVO REGISTRODE PARA ASIGNAR UNA MAQUINA--//
+createRegistoAsignacionMaquina(dto: AsignarMaquinaDto) {
+  return this.http.post<number>(this.Urlbase, dto).pipe(
+    tap((id) => {
+      this.mensaje.exito('Registro de Asignacion maquina creado correctamente');
+      console.log('Nuevo ID  de asigancion:', id);
+    }),
+    catchError((err) => {
+      this.mensaje.error('Error al crear Registro de Asignacion de maquina');
+      return throwError(() => err);
+    })
+  );
+}
+
+
+
 
   // ==========================================================
   // 📋 FILTRADOS (para exportar PDF / Excel)
@@ -116,5 +132,7 @@ getRegistrosPaginadosRegistroAsignacionMaquina(
       this.mensaje.error('Error al obtener mantenimientos filtrados');
       throw err;
     }}
+
+
 
 }

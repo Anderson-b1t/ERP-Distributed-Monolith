@@ -18,10 +18,9 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
         }
         public async Task<IEnumerable<MaquinariaDto>> ListadoMaquinaria()
         {
-
             try
             {
-                var query = "SELECT * FROM bienes WHERE id_categoria = @CategoriaId";
+                var query = "SELECT * FROM bienes WHERE id_categoria = @CategoriaId ORDER BY id_bienes DESC";
 
                 using var conexion = _context.CreateConnection();
 
@@ -34,13 +33,12 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
                 {
                     var maquina = new MaquinariaDto
                     {
-                       id_bienes = bien.id_bienes,
+                        id_bienes = bien.id_bienes,
                         Nombre = bien.nombre,
                         Marca = bien.marca,
                         Codigo = bien.codigo,
                         Descripcion = bien.descripcion,
-                        Imagen=bien.imagen,
-                        
+                        Imagen = bien.imagen,
                     };
                     listaMaquinas.Add(maquina);
                 }

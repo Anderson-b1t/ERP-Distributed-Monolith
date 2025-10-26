@@ -9,7 +9,6 @@ import { NgbDateStruct, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 //para impresion
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 

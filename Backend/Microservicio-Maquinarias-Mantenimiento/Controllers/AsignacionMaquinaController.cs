@@ -9,11 +9,11 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
     [ApiController]
     [Authorize]
 
-    public class HistorialAsignacionController : ControllerBase
+    public class AsignacionMaquinaController : ControllerBase
     {
 
-        private readonly IHistorialAsignacionService _service;
-        public HistorialAsignacionController(IHistorialAsignacionService ser)
+        private readonly IAsignacionMaquinaService _service;
+        public AsignacionMaquinaController(IAsignacionMaquinaService ser)
         {
             _service = ser;
 
@@ -48,6 +48,25 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
             return Ok(registros);
         }
 
+
+        [HttpGet("listAlmacen")]
+        public async Task<ActionResult<IEnumerable<AlmacenDto>>> GetListAlmacenCTRL()
+        {
+            var registros = await _service.GetListAlmacenSER();
+            if (registros == null || !registros.Any())
+                return NotFound();
+            return Ok(registros);
+
+
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<int>> CreateAsignacionMaquinaCTRL([FromBody] CrearAsignarMaquinaDto dto)
+        {
+            var user = User.Identity?.Name ?? "Desconocido";
+            var newId = await _service.CreateAsignacionMaquinaSER(dto, user);
+            return newId;
+        }
 
     }
 }
