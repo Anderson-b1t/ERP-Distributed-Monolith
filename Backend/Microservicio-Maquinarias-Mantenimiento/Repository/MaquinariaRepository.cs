@@ -56,6 +56,12 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
         {
           
             using var connection = _context.CreateConnection();
+            // 🕒 Si la fecha no tiene hora (00:00:00), la ajustamos a la hora actual del servidor
+          
+                var ahora = DateTime.Now;
+                dto.Fecha = new DateTime(dto.Fecha.Year, dto.Fecha.Month, dto.Fecha.Day,
+                                         ahora.Hour, ahora.Minute, ahora.Second);
+          
 
             var parameters = new
             {

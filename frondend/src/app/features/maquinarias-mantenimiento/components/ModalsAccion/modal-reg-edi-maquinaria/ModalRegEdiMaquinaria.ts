@@ -17,10 +17,14 @@ import { Spanish } from 'flatpickr/dist/l10n/es';
 import flatpickr from 'flatpickr';
 import { RegistroMaquinariaDto } from '../../../Dto/MaquinariaDto';
 import { environment } from '@/src/environments/environment';
+import { AlmacenDto } from '../../../Dto/AlmacenDto';
+import { AlmacenService } from '../../../services/Almacen.service';
+import { take } from 'rxjs';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-ModalRegEdiMaquinaria',
-  imports: [ReactiveFormsModule],
+  imports: [CommonModule,ReactiveFormsModule],
   templateUrl: './ModalRegEdiMaquinaria.html',
   styleUrl: './ModalRegEdiMaquinaria.css',
   encapsulation: ViewEncapsulation.None,
@@ -29,11 +33,11 @@ export class ModalRegEdiMaquinaria implements OnInit {
   @ViewChild('fileInput') fileInput!: any;
   @ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef;
   @ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef>;
-
+  formularioIntentado = false;
   fpInstance: any;
-
-    private endpoint: string = environment.apiURL;
-    private readonly DEFAULT_IMG = `${this.endpoint}/uploadsBien/ImagenBien/c46cd71a-4ade-43bd-b1c1-6b01fab928a6.png`;
+  almacenes: AlmacenDto[] = [];
+  private endpoint: string = environment.apiURL;
+  private readonly DEFAULT_IMG = `${this.endpoint}/uploadsBien/ImagenBien/c46cd71a-4ade-43bd-b1c1-6b01fab928a6.png`;
 
   fpInstances: flatpickr.Instance[] = [];
   formularioRegistroMaq: FormGroup;
@@ -42,6 +46,7 @@ export class ModalRegEdiMaquinaria implements OnInit {
   id: number | null = null; // ✅ Recibido desde el padre
   esEdicion: boolean = false;
 
+  private _servicioAlmacen= inject(AlmacenService);
   private _servicio = inject(ServicioMaquinaria);
   private _mensaje = inject(MensajeService);
   private cdr = inject(ChangeDetectorRef);
@@ -57,8 +62,8 @@ export class ModalRegEdiMaquinaria implements OnInit {
       descripcion: [{ value: null, disabled: true }],
       // imagenBase64: [null],
       imagenBase64: [undefined],
-      idAlmacen: [1, Validators.required],
-      precioUnitario: [0,[Validators.required, Validators.min(0.01), Validators.pattern(/^\d+(\.\d{1,2})?$/)],],
+      idAlmacen: [null, Validators.required],
+      precioUnitario: [null,[ Validators.min(0.01), Validators.pattern(/^\d+(\.\d{1,2})?$/)],],
       observacion: [{ value: null, disabled: true }],
       fecha: [this.formatDDMMYYYY(this.fechaActual), Validators.required],
     });
@@ -69,8 +74,25 @@ export class ModalRegEdiMaquinaria implements OnInit {
       this.esEdicion = true;
       this.cargarMaquinaria(this.id);
     }
+     this.cargarAlmacenes();
   }
 
+// ✅ Helper reutilizable: evita repetir lógica de validación en el HTML
+campoInvalido(campo: string): boolean {
+  const control = this.formularioRegistroMaq.get(campo);
+  return !!(control && control.invalid && (control.touched || this.formularioIntentado));
+}
+
+
+   private cargarAlmacenes(): void {
+    this._servicioAlmacen
+      .getListadoAlmacen()
+      .pipe(take(1)) // toma solo la primera respuesta y se cierra el stream
+      .subscribe((data) => {
+        this.almacenes = data;
+        this.cdr.detectChanges(); // fuerza actualización del select
+      });
+  }
 
     ngAfterViewInit(): void {
       this.fechaInputs.forEach((input, index) => {
@@ -154,6 +176,14 @@ export class ModalRegEdiMaquinaria implements OnInit {
   }
 
   registrarBien() {
+      this.formularioIntentado = true;
+  if (this.formularioRegistroMaq.invalid) {
+    this.formularioRegistroMaq.markAllAsTouched();
+    this.cdr.detectChanges();
+    return; // evita envío si hay errores
+  }
+
+
     const fechaStr = this.formularioRegistroMaq.value.fecha;
     const [dd, mm, yyyy] = fechaStr.split('/').map(Number);
     const fechaObj = new Date(yyyy, mm - 1, dd).toISOString();
@@ -168,7 +198,7 @@ export class ModalRegEdiMaquinaria implements OnInit {
       codigo: this.formularioRegistroMaq.value.codigo || null,
       descripcion: this.formularioRegistroMaq.value.descripcion || null,
       imagen:null,
-      idAlmacen: this.formularioRegistroMaq.value.idAlmacen ?? 1,
+      idAlmacen: this.formularioRegistroMaq.value.idAlmacen ?? 1,//enviara 1 si el usuario no selecione nada
       precioUnitario: this.formularioRegistroMaq.value.precioUnitario,
       observacion: this.formularioRegistroMaq.value.descripcion || null,
       fecha: fechaObj,

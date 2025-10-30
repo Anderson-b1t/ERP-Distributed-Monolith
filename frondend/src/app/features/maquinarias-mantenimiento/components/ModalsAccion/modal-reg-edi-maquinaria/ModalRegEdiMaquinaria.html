@@ -1,53 +1,118 @@
 <div class="modal-header">
-  <h4 class="modal-title">{{ esEdicion ? 'Editar maquinaria' : 'Registrar maquinaria' }}</h4>
+  <h4 class="modal-title d-flex align-items-center gap-2">
+    <i class="bi" [ngClass]="esEdicion ? 'bi-pencil-square' : 'bi-plus-circle'"></i>
+    {{ esEdicion ? 'Editar maquinaria' : 'Registrar maquinaria' }}
+  </h4>
   <button type="button" class="btn-close" (click)="activeModal.dismiss('cerrar')"></button>
 </div>
 
 <div class="modal-body">
-  <form [formGroup]="formularioRegistroMaq" (ngSubmit)="registrarBien()">
-    <div class="mb-2">
-      <label>Nombre:</label>
-      <input type="text" formControlName="nombre" list="listaNombres" class="form-control" />
-    </div>
-
-    <div class="mb-2">
-      <label>Marca:</label>
-      <input type="text" formControlName="marca" list="listaMarca" class="form-control" />
-
-    </div>
-
-    <div class="mb-2">
-      <label>Código:</label>
-      <input type="text" formControlName="codigo" list="listaCodigo" class="form-control" />
-    </div>
-
-    <div class="mb-2">
-      <label>Precio:</label>
-      <input type="number" formControlName="precioUnitario" list="listaPrecio" class="form-control"  placeholder="Ingrese el precio unitario" />
-    </div>
-
-
-          <!-- Fecha -->
-    <div class="mb-2">
-        <label>Fecha(dd/mm/yy):</label>
-        <div class="input-group">
-          <input
-            type="text"
-            formControlName="fecha"
-            #fechaInput
-            class="form-control"
-            placeholder="Seleccione una fecha"
-          />
-          <span class="input-group-text" style="cursor: pointer" (click)="abrirCalendario(0)"
-            ><i class="fas fa-calendar"></i
-          ></span>
-        </div>
-    </div>
+  <form [formGroup]="formularioRegistroMaq" (ngSubmit)="registrarBien()" novalidate>
     
-    <!-- Imagen base64 -->
-    <!-- Input de imagen -->
-    <div class="mb-2">
-      <label>Imagen:</label>
+    <!-- ⚠️ Mensaje de advertencia (solo visible si intentó guardar con errores) -->
+    @if (formularioIntentado && formularioRegistroMaq.invalid) {
+      <div class="alert alert-warning d-flex align-items-center gap-2 mb-3">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <div>Por favor complete los campos obligatorios antes de continuar.</div>
+      </div>
+    }
+
+    <!-- Nombre -->
+    <div class="mb-3">
+      <label class="form-label fw-semibold">
+        <i class="bi bi-card-text me-1 text-primary"></i> Nombre <span class="text-danger">*</span>
+      </label>
+      <input
+        type="text"
+        formControlName="nombre"
+        class="form-control"
+        placeholder="Ej. Cortadora industrial"
+        [class.is-invalid]="campoInvalido('nombre')"
+      />
+      @if (campoInvalido('nombre')) {
+        <div class="invalid-feedback">
+          El nombre es obligatorio y no debe exceder 100 caracteres.
+        </div>
+      }
+    </div>
+
+    <!-- Marca -->
+    <div class="mb-3">
+      <label class="form-label fw-semibold"><i class="bi bi-tags me-1 text-secondary"></i> Marca</label>
+      <input type="text" formControlName="marca" class="form-control" placeholder="Ej. Bosch" />
+    </div>
+
+    <!-- Código -->
+    <div class="mb-3">
+      <label class="form-label fw-semibold"><i class="bi bi-upc-scan me-1 text-secondary"></i> Código</label>
+      <input type="text" formControlName="codigo" class="form-control" placeholder="Ej. MAQ-0012" />
+    </div>
+
+    <!-- Almacén -->
+    <div class="mb-3">
+      <label class="form-label fw-semibold">
+        <i class="bi bi-building me-1 text-primary"></i> Almacén <span class="text-danger">*</span>
+      </label>
+      <select
+        formControlName="idAlmacen"
+        class="form-select"
+        [class.is-invalid]="campoInvalido('idAlmacen')"
+      >
+        <option [ngValue]="null" disabled>Seleccione un almacén</option>
+        @for (a of almacenes; track a.idAlmacen) {
+          <option [value]="a.idAlmacen">{{ a.nombre }} - {{ a.nombreSede }}</option>
+        }
+      </select>
+      @if (campoInvalido('idAlmacen')) {
+        <div class="invalid-feedback">Debe seleccionar un almacén.</div>
+      }
+    </div>
+
+    <!-- Precio unitario (opcional) -->
+    <div class="mb-3">
+      <label class="form-label fw-semibold">
+        <i class="bi bi-currency-dollar me-1 text-success"></i> Precio unitario
+      </label>
+      <input
+        type="number"
+        formControlName="precioUnitario"
+        class="form-control"
+        placeholder="Ingrese el precio (opcional)"
+        min="0"
+        step="0.01"
+      />
+      <div class="form-text text-muted">Puede dejar vacío si no desea registrar un precio.</div>
+    </div>
+
+    <!-- Fecha -->
+    <div class="mb-3">
+      <label class="form-label fw-semibold">
+        <i class="bi bi-calendar3 me-1 text-primary"></i> Fecha (dd/mm/yy)
+        <span class="text-danger">*</span>
+      </label>
+      <div class="input-group">
+        <input
+          type="text"
+          formControlName="fecha"
+          #fechaInput
+          class="form-control"
+          placeholder="Seleccione una fecha"
+          [class.is-invalid]="campoInvalido('fecha')"
+        />
+        <span class="input-group-text" style="cursor: pointer" (click)="abrirCalendario(0)">
+          <i class="bi bi-calendar-event"></i>
+        </span>
+      </div>
+      @if (campoInvalido('fecha')) {
+        <div class="invalid-feedback">La fecha es obligatoria.</div>
+      }
+    </div>
+
+    <!-- Imagen -->
+    <div class="mb-3">
+      <label class="form-label fw-semibold">
+        <i class="bi bi-image me-1 text-secondary"></i> Imagen
+      </label>
       <input
         type="file"
         class="form-control"
@@ -57,58 +122,57 @@
       />
     </div>
 
-    <!-- Vista previa -->
-     @if(formularioRegistroMaq.get('imagenBase64')?.value){
-    <div class="mb-2" >
-      <label>Vista previa:</label>
-      <div class="d-flex align-items-center gap-2">
-        <img
-          [src]="formularioRegistroMaq.get('imagenBase64')?.value"
-          alt="Imagen seleccionada"
-          class="img-fluid rounded border"
-          style="max-height: 150px; object-fit: contain"
-        />
+    @if (formularioRegistroMaq.get('imagenBase64')?.value) {
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Vista previa:</label>
+        <div class="d-flex align-items-center gap-2">
+          <img
+            [src]="formularioRegistroMaq.get('imagenBase64')?.value"
+            alt="Imagen seleccionada"
+            class="img-fluid rounded border shadow-sm"
+            style="max-height: 150px; object-fit: contain"
+          />
+        </div>
+        <div class="mt-2">
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="limpiarImagen()">
+            <i class="bi bi-x-circle"></i> Quitar
+          </button>
+        </div>
       </div>
+    }
 
-      <div class="mb-2">
-        <!-- Botón para limpiar -->
-        <button type="button" class="btn btn-sm btn-danger" (click)="limpiarImagen()">
-          Quitar
-        </button>
-      </div>
-    </div>}
-<!-- 
-    <input type="hidden" formControlName="tipoMovimiento" /> -->
-
-
-    <!-- Checkbox para activar descripción -->
-    <div class="mb-2 form-check">
+    <!-- Descripción -->
+    <div class="form-check form-switch mb-3">
       <input
         type="checkbox"
         class="form-check-input"
         id="activarDescripcion"
         (change)="toggleDescripcion($event)"
       />
-      <label class="form-check-label" for="activarDescripcion">Agregar descripción</label>
+      <label class="form-check-label fw-semibold" for="activarDescripcion">
+        <i class="bi bi-file-earmark-text me-1 text-secondary"></i> Agregar descripción
+      </label>
     </div>
 
-    <!-- Textarea de descripción -->
-    <div class="mb-2">
-      <label>Descripción:</label>
+    <div class="mb-3">
       <textarea
         formControlName="descripcion"
         class="form-control"
+        rows="3"
+        placeholder="Ingrese una descripción..."
         [disabled]="formularioRegistroMaq.get('descripcion')?.disabled ?? true"
       ></textarea>
     </div>
 
-    <div class="modal-footer">
-    <button type="submit" class="btn btn-primary" [disabled]="formularioRegistroMaq.invalid">
+    <!-- Botones -->
+    <div class="modal-footer d-flex justify-content-between">
+      <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss('cancelar')">
+        <i class="bi bi-x-lg"></i> Cancelar
+      </button>
+      <button type="submit" class="btn btn-primary">
+        <i class="bi" [ngClass]="esEdicion ? 'bi-save' : 'bi-check-circle'"></i>
         {{ esEdicion ? 'Guardar cambios' : 'Registrar' }}
-    </button>
-    <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss('cancelar')">
-        Cancelar
-    </button>
+      </button>
     </div>
   </form>
 </div>

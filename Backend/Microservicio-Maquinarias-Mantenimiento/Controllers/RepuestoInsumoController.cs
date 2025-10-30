@@ -38,15 +38,12 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
             return Ok(respuesta);
         }
         [HttpGet]
-        public async Task<ActionResult<RepuestoInsumoDto>> GetSoloListadoRepuestosCTRL()
+        public async Task<ActionResult<IEnumerable<RepuestoInsumoDto>>> GetSoloListadoRepuestosCTRL()
         {
             var registros = await _service.SoloListadoRepuestosSER();
-
-            if (registros == null || !registros.Any())
-                return NotFound();
-            return Ok(registros);
-
+            return Ok(registros ?? new List<RepuestoInsumoDto>());
         }
+
 
     }
 }
