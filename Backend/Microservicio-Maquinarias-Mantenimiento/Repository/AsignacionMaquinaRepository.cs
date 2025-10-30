@@ -176,44 +176,44 @@ WHERE
         // 📂 Repositorio
         // ===========================
         public async Task<IEnumerable<HistorialAsignacionDto>> GetHistorialAsignacionFiltradosParaExportarREPO(
-            string searchTerm,
-            DateTime? fechaInicio,
-            DateTime? fechaFin)
+    string searchTerm,
+    DateTime? fechaInicio,
+    DateTime? fechaFin)
         {
             using var conexion = _context.CreateConnection();
 
             var query = @"
-    SELECT 
-        h.id_historial,
-        h.id_asignacion_bien,
-        h.id_bienes,
-        h.nombre_bien,
-        h.id_empleado,
-        h.nombre_empleado,
-        h.id_almacen,
-        h.cantidad_entregada,
-        h.fecha_asignacion,
-        h.fecha_devolucion,
-        h.observacion,
-        h.nombre_almacen
-    FROM dbo.historialAsignacion h
-    INNER JOIN dbo.bienes b ON b.id_bienes = h.id_bienes
-    WHERE
-        b.id_categoria = 2 -- ✅ Solo máquinas
-        AND (
-            @searchTerm IS NULL
-            OR h.nombre_empleado LIKE '%' + @searchTerm + '%'
-            OR h.nombre_bien LIKE '%' + @searchTerm + '%'
-            OR h.nombre_almacen LIKE '%' + @searchTerm + '%'
-        )
-        AND (
-            (@fechaInicio IS NULL AND @fechaFin IS NULL)
-            OR (@fechaInicio IS NOT NULL AND @fechaFin IS NULL AND h.fecha_asignacion >= @fechaInicio)
-            OR (@fechaInicio IS NULL AND @fechaFin IS NOT NULL AND h.fecha_asignacion <= @fechaFin)
-            OR (@fechaInicio IS NOT NULL AND @fechaFin IS NOT NULL AND h.fecha_asignacion BETWEEN @fechaInicio AND @fechaFin)
-        )
-    ORDER BY h.id_historial DESC;
-    ";
+SELECT 
+    h.id_historial       AS IdHistorial,
+    h.id_asignacion_bien AS IdAsignacionBien,
+    h.id_bienes          AS IdBienes,
+    h.nombre_bien        AS NombreBien,
+    h.id_empleado        AS IdEmpleado,
+    h.nombre_empleado    AS NombreEmpleado,
+    h.id_almacen         AS IdAlmacen,
+    h.cantidad_entregada AS CantidadEntregada,
+    h.fecha_asignacion   AS FechaAsignacion,
+    h.fecha_devolucion   AS FechaDevolucion,
+    h.observacion        AS Observacion,
+    h.nombre_almacen     AS NombreAlmacen
+FROM dbo.historialAsignacion h
+INNER JOIN dbo.bienes b ON b.id_bienes = h.id_bienes
+WHERE
+    b.id_categoria = 2 -- ✅ Solo máquinas
+    AND (
+        @searchTerm IS NULL
+        OR h.nombre_empleado LIKE '%' + @searchTerm + '%'
+        OR h.nombre_bien LIKE '%' + @searchTerm + '%'
+        OR h.nombre_almacen LIKE '%' + @searchTerm + '%'
+    )
+    AND (
+        (@fechaInicio IS NULL AND @fechaFin IS NULL)
+        OR (@fechaInicio IS NOT NULL AND @fechaFin IS NULL AND h.fecha_asignacion >= @fechaInicio)
+        OR (@fechaInicio IS NULL AND @fechaFin IS NOT NULL AND h.fecha_asignacion <= @fechaFin)
+        OR (@fechaInicio IS NOT NULL AND @fechaFin IS NOT NULL AND h.fecha_asignacion BETWEEN @fechaInicio AND @fechaFin)
+    )
+ORDER BY h.id_historial DESC;
+";
 
             var registros = await conexion.QueryAsync<HistorialAsignacionDto>(query, new
             {

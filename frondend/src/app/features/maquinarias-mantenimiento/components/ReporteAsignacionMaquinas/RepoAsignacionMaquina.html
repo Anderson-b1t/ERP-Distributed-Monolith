@@ -1,6 +1,6 @@
 <div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes">
   <div>
-    <h5 style="text-align: center" class="fw-bold mb-3">📋 Reportes Asignacion Maquina</h5>
+    <h5 style="text-align: center" class="fw-bold mb-3">📋 Historial de Asignacion Maquina</h5>
     
     <!-- FORMULARIO CENTRAL -->
     <form>
@@ -129,13 +129,13 @@
             <thead class="table-dark text-white">
               <tr>
                 <th scope="col">#</th>
-                <th scope="col" sortable="maquina">Maquina</th>
+                <th scope="col" sortable="maquina">Máquina</th>
                 <!-- <th scope="col" sortable="asigancion bien">ID Asigancion bien</th> -->
-                <th scope="col" sortable="asigancion bien">Responsable/Maquina</th> 
+                <th scope="col" sortable="asigancion bien">Responsable/Máquina</th> 
                
-                <th scope="col" sortable="cantidad Asiganda">Cantidad Asiganda</th>
-                <th scope="col" sortable="fecha">Fecha</th>
-                <th scope="col">Ruta</th> 
+                <th scope="col" sortable="almacen"> Almacén</th>
+                <th scope="col" sortable="fechaAsignacion">Fecha asignación</th>
+                <th scope="col" sortable="fechaDevolucion">Fecha devolución</th>
                 <th scope="col">Observaciones</th> 
                 <th scope="col">Opciones</th>
               </tr>
@@ -153,7 +153,7 @@
                  <td>{{ repo.nombreAlmacen}} </td>
                   <td>{{ formatDDMMYYYY(repo.fechaAsignacion)}}</td>
                   <td>
-                    {{ repo.fechaDevolucion ? formatDDMMYYYY(repo.fechaDevolucion) : 'Pendiente' }}
+                    {{formatDDMMYYYY(repo.fechaDevolucion)}}
                   </td>
                  
                   <td>{{ repo.observacion}}</td>

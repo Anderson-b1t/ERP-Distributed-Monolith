@@ -13,7 +13,8 @@ export interface RegistroMaquinariaDto {
   marca?: string;
   codigo?: string;
   descripcion?: string;
-  imagen?: string;
+  // imagen?: string;
+  imagen?: string | null;
   idAlmacen: number;
   precioUnitario?: number;   // opcional, con valor por defecto en el backend si no se envía
   observacion?: string;

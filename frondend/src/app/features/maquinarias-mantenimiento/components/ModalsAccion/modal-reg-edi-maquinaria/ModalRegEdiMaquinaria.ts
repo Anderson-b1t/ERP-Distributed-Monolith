@@ -46,6 +46,9 @@ export class ModalRegEdiMaquinaria implements OnInit {
   private _mensaje = inject(MensajeService);
   private cdr = inject(ChangeDetectorRef);
 
+   // ⚙️ Variable auxiliar: guarda la ruta actual de la imagen original
+  private imagenOriginal: string | null = null;
+
   constructor(private fb: FormBuilder, public activeModal: NgbActiveModal) {
     this.formularioRegistroMaq = this.fb.group({
       nombre: ['', [Validators.required, Validators.maxLength(100)]],
@@ -127,6 +130,8 @@ export class ModalRegEdiMaquinaria implements OnInit {
 
         // 🧠 Convertir fecha ISO a dd/mm/yyyy si existe
         let fechaConvertida = this.formatDDMMYYYY(new Date(res.fecha ?? new Date()));
+        // ✅ Guardamos la ruta original para detectar si el usuario la cambia
+        this.imagenOriginal = res.imagen ?? null;
 
         this.formularioRegistroMaq.patchValue({
           nombre: res.nombre,
@@ -153,12 +158,16 @@ export class ModalRegEdiMaquinaria implements OnInit {
     const [dd, mm, yyyy] = fechaStr.split('/').map(Number);
     const fechaObj = new Date(yyyy, mm - 1, dd).toISOString();
 
+    const imagenActual = this.formularioRegistroMaq.value.imagenBase64;
+    const esNuevaImagen = imagenActual && imagenActual.startsWith('data:image'); // detecta base64
+    const eliminoImagen = imagenActual === null; // detecta si la quitó
+
     const request: RegistroMaquinariaDto = {
       nombre: this.formularioRegistroMaq.value.nombre,
       marca: this.formularioRegistroMaq.value.marca || null,
       codigo: this.formularioRegistroMaq.value.codigo || null,
       descripcion: this.formularioRegistroMaq.value.descripcion || null,
-      imagen: this.formularioRegistroMaq.value.imagenBase64 ?? null,
+      imagen:null,
       idAlmacen: this.formularioRegistroMaq.value.idAlmacen ?? 1,
       precioUnitario: this.formularioRegistroMaq.value.precioUnitario,
       observacion: this.formularioRegistroMaq.value.descripcion || null,
@@ -166,12 +175,22 @@ export class ModalRegEdiMaquinaria implements OnInit {
     };
 
     if (this.esEdicion && this.id) {
+    // 📌 CASOS DE ACTUALIZACIÓN
+    if (eliminoImagen) {
+      request.imagen = null; // eliminar
+    } else if (esNuevaImagen) {
+      request.imagen = imagenActual; // base64
+    } else {
+      request.imagen = this.imagenOriginal; // mantener ruta existente
+    }
       // ✅ Actualizar
       this._servicio.updateMaquinaria(this.id, request).subscribe({
         next: () => this.activeModal.close('guardar'),
         error: (err) => console.error('Error al actualizar maquinaria:', err),
       });
     } else {
+          // 📌 NUEVO REGISTRO
+    request.imagen = esNuevaImagen ? imagenActual : null;
       // ✅ Registrar nuevo
       this._servicio.createBienMaquina(request).subscribe({
         next: () => this.activeModal.close('guardar'),
@@ -218,6 +237,7 @@ export class ModalRegEdiMaquinaria implements OnInit {
 
   limpiarImagen(): void {
     this.formularioRegistroMaq.patchValue({ imagenBase64: null });
+    this.imagenOriginal = null;
     if (this.fileInput) this.fileInput.nativeElement.value = '';
     this.cdr.detectChanges();
   }
@@ -230,8 +250,15 @@ export class ModalRegEdiMaquinaria implements OnInit {
     return `${dd}/${mm}/${yyyy}`;
   }
 
-
-    getImagenUrl(path: string | null | undefined): string {
-  return (!path || path.trim() === '') ? this.DEFAULT_IMG : `https://localhost:7264${path}`;
+getImagenUrl(path: string | null | undefined): string {
+  if (!path || path.trim() === '') {
+    return this.DEFAULT_IMG;
+  }
+  // Si ya empieza con http o https, la devolvemos tal cual
+  if (path.startsWith('http')) {
+    return path;
+  }
+  // Si no, asumimos que es ruta relativa del backend
+  return `https://localhost:7264${path}`;
 }
 }

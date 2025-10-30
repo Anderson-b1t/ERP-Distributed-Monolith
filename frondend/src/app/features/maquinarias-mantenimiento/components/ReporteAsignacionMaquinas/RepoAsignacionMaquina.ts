@@ -3,14 +3,16 @@ import { Component, inject, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgbDateStruct, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { take } from 'rxjs';
+import { AsignacionMaquinaService} from '../../services/AsignacionMaquina.service';
+import { MensajeService } from '../../services/eventos.service';
+
 
 //para impresion
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
-import { AsignacionMaquinaService} from '../../services/AsignacionMaquina.service';
-import { MensajeService } from '../../services/eventos.service';
+
 
 
 @Component({
@@ -88,8 +90,18 @@ constructor(){}
 }
 
 
-formatDDMMYYYY(fecha: string | Date): string {
-  const date = new Date(fecha); // convertir string a Date
+// formatDDMMYYYY(fecha: string | Date): string {
+//   const date = new Date(fecha); // convertir string a Date
+//   const dd = String(date.getDate()).padStart(2, '0');
+//   const mm = String(date.getMonth() + 1).padStart(2, '0');
+//   const yyyy = date.getFullYear();
+//   return `${dd}/${mm}/${yyyy}`;
+// }
+
+formatDDMMYYYY(fecha: string | Date | null): string {
+  if (!fecha) return 'Pendiente';
+  const date = new Date(fecha);
+  if (isNaN(date.getTime())) return 'Pendiente';
   const dd = String(date.getDate()).padStart(2, '0');
   const mm = String(date.getMonth() + 1).padStart(2, '0');
   const yyyy = date.getFullYear();
@@ -179,7 +191,7 @@ formatDDMMYYYY(fecha: string | Date): string {
 
 
 
-async exportarPDF(): Promise<void> {
+// async exportarPDF(): Promise<void> {
 //   try {
 //     // ✅ Simple: tu servicio ya devuelve Promise
 //     const data: any = await this._historialAsignacionMaquinaService.getRegistrosFiltradosMaquinasAsignadas(
@@ -189,7 +201,7 @@ async exportarPDF(): Promise<void> {
 //     );
 
 //     if (!data || data.length === 0) {
-//       this._mensajeService.info('No hay registros de consumo de combustible para exportar.');
+//       this._mensajeService.info('No hay registros de consumo asiganacion de maquinas.');
 //       return;
 //     }
 
@@ -200,23 +212,23 @@ async exportarPDF(): Promise<void> {
 //     });
 
 //     doc.setFontSize(14);
-//     doc.text('Reporte de Consumo de Combustible', 40, 40);
+//     doc.text('Reporte de asigancion de maquinas', 40, 40);
 
-//     const head = [['#', 'Máquina', 'Responsable/Maquina', 'Combustible', 'Cantidad', 'Fecha', 'Ruta', 'Observaciones']];
+//     const head = [['#', 'Máquina', 'Responsable/Máquina', 'Almacén', 'Fecha asignación', 'Fecha devolución','Observaciones']];
 //     const body: any[] = [];
 
 //     data.forEach((r: any, i: number) => {
 //       body.push([
 //         String(i + 1),
-//         String(r.nombreMaquina ?? ''),
-//         String(r.nombreEmpleadoActual ?? ''),
-//         String(r.nombreCombustible ?? ''),
-//         `${String(r.cantidadAsignada ?? '')} ${String(r.unidad ?? '')}`.trim(),
-//         this.formatDDMMYYYY(r.fecha ?? ''),
-//         String(r.ruta ?? ''),
-//         String(r.observaciones ?? ''),
+//         String(r.nombreBien ?? ''),
+//         String(r.nombreEmpleado ?? ''),
+//         String(r.nombreAlmacen ?? ''),
+//         this.formatDDMMYYYY(r.fechaAsignacion ?? ''),
+//         this.formatDDMMYYYY(r.fechaDevolucion ?? ''),
+//         String(r.observacion ?? '')
 //       ]);
 //     });
+
 
     
 
@@ -249,72 +261,187 @@ async exportarPDF(): Promise<void> {
 //       },
 //     });
 
-//     doc.save(`Reporte_Consumo_Combustible_${new Date().toLocaleDateString('es-PE')}.pdf`);
+//     doc.save(`Reporte_Asignacion_Maquinaria_${new Date().toLocaleDateString('es-PE')}.pdf`);
 //     this._mensajeService.exito('PDF generado correctamente.');
 //   } catch (err) {
 //     console.error('Error exportando PDF:', err);
 //     this._mensajeService.error('Error al generar PDF.');
 //   }
+// }
+
+
+
+async exportarPDF(): Promise<void> {
+  try {
+    const data: any = await this._historialAsignacionMaquinaService.getRegistrosFiltradosMaquinasAsignadas(
+      this.busquedaPor,
+      this.fechaInicio,
+      this.fechaFin
+    );
+
+    if (!data || data.length === 0) {
+      this._mensajeService.info('No hay registros para exportar.');
+      return;
+    }
+
+    const doc = new jsPDF({
+      orientation: 'landscape',
+      unit: 'pt',
+      format: 'a4',
+    });
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+
+    // 📘 Título según APA 7
+    doc.setFont('Times', 'bold');
+    doc.setFontSize(12);
+    doc.text('Tabla 1', pageWidth / 2, 50, { align: 'center' });
+
+    doc.setFont('Times', 'italic');
+    doc.setFontSize(12);
+    doc.text('Reporte de asignación de máquinas', pageWidth / 2, 70, { align: 'center' });
+
+    const head = [['#', 'Máquina', 'Responsable', 'Almacén', 'Fecha asignación', 'Fecha devolución', 'Observaciones']];
+    const body = data.map((r: any, i: number) => [
+      String(i + 1),
+      r.nombreBien ?? '',
+      r.nombreEmpleado ?? '',
+      r.nombreAlmacen ?? '',
+      this.formatDDMMYYYY(r.fechaAsignacion ?? ''),
+      this.formatDDMMYYYY(r.fechaDevolucion ?? ''),
+      r.observacion ?? '',
+    ]);
+
+    // 🧾 Tabla estilo APA 7
+    // autoTable(doc, {
+    //   startY: 90,
+    //   head,
+    //   body,
+    //   theme: 'plain', // sin bordes verticales
+    //   tableWidth: 'auto',
+    //   margin: { left: 40, right: 40 },
+    //   styles: {
+    //     font: 'Times',
+    //     fontSize: 11,
+    //     lineColor: [0, 0, 0],
+    //     lineWidth: 0.5,
+    //     halign: 'center',
+    //     valign: 'middle',
+    //   },
+    //   headStyles: {
+    //     fillColor: false,
+    //     textColor: [0, 0, 0],
+    //     fontStyle: 'bold',
+    //     lineWidth: 0.5,
+    //     lineColor: [0, 0, 0],
+    //   },
+    //   // solo líneas horizontales al inicio, después del header y al final
+    //   didDrawCell: (data) => {
+    //     if (data.row.index === -1 || data.row.index === body.length - 1) {
+    //       doc.setDrawColor(0);
+    //       doc.setLineWidth(0.5);
+    //     }
+    //   },
+    // });
+
+    autoTable(doc, {
+  startY: 90,
+  head,
+  body,
+  theme: 'plain', // sin bordes verticales
+  margin: { left: 40, right: 40 },
+  tableWidth: doc.internal.pageSize.getWidth() - 80, // ✅ ocupar casi todo el ancho
+  styles: {
+    font: 'Times',
+    fontSize: 11,
+    lineColor: [0, 0, 0],
+    lineWidth: 0.5,
+    halign: 'center',
+    valign: 'middle',
+  },
+  headStyles: {
+    fillColor: false,
+    textColor: [0, 0, 0],
+    fontStyle: 'bold',
+    lineWidth: 0.5,
+    lineColor: [0, 0, 0],
+  },
+});
+
+
+    // 📝 Nota APA 7 (opcional)
+    const finalY = (doc as any).lastAutoTable.finalY + 20;
+    doc.setFont('Times', 'normal');
+    doc.setFontSize(10);
+    doc.text('Nota. Este reporte muestra las asignaciones activas y devueltas de maquinaria registradas en el sistema.', 40, finalY);
+
+    doc.save(`Reporte_Asignacion_Maquinas_APA7_${new Date().toLocaleDateString('es-PE')}.pdf`);
+    this._mensajeService.exito('PDF generado en formato APA 7 correctamente.');
+  } catch (err) {
+    console.error('Error exportando PDF:', err);
+    this._mensajeService.error('Error al generar PDF.');
+  }
 }
 
+
 async exportarExcel(): Promise<void> {
-//   try {
-//     // ✅ Igual: tu servicio ya devuelve Promise
-//     const data: any = await this._historialAsignacionMaquinaService.getRegistrosFiltradosMaquinasAsignadas(
-//       this.busquedaPor,
-//       this.fechaInicio,
-//       this.fechaFin
-//     );
+  try {
+    // ✅ Igual: tu servicio ya devuelve Promise
+    const data: any = await this._historialAsignacionMaquinaService.getRegistrosFiltradosMaquinasAsignadas(
+      this.busquedaPor,
+      this.fechaInicio,
+      this.fechaFin
+    );
 
-//     if (!data || data.length === 0) {
-//       this._mensajeService.info('No hay registros de consumo de combustible para exportar.');
-//       return;
-//     }
+    if (!data || data.length === 0) {
+      this._mensajeService.info('No hay registros de asigancion de maquinas para exportar.');
+      return;
+    }
 
-//     const exportData: any[] = [];
+    const exportData: any[] = [];
     
-//     data.forEach((r: any, i: number) => {
-//       exportData.push({
-//         '#': i + 1,
-//         'Máquina': r.nombreMaquina ?? '',
-//         'Responsable/Maquina': r.nombreEmpleadoActual ?? '',
-//         'Combustible': r.nombreCombustible ?? '',
-//         'Cantidad': r.cantidadAsignada ?? '',
-//         'Unidad': r.unidad ?? '',
-//         'Fecha': this.formatDDMMYYYY(r.fecha ?? ''),
-//         'Ruta': r.ruta ?? '',
-//         'Observaciones': r.observaciones ?? '',
-//       });
-//     });
+    data.forEach((r: any, i: number) => {
+      exportData.push({
+        '#': i + 1,
+        'Máquina': r.nombreBien ?? '',
+        'Responsable/Máquina': r.nombreEmpleado ?? '',
+        'Almacén': r.nombreAlmacen ?? '',
+        'Fecha asignación': this.formatDDMMYYYY(r.fechaAsignacion ?? ''),
+        'Fecha devolución': this.formatDDMMYYYY(r.fechaDevolucion ?? ''),
+        'Observaciones': r.observacion ?? '',
+      });
+    });
 
-//     const worksheet = XLSX.utils.json_to_sheet(exportData);
 
-//     // ✅ Ajuste automático de ancho de columnas como en el código de ejemplo
-//     const colWidths = Object.keys(exportData[0]).map((key) => {
-//       const maxLen = Math.max(
-//         key.length,
-//         ...exportData.map((row) => String(row[key] ?? '').length)
-//       );
-//       return { wch: Math.min(maxLen + 5, 60) };
-//     });
-//     worksheet['!cols'] = colWidths;
+    
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
 
-//     const workbook = XLSX.utils.book_new();
-//     XLSX.utils.book_append_sheet(workbook, worksheet, 'Consumo Combustible');
+    // ✅ Ajuste automático de ancho de columnas como en el código de ejemplo
+    const colWidths = Object.keys(exportData[0]).map((key) => {
+      const maxLen = Math.max(
+        key.length,
+        ...exportData.map((row) => String(row[key] ?? '').length)
+      );
+      return { wch: Math.min(maxLen + 5, 60) };
+    });
+    worksheet['!cols'] = colWidths;
 
-//     const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-//     const blob = new Blob([excelBuffer], {
-//       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8',
-//     });
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Reportes de asignacion de maquinas');
 
-//     const nombreArchivo = `Reporte_Consumo_Combustible_${new Date().toLocaleDateString('es-PE')}.xlsx`;
-//     saveAs(blob, nombreArchivo);
+    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([excelBuffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8',
+    });
 
-//     this._mensajeService.exito('Excel generado correctamente.');
-//   } catch (err) {
-//     console.error('Error exportando Excel:', err);
-//     this._mensajeService.error('Error al generar Excel.');
-//   }
+    const nombreArchivo = `Reporte_Asignacion_Maquinas_${new Date().toLocaleDateString('es-PE')}.xlsx`;
+    saveAs(blob, nombreArchivo);
+
+    this._mensajeService.exito('Excel generado correctamente.');
+  } catch (err) {
+    console.error('Error exportando Excel:', err);
+    this._mensajeService.error('Error al generar Excel.');
+  }
 }
 
 

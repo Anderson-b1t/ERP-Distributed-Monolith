@@ -129,7 +129,7 @@ createRegistoAsignacionMaquina(dto: AsignarMaquinaDto) {
 
       return response;
     } catch (err) {
-      this.mensaje.error('Error al obtener mantenimientos filtrados');
+      this.mensaje.error('Error al obtener registros de asiganciones');
       throw err;
     }}
 
