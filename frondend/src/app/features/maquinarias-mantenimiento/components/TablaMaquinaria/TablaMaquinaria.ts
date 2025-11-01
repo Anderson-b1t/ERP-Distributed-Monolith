@@ -1,6 +1,6 @@
 import { Component, inject, QueryList, ViewChildren } from '@angular/core';
 import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
-import { debounceTime, Subject, take } from 'rxjs';
+import { take } from 'rxjs';
 import { ServicioMaquinaria } from '../../services/Maquinaria.service';
 import { MensajeService } from '../../services/eventos.service';
 import { NgbdSortableHeader, SortEvent } from './sortable.directive';
@@ -69,17 +69,6 @@ loading$ = this._servicioMaquinaria.loading$;
       .subscribe();//realizamo la suscripcion y desglozamos el observable mediante el pipe
     }
     
-  // -------- Métodos para realizar ordenamiento-------- //
-
-  // onSort({ column, direction }: SortEvent) {
-  //   this.headers.forEach((header) => {
-  //     if (header.sortable !== column) header.direction = '';
-  //   });
-
-  //   // this._servicioMaquinaria.sortColumn = column;
-  //   // this._servicioMaquinaria.sortDirection = direction;
-  //   this.buscar();
-  //   }
 
 
   // Método para buscar
@@ -105,13 +94,6 @@ loading$ = this._servicioMaquinaria.loading$;
     this.cargarDatos();
   }
 
-  // seleccionarBien(bien: any) {
-  //   if (this.bienSeleccionado?.idBienes === bien.idBienes) {
-  //     this.bienSeleccionado = null; //si son lo mismo deseleciona
-  //   } else {
-  //     this.bienSeleccionado = bien;
-  //   }
-  // }
 
 AsignarCombustible(maquina: MaquinariaDto) {
   const modalRef = this.modalService.open(ModalAsignacionComb, {
@@ -161,6 +143,8 @@ DarDeBaja(id_repuesto?:number){
 
 
 }
+
+
 getImagenUrl(path: string | null | undefined): string {
   return (!path || path.trim() === '') ? this.DEFAULT_IMG : `https://localhost:7264${path}`;
 }
@@ -250,6 +234,14 @@ registroAsignacionMaquina(maquina: MaquinariaDto) {
     },
     () => {} // Si cancela, no hace nada
   );
+}
+
+abrirDropdown(dropdown: any) {
+  dropdown.open();
+}
+
+cerrarDropdown(dropdown: any) {
+  dropdown.close();
 }
 
 

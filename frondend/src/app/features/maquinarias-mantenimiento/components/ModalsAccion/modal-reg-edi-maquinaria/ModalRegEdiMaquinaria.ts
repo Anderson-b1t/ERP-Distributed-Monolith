@@ -30,7 +30,7 @@ import { CommonModule } from '@angular/common';
   encapsulation: ViewEncapsulation.None,
 })
 export class ModalRegEdiMaquinaria implements OnInit {
-  @ViewChild('fileInput') fileInput!: any;
+  @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
   @ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef;
   @ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef>;
   formularioIntentado = false;
@@ -60,7 +60,6 @@ export class ModalRegEdiMaquinaria implements OnInit {
       marca: ['', [Validators.maxLength(50)]],
       codigo: ['', [Validators.maxLength(50)]],
       descripcion: [{ value: null, disabled: true }],
-      // imagenBase64: [null],
       imagenBase64: [undefined],
       idAlmacen: [null, Validators.required],
       precioUnitario: [null,[ Validators.min(0.01), Validators.pattern(/^\d+(\.\d{1,2})?$/)],],
@@ -117,7 +116,7 @@ campoInvalido(campo: string): boolean {
       });
     }
 
-        private actualizarInputParcial(fp: any): void {
+    private actualizarInputParcial(fp: any): void {
     // Tomamos el día actual, si no hay fecha usamos 1
     const day = this.fechaActual ? this.fechaActual.getDate() : 1;
 
@@ -167,7 +166,28 @@ campoInvalido(campo: string): boolean {
           fecha: fechaConvertida,
         });
 
-        if (res.descripcion) this.formularioRegistroMaq.get('descripcion')?.enable();
+        // 🔹 Sincronizamos los switches con los valores cargados
+        const descControl = this.formularioRegistroMaq.get('descripcion');
+        const obsControl = this.formularioRegistroMaq.get('observacion');
+
+        const descCheckbox = document.getElementById('activarDescripcion') as HTMLInputElement;
+        const obsCheckbox = document.getElementById('activarObservacion') as HTMLInputElement;
+
+          if (res.descripcion) {
+            descControl?.enable({ emitEvent: false });
+            if (descCheckbox) descCheckbox.checked = true;
+          } else {
+            descControl?.disable({ emitEvent: false });
+            if (descCheckbox) descCheckbox.checked = false;
+          }
+
+          if (res.observacion) {
+            obsControl?.enable({ emitEvent: false });
+            if (obsCheckbox) obsCheckbox.checked = true;
+          } else {
+            obsControl?.disable({ emitEvent: false });
+            if (obsCheckbox) obsCheckbox.checked = false;
+          }
 
         this.cdr.detectChanges();
       },
@@ -198,9 +218,9 @@ campoInvalido(campo: string): boolean {
       codigo: this.formularioRegistroMaq.value.codigo || null,
       descripcion: this.formularioRegistroMaq.value.descripcion || null,
       imagen:null,
-      idAlmacen: this.formularioRegistroMaq.value.idAlmacen ?? 1,//enviara 1 si el usuario no selecione nada
+      idAlmacen: this.formularioRegistroMaq.value.idAlmacen,
       precioUnitario: this.formularioRegistroMaq.value.precioUnitario,
-      observacion: this.formularioRegistroMaq.value.descripcion || null,
+      observacion: this.formularioRegistroMaq.value.observacion || null,
       fecha: fechaObj,
     };
 
@@ -229,17 +249,31 @@ campoInvalido(campo: string): boolean {
     }
   }
 
-  toggleDescripcion(event: Event) {
-    const checked = (event.target as HTMLInputElement).checked;
-    const control = this.formularioRegistroMaq.get('descripcion');
-    if (checked) {
-      control?.enable();
-      if (!control?.value) control?.setValue('');
-    } else {
-      control?.setValue(null);
-      control?.disable();
-    }
+  // toggleDescripcion(event: Event) {
+  //   const checked = (event.target as HTMLInputElement).checked;
+  //   const control = this.formularioRegistroMaq.get('descripcion');
+  //   if (checked) {
+  //     control?.enable();
+  //     if (!control?.value) control?.setValue('');
+  //   } else {
+  //     control?.setValue(null);
+  //     control?.disable();
+  //   }
+  // }
+toggleCampo(event: Event, controlName: string) {
+  const checked = (event.target as HTMLInputElement).checked;
+  const control = this.formularioRegistroMaq.get(controlName);
+
+  if (!control) return;
+
+  if (checked) {
+    control.enable({ emitEvent: false });
+  } else {
+    control.disable({ emitEvent: false });
+    // 🚫 No borramos el valor, solo lo deshabilitamos.
   }
+}
+
 
 
   //revisar

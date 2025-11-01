@@ -1,230 +1,198 @@
-<div class="tab-content bg-white shadow-sm rounded-3 p-4 animate-fade contenedor-bienes">
-  <div>
-    <h5 style="text-align: center" class="fw-bold mb-3">📋 Listado Maquinaria</h5>
-    
-    <!-- FORMULARIO CENTRAL -->
-    <form>
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <!-- Grupo de búsqueda (izquierda) -->
-          <div class="d-flex align-items-center gap-2">
-            <label class="fw-bold mb-0 me-2" for="table-complete-search">Buscar:</label>
-            <input
-              id="table-complete-search"
-              type="text"
-              class="form-control"
-              style="width: 300px;"
-              name="searchTerm"
-              [value]="busquedaPor"
-              (input)="onSearch($event)"
-              placeholder="Buscar por Nombre o código" />
+<div class="contenedor-bienes bg-white shadow-sm rounded-3 p-4 animate-fade">
+  <h5 class="text-center fw-bold mb-4">📋 Listado de Maquinarias</h5>
 
-            <!-- Estados de búsqueda -->
-            @if (loading$ | async) {
-              <span class="ms-2 text-muted">Buscando...</span>
-            } @else if (busquedaPor !== "") {
-              <button type="button" class="btn btn-outline-secondary btn-sm ms-2" (click)="clearSearch()">
-                <i class="bi bi-x-circle"></i> Limpiar
-              </button>
-            }
-          </div>
+  <!-- 🔍 BARRA DE BÚSQUEDA Y BOTONES -->
+  <form class="mb-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-          <!-- Botones de acción (derecha) -->
-          <div class="d-flex gap-2">
-            <!-- <button type="button" class="btn btn-warning" (click)="RegistrarNuvaMaquina()"> -->
-            <button type="button" class="btn btn-warning" (click)="abrirModalMaquinaria()">
-              + Agregar Maquina
+      <!-- Buscador -->
+      <div class="input-group" style="max-width: 340px;">
+        <span class="input-group-text bg-primary text-white">
+          <i class="bi bi-search"></i>
+        </span>
+        <input
+          id="table-complete-search"
+          type="text"
+          class="form-control"
+          placeholder="Buscar por nombre o código"
+          [value]="busquedaPor"
+          (input)="onSearch($event)" />
+        @if (busquedaPor !== '') {
+          <button class="btn btn-outline-secondary" type="button" (click)="clearSearch()">
+            <i class="bi bi-x-circle"></i>
+          </button>
+        }
+      </div>
+
+      <!-- Botones de acción -->
+      <div class="d-flex gap-2 flex-wrap">
+        <button type="button" class="btn btn-warning" (click)="abrirModalMaquinaria()">
+          <i class="bi bi-plus-circle"></i> Agregar Máquina
+        </button>
+
+        <!-- Menú de filtros -->
+        <div ngbDropdown container="body" class="position-relative">
+          <button type="button" class="btn btn-primary" ngbDropdownToggle>
+            <i class="bi bi-funnel"></i> Filtros
+          </button>
+          <div ngbDropdownMenu class="dropdown-menu-custom show-sticky">
+            <button ngbDropdownItem class="dropdown-item-custom">
+              <i class="bi bi-check-circle-fill text-success me-2"></i> Activas
             </button>
-
-
-            <div ngbDropdown (click)="$event.stopPropagation()" class="position-static">
-              <button type="button" class="btn btn-primary" ngbDropdownToggle>
-                <i class="bi bi-arrow-clockwise"></i> Filtros / búsqueda avanzada
-              </button>
-              <div ngbDropdownMenu class="dropdown-menu-custom">
-                <button ngbDropdownItem class="dropdown-item-custom">
-                  <i class="bi bi-check-circle-fill text-success me-2"></i> Estado activo
-                </button>
-                <div class="dropdown-divider"></div>
-
-                <button ngbDropdownItem class="dropdown-item-custom">
-                  <i class="bi bi-x-circle-fill text-danger me-2"></i> Estado inactivo
-                </button>
-                <div class="dropdown-divider"></div>
-
-                <button ngbDropdownItem class="dropdown-item-custom">
-                  <i class="bi bi-tools text-warning me-2"></i> Requieren mantenimiento
-                </button>
-                <div class="dropdown-divider"></div>
-
-                <button ngbDropdownItem class="dropdown-item-custom">
-                  <i class="bi bi-wrench-adjustable-circle text-primary me-2"></i> En mantenimiento
-                </button>
-                <div class="dropdown-divider"></div>
-
-                <button ngbDropdownItem class="dropdown-item-custom">
-                  <i class="bi bi-gear-wide-connected text-info me-2"></i> Trabajando
-                </button>
-              </div>
-
-             </div>
-
-
-          </div>
-        </div>
-
-      <!-- Indicador de carga -->
-      @if (loading$ | async) {
-        <div class="text-center my-4">
-          <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Cargando...</span>
-          </div>
-          <p class="mt-2">Cargando maquinarias...</p>
-        </div>
-      }
-
-      <!-- Tabla -->
-      @if (!(loading$ | async)) {
-        <div class="table-responsive">
-          <table class="table table-bordered table-hover">
-            <thead class="table-dark text-white">
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col" sortable="nombre">Nombre</th>
-                <th scope="col" sortable="marca">Marca</th>
-                <th scope="col" sortable="codigo">Código</th>
-                <th scope="col" sortable="descripcion">Descripcion</th>
-                <th scope="col">Imagen</th> 
-                <th scope="col">Opciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (maq of maquinarias$ | async; track maq.id_bienes; let i =$index ) { 
-                <tr style="cursor: pointer">
-                  <th scope="row">{{ getNumeroItemSeguro(i)}}</th>
-                  <td>{{ maq.nombre }}</td>
-                  <td>{{ maq.marca }}</td>
-                  <td>{{ maq.codigo }}</td>
-                  <td>{{ maq.descripcion }}</td>
-        
-                  <td>
-                    @if (maq.imagen) {
-                      <img 
-                        [src]="getImagenUrl(maq.imagen)" 
-                        class="img-thumbnail"
-                        style="width: 50px; height: 50px; object-fit: cover; cursor: pointer"
-                        (error)="onImageError($event)"
-                        (click)="abrirPreview(getImagenUrl(maq.imagen))" 
-                      />
-                    } @else {
-                      <img 
-                        [src]="getImagenUrl(null)" 
-                        class="img-thumbnail"
-                        style="width: 50px; height: 50px; object-fit: cover; opacity: 0.5;"
-                      />
-                    }
-                  </td>
-        
-                  <td>
-                      <!-- DROPDOWN CORREGIDO -->
-                      <div ngbDropdown (click)="$event.stopPropagation()" class="position-static">
-                        <button type="button" class="btn btn-outline-primary btn-sm btn-acciones-custom" ngbDropdownToggle>
-                          Acciones
-                        </button>
-                        <div ngbDropdownMenu class="dropdown-menu-custom">
-
-                          <!-- Asignar Combustible -->
-                          <button ngbDropdownItem (click)="AsignarCombustible(maq)" class="dropdown-item-custom">
-                            <i class="bi bi-fuel-pump-fill text-warning me-2"></i> Asignar Combustible
-                          </button>
-                          <div class="dropdown-divider"></div>
-
-                          <!-- Asignar Repuestos -->
-                          <button ngbDropdownItem (click)="registroAsignacionMaquina(maq)" class="dropdown-item-custom">
-                            <i class="bi bi-gear-fill text-info me-2"></i> Asignar Maquina
-                          </button>
-                          <div class="dropdown-divider"></div>
-
-                          <!-- Asignar Mantenimiento -->
-                          <button ngbDropdownItem (click)="RealizarMantenimiento(maq)" class="dropdown-item-custom">
-                            <i class="bi bi-gear-fill text-info me-2"></i> Mantenimiento
-                          </button>
-                          <div class="dropdown-divider"></div>
-
-                          <!-- Dar de baja -->
-                          <button ngbDropdownItem (click)="DarDeBaja(maq.id_bienes)" class="dropdown-item-custom">
-                            <i class="bi bi-trash-fill text-danger me-2"></i> Dar de baja
-                          </button>
-                          <div class="dropdown-divider"></div>
-
-                          <!-- Editar -->
-                          <button ngbDropdownItem (click)="abrirModalMaquinaria(maq.id_bienes)" class="dropdown-item-custom">
-                            <i class="bi bi-pencil-square text-primary me-2"></i> Editar
-                          </button>
-                        </div>
-                      </div>
-
-                  </td>
-                </tr>
-              }
-              
-              <!-- Mensaje cuando no hay registros -->
-              @if ((maquinarias$ | async)?.length === 0) {
-                <tr>
-                  <td colspan="7" class="text-center py-4">
-                    <i class="bi bi-inbox display-4 text-muted d-block mb-2"></i>
-                    <span class="text-muted">No se encontraron maquinarias</span>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Paginación y contador -->
-        <div class="d-flex justify-content-between p-2">
-          <ngb-pagination
-            [collectionSize]="(total$ | async) || 0"
-            [(page)]="numPagina"
-            [pageSize]="tamPaginado"
-            (pageChange)="cargarDatos()">
-          </ngb-pagination>
-
-          <!-- Contador de total -->
-          <span class="badge bg-light border text-dark py-1 px-2 align-self-center"
-                style="font-size: 0.875rem; min-width: 50px; display: inline-block">
-            Total Maquinas: {{ (total$ | async) ?? 0 }}
-          </span>
-
-          <!-- Selector de tamaño de página -->
-          <select
-            class="form-select"
-            style="width: auto"
-            name="pageSize"
-            [(ngModel)]="tamPaginado"
-            (ngModelChange)="cargarDatos()">
-            <option [ngValue]="5">5 por página</option>
-            <option [ngValue]="10">10 por página</option>
-            <option [ngValue]="20">20 por página</option>
-          </select>
-        </div>
-      }
-    </form>
-
-    <!-- Modal Preview Imagen -->
-    @if (imagenSeleccionada) {
-      <div class="modal fade show" tabindex="-1" style="display: block; background: rgba(0, 0, 0, 0.6)">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title">Vista previa</h5>
-              <button type="button" class="btn-close" (click)="cerrarPreview()"></button>
-            </div>
-            <div class="modal-body text-center">
-              <img [src]="imagenSeleccionada" class="img-fluid rounded border" />
-            </div>
+            <button ngbDropdownItem class="dropdown-item-custom">
+              <i class="bi bi-x-circle-fill text-danger me-2"></i> Inactivas
+            </button>
+            <button ngbDropdownItem class="dropdown-item-custom">
+              <i class="bi bi-tools text-warning me-2"></i> Requieren mantenimiento
+            </button>
+            <button ngbDropdownItem class="dropdown-item-custom">
+              <i class="bi bi-gear-wide-connected text-info me-2"></i> En mantenimiento
+            </button>
+            <button ngbDropdownItem class="dropdown-item-custom">
+              <i class="bi bi-cpu text-primary me-2"></i> En uso
+            </button>
           </div>
         </div>
       </div>
-    }
-  </div>
+    </div>
+  </form>
+
+  <!-- ⏳ CARGANDO -->
+  @if (loading$ | async) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <p class="mt-3 text-muted">Cargando maquinarias...</p>
+    </div>
+  }
+
+  <!-- 📋 TABLA -->
+  @if (!(loading$ | async)) {
+    <div class="table-container table-responsive">
+      <table class="table align-middle">
+        <thead class="table-dark sticky-top text-center">
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Marca</th>
+            <th>Código</th>
+            <th>Disponibilidad</th>
+            <th>Descripción</th>
+            <th>Imagen</th>
+            <th>Opciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (maq of maquinarias$ | async; track maq.id_bienes; let i = $index) {
+            <tr>
+              <td>{{ getNumeroItemSeguro(i) }}</td>
+              <td class="fw-medium">{{ maq.nombre }}</td>
+              <td>{{ maq.marca }}</td>
+              <td><code>{{ maq.codigo }}</code></td>
+
+              <!-- Badge de disponibilidad -->
+              <td class="text-center">
+                <span
+                  class="badge d-inline-flex align-items-center gap-1 rounded-pill px-3 py-2"
+                  [class.bg-success-subtle]="maq.estaAsignado"
+                  [class.text-success-emphasis]="maq.estaAsignado"
+                  [class.bg-secondary-subtle]="!maq.estaAsignado"
+                  [class.text-secondary-emphasis]="!maq.estaAsignado">
+                  <i class="bi" [class.bi-check-circle-fill]="maq.estaAsignado" [class.bi-circle]="!maq.estaAsignado"></i>
+                  {{ maq.estaAsignado ? 'Asignado' : 'Disponible' }}
+                </span>
+              </td>
+
+              <td class="text-truncate" style="max-width: 160px;">{{ maq.descripcion }}</td>
+
+              <!-- Imagen -->
+              <td class="text-center">
+                <div class="imagen-wrapper">
+                  <img
+                    [src]="getImagenUrl(maq.imagen)"
+                    (error)="onImageError($event)"
+                    (click)="abrirPreview(getImagenUrl(maq.imagen))"
+                    class="imagen-maquinaria"
+                    alt="Imagen maquinaria"
+                  />
+                </div>
+              </td>
+
+              <!-- Dropdown acciones -->
+              <td class="text-center">
+                <div ngbDropdown container="body" class="position-relative">
+                  <button type="button" class="btn btn-outline-primary btn-sm btn-acciones-custom" ngbDropdownToggle>
+                    Acciones
+                  </button>
+                  <div ngbDropdownMenu class="dropdown-menu-custom show-sticky">
+                    <button ngbDropdownItem (click)="AsignarCombustible(maq)">
+                      <i class="bi bi-fuel-pump text-warning me-2"></i> Combustible
+                    </button>
+                    <button ngbDropdownItem (click)="registroAsignacionMaquina(maq)">
+                      <i class="bi bi-gear text-info me-2"></i> Asignar Máquina
+                    </button>
+                    <button ngbDropdownItem (click)="RealizarMantenimiento(maq)">
+                      <i class="bi bi-wrench text-primary me-2"></i> Mantenimiento
+                    </button>
+                    <button ngbDropdownItem (click)="abrirModalMaquinaria(maq.id_bienes)">
+                      <i class="bi bi-pencil text-success me-2"></i> Editar
+                    </button>
+                    <button ngbDropdownItem (click)="DarDeBaja(maq.id_bienes)">
+                      <i class="bi bi-trash text-danger me-2"></i> Dar de baja
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          }
+
+          <!-- Sin registros -->
+          @if ((maquinarias$ | async)?.length === 0) {
+            <tr>
+              <td colspan="8" class="text-center py-4 text-muted">
+                <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                No se encontraron maquinarias.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINACIÓN -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mt-3 gap-2">
+      <ngb-pagination
+        [collectionSize]="(total$ | async) || 0"
+        [(page)]="numPagina"
+        [pageSize]="tamPaginado"
+        (pageChange)="cargarDatos()">
+      </ngb-pagination>
+
+      <span class="badge bg-light text-dark border px-3 py-2">
+        Total: {{ (total$ | async) ?? 0 }}
+      </span>
+
+      <select
+        class="form-select w-auto"
+        [(ngModel)]="tamPaginado"
+        (ngModelChange)="cargarDatos()">
+        <option [ngValue]="5">5 por página</option>
+        <option [ngValue]="10">10 por página</option>
+        <option [ngValue]="20">20 por página</option>
+      </select>
+    </div>
+  }
+
+  <!-- MODAL PREVIEW -->
+  @if (imagenSeleccionada) {
+    <div class="custom-modal">
+      <div class="custom-modal-content">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="m-0">Vista previa</h6>
+          <button class="btn btn-close" (click)="cerrarPreview()"></button>
+        </div>
+        <img [src]="imagenSeleccionada" class="img-fluid rounded border shadow-sm imagen-preview" />
+      </div>
+    </div>
+  }
 </div>

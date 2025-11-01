@@ -52,6 +52,83 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
             }
         }
 
+
+
+
+        public async Task<PaginacionRespuesta<MaquinariaDto>> ListadoMaquinariaAsync(
+            int page, int pageSize, string searchTerm)
+        {
+            try
+            {
+                using var conexion = _context.CreateConnection();
+
+                var parametros = new
+                {
+                    CategoriaId = 2,
+                    SearchTerm = $"%{searchTerm}%",
+                    Offset = (page - 1) * pageSize,
+                    PageSize = pageSize
+                };
+
+                // 🧩 SQL con LEFT JOIN a asignar_bien
+                var sql = @"
+            -- 🔹 Total filtrado
+            SELECT COUNT(*)
+            FROM bienes b
+            WHERE b.id_categoria = @CategoriaId
+              AND (@SearchTerm = '%%'
+                   OR b.nombre LIKE @SearchTerm
+                   OR b.codigo LIKE @SearchTerm);
+
+            -- 🔹 Página de resultados con verificación de asignación
+            SELECT 
+                b.id_bienes,
+                b.nombre,
+                b.marca,
+                b.codigo,
+                b.descripcion,
+                b.imagen,
+                CASE 
+                    WHEN ab.id_bienes IS NOT NULL THEN 1 
+                    ELSE 0 
+                END AS EstaAsignado
+            FROM bienes b
+            LEFT JOIN asignar_bien ab ON b.id_bienes = ab.id_bienes
+            WHERE b.id_categoria = @CategoriaId
+              AND (@SearchTerm = '%%'
+                   OR b.nombre LIKE @SearchTerm
+                   OR b.codigo LIKE @SearchTerm)
+            GROUP BY 
+                b.id_bienes, b.nombre, b.marca, b.codigo, 
+                b.descripcion, b.imagen, ab.id_bienes
+            ORDER BY b.id_bienes DESC
+            OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY;
+        ";
+
+                using var multi = await conexion.QueryMultipleAsync(sql, parametros);
+
+                var total = await multi.ReadFirstAsync<int>();
+                var registros = (await multi.ReadAsync<MaquinariaDto>()).ToList();
+
+                return new PaginacionRespuesta<MaquinariaDto>
+                {
+                    Registros = registros,
+                    Total = total
+                };
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error al obtener maquinarias: {ex.Message}");
+                return new PaginacionRespuesta<MaquinariaDto>
+                {
+                    Registros = new List<MaquinariaDto>(),
+                    Total = 0
+                };
+            }
+        }
+
+
+
         public async Task<int> CreateNuevaMaquinaria(RegistroMaquinariaDto dto, string user)
         {
           
@@ -124,6 +201,12 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
         public async Task<bool> UpdateMaquinariaREPO(int id, RegistroMaquinariaDto dto,string user)
         {
             using var connection = _context.CreateConnection();
+
+            // 🕒 Si la fecha no tiene hora (00:00:00), la ajustamos a la hora actual del servidor
+
+            var ahora = DateTime.Now;
+            dto.Fecha = new DateTime(dto.Fecha.Year, dto.Fecha.Month, dto.Fecha.Day,
+                                     ahora.Hour, ahora.Minute, ahora.Second);
 
             var parametros = new DynamicParameters();
             parametros.Add("@IdBien", id);

@@ -19,59 +19,13 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
         }
 
         // ✅ Servicio paginado y filtrado
-        
+
         public async Task<PaginacionRespuesta<MaquinariaDto>> PaginadoMaquinariasAsync(
-            int page = 1,
-            int pageSize = 5,
-            string searchTerm = "")
+            int page, int pageSize , string searchTerm )
         {
-
-            var listMaquinas =  await _repository.ListadoMaquinaria();
-                
-
-            // Filtro por búsqueda
-            if (!string.IsNullOrWhiteSpace(searchTerm))
-            {
-                listMaquinas = listMaquinas
-                    .Where(r => r.Nombre.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)
-                            || (r.Codigo?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) == true)
-                            )
-                    .ToList();
-            }
-
-
-            // Total antes de la paginación
-            var total = listMaquinas.Count();
-
-            // Paginación
-            var pagina = listMaquinas
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
-
-
-            // Mapeo a DTO
-            var registros = pagina.Select(entidad => new MaquinariaDto
-            {
-                id_bienes = entidad.id_bienes,
-                Nombre = entidad.Nombre,
-                Marca = entidad.Marca,
-                Codigo = entidad.Codigo,
-                
-                Descripcion = entidad.Descripcion,
-
-                Imagen = entidad.Imagen
-        
-
-            }).ToList();
-
-            // Respuesta estándar
-            return new PaginacionRespuesta<MaquinariaDto>
-            {
-                Registros = registros,
-                Total = total
-            };
+            return await _repository.ListadoMaquinariaAsync(page, pageSize, searchTerm);
         }
+
 
         public async Task<int> CreateMaquinariaSER(RegistroMaquinariaDto dto,string user)
         {

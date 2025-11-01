@@ -9,8 +9,9 @@
         public string? Codigo { get; set; } = string.Empty;
         public string? Descripcion { get; set; }
         public string? Imagen { get; set; }
- 
 
+        // 🆕 Nuevo campo para indicar si está asignado
+        public bool EstaAsignado { get; set; }
 
     }
 

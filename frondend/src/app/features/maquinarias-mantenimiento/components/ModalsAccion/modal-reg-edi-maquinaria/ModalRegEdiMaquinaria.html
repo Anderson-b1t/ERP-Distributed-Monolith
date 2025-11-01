@@ -9,14 +9,6 @@
 <div class="modal-body">
   <form [formGroup]="formularioRegistroMaq" (ngSubmit)="registrarBien()" novalidate>
     
-    <!-- ⚠️ Mensaje de advertencia (solo visible si intentó guardar con errores) -->
-    @if (formularioIntentado && formularioRegistroMaq.invalid) {
-      <div class="alert alert-warning d-flex align-items-center gap-2 mb-3">
-        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-        <div>Por favor complete los campos obligatorios antes de continuar.</div>
-      </div>
-    }
-
     <!-- Nombre -->
     <div class="mb-3">
       <label class="form-label fw-semibold">
@@ -140,14 +132,13 @@
         </div>
       </div>
     }
-
     <!-- Descripción -->
     <div class="form-check form-switch mb-3">
       <input
         type="checkbox"
         class="form-check-input"
         id="activarDescripcion"
-        (change)="toggleDescripcion($event)"
+        (change)="toggleCampo($event, 'descripcion')"
       />
       <label class="form-check-label fw-semibold" for="activarDescripcion">
         <i class="bi bi-file-earmark-text me-1 text-secondary"></i> Agregar descripción
@@ -160,9 +151,40 @@
         class="form-control"
         rows="3"
         placeholder="Ingrese una descripción..."
-        [disabled]="formularioRegistroMaq.get('descripcion')?.disabled ?? true"
       ></textarea>
     </div>
+
+    <!-- Observación -->
+    <div class="form-check form-switch mb-3">
+      <input
+        type="checkbox"
+        class="form-check-input"
+        id="activarObservacion"
+        (change)="toggleCampo($event, 'observacion')"
+      />
+      <label class="form-check-label fw-semibold" for="activarObservacion">
+        <i class="bi bi-chat-left-text me-1 text-secondary"></i> Agregar observación
+      </label>
+    </div>
+
+    <div class="mb-3">
+      <textarea
+        formControlName="observacion"
+        class="form-control"
+        rows="3"
+        placeholder="Ingrese una observación..."
+      ></textarea>
+    </div>
+
+
+    <!-- ⚠️ Mensaje global de advertencia -->
+    @if (formularioIntentado && formularioRegistroMaq.invalid) {
+      <div class="alert alert-warning text-center py-2 mt-3">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Por favor complete los campos obligatorios antes de continuar.
+      </div>
+    }
+
 
     <!-- Botones -->
     <div class="modal-footer d-flex justify-content-between">
