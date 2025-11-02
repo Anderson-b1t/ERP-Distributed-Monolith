@@ -4,8 +4,6 @@
   <!-- 🔍 BARRA DE BÚSQUEDA Y BOTONES -->
   <form class="mb-3">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-
-      <!-- Buscador -->
       <div class="input-group" style="max-width: 340px;">
         <span class="input-group-text bg-primary text-white">
           <i class="bi bi-search"></i>
@@ -24,7 +22,6 @@
         }
       </div>
 
-      <!-- Botones de acción -->
       <div class="d-flex gap-2 flex-wrap">
         <button type="button" class="btn btn-warning" (click)="abrirModalMaquinaria()">
           <i class="bi bi-plus-circle"></i> Agregar Máquina
@@ -57,89 +54,78 @@
     </div>
   </form>
 
-  <!-- ⏳ CARGANDO -->
-  @if (loading$ | async) {
-    <div class="text-center py-5">
-      <div class="spinner-border text-primary" role="status"></div>
-      <p class="mt-3 text-muted">Cargando maquinarias...</p>
-    </div>
-  }
-
   <!-- 📋 TABLA -->
   @if (!(loading$ | async)) {
-    <div class="table-container table-responsive">
-      <table class="table align-middle">
-        <thead class="table-dark sticky-top text-center">
-          <tr>
-            <th>#</th>
-            <th>Nombre</th>
-            <th>Marca</th>
-            <th>Código</th>
-            <th>Disponibilidad</th>
-            <th>Descripción</th>
-            <th>Imagen</th>
-            <th>Opciones</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          @for (maq of maquinarias$ | async; track maq.id_bienes; let i = $index) {
+    <div class="table-wrapper">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead class="table-dark text-center sticky-top">
             <tr>
-              <td>{{ getNumeroItemSeguro(i) }}</td>
-              <td class="fw-medium">{{ maq.nombre }}</td>
-              <td>{{ maq.marca }}</td>
-              <td><code>{{ maq.codigo }}</code></td>
+              <th>#</th>
+              <th>Nombre</th>
+              <th>Marca</th>
+              <th>Código</th>
+              <th>Disponibilidad</th>
+              <th>Descripción</th>
+              <th>Imagen</th>
+              <th>Opciones</th>
+            </tr>
+          </thead>
 
-              <!-- Badge de disponibilidad -->
-              <td class="text-center">
-                <span
-                  class="badge d-inline-flex align-items-center gap-1 rounded-pill px-3 py-2"
-                  [class.bg-success-subtle]="maq.estaAsignado"
-                  [class.text-success-emphasis]="maq.estaAsignado"
-                  [class.bg-secondary-subtle]="!maq.estaAsignado"
-                  [class.text-secondary-emphasis]="!maq.estaAsignado">
-                  <i class="bi" [class.bi-check-circle-fill]="maq.estaAsignado" [class.bi-circle]="!maq.estaAsignado"></i>
-                  {{ maq.estaAsignado ? 'Asignado' : 'Disponible' }}
-                </span>
-              </td>
+          <tbody>
+            @for (maq of maquinarias$ | async; track maq.id_bienes; let i = $index) {
+              <tr>
+                <td>{{ getNumeroItemSeguro(i) }}</td>
+                <td class="fw-medium">{{ maq.nombre }}</td>
+                <td>{{ maq.marca }}</td>
+                <td><code>{{ maq.codigo }}</code></td>
+                <td class="text-center">
+                  <span
+                    class="badge d-inline-flex align-items-center gap-1 rounded-pill px-3 py-2"
+                    [class.bg-success-subtle]="maq.estaAsignado"
+                    [class.text-success-emphasis]="maq.estaAsignado"
+                    [class.bg-secondary-subtle]="!maq.estaAsignado"
+                    [class.text-secondary-emphasis]="!maq.estaAsignado">
+                    <i class="bi"
+                       [class.bi-check-circle-fill]="maq.estaAsignado"
+                       [class.bi-circle]="!maq.estaAsignado"></i>
+                    {{ maq.estaAsignado ? 'Asignado' : 'Disponible' }}
+                  </span>
+                </td>
+                <td class="text-truncate" style="max-width: 160px;">{{ maq.descripcion }}</td>
 
-              <td class="text-truncate" style="max-width: 160px;">{{ maq.descripcion }}</td>
+                <td class="text-center">
+                  <div class="imagen-wrapper">
+                    <img [src]="getImagenUrl(maq.imagen)"
+                         (error)="onImageError($event)"
+                         (click)="abrirPreview(getImagenUrl(maq.imagen))"
+                         class="imagen-maquinaria"
+                         alt="Imagen maquinaria" />
+                  </div>
+                </td>
 
-              <!-- Imagen -->
-              <td class="text-center">
-                <div class="imagen-wrapper">
-                  <img
-                    [src]="getImagenUrl(maq.imagen)"
-                    (error)="onImageError($event)"
-                    (click)="abrirPreview(getImagenUrl(maq.imagen))"
-                    class="imagen-maquinaria"
-                    alt="Imagen maquinaria"
-                  />
-                </div>
-              </td>
-
-              <!-- Dropdown acciones -->
-              <td class="text-center">
-                <div ngbDropdown container="body" class="position-relative">
-                  <button type="button" class="btn btn-outline-primary btn-sm btn-acciones-custom" ngbDropdownToggle>
-                    Acciones
-                  </button>
-                  <div ngbDropdownMenu class="dropdown-menu-custom show-sticky">
-                    <button ngbDropdownItem (click)="AsignarCombustible(maq)">
-                      <i class="bi bi-fuel-pump text-warning me-2"></i> Combustible
+                <td class="text-center">
+                  <div ngbDropdown container="body" class="position-relative">
+                    <button type="button" class="btn btn-outline-primary btn-sm btn-acciones-custom" ngbDropdownToggle>
+                      Acciones
                     </button>
-                    <button ngbDropdownItem (click)="registroAsignacionMaquina(maq)">
-                      <i class="bi bi-gear text-info me-2"></i> Asignar Máquina
-                    </button>
-                    <button ngbDropdownItem (click)="RealizarMantenimiento(maq)">
-                      <i class="bi bi-wrench text-primary me-2"></i> Mantenimiento
-                    </button>
-                    <button ngbDropdownItem (click)="abrirModalMaquinaria(maq.id_bienes)">
-                      <i class="bi bi-pencil text-success me-2"></i> Editar
-                    </button>
-                    <button ngbDropdownItem (click)="DarDeBaja(maq.id_bienes)">
-                      <i class="bi bi-trash text-danger me-2"></i> Dar de baja
-                    </button>
+                    <div ngbDropdownMenu class="dropdown-menu-custom show-sticky">
+                      <button ngbDropdownItem (click)="AsignarCombustible(maq)">
+                        <i class="bi bi-fuel-pump text-warning me-2"></i> Combustible
+                      </button>
+                      <button ngbDropdownItem (click)="registroAsignacionMaquina(maq)">
+                        <i class="bi bi-gear text-info me-2"></i> Asignar Máquina
+                      </button>
+                      <button ngbDropdownItem (click)="RealizarMantenimiento(maq)">
+                        <i class="bi bi-wrench text-primary me-2"></i> Mantenimiento
+                      </button>
+                      <button ngbDropdownItem (click)="abrirModalMaquinaria(maq.id_bienes)">
+                        <i class="bi bi-pencil text-success me-2"></i> Editar
+                      </button>
+                      <button ngbDropdownItem (click)="DarDeBaja(maq.id_bienes)">
+                        <i class="bi bi-trash text-danger me-2"></i> Dar de baja
+                      </button>
+                    </div>
                   </div>
                 </div>
               </td>

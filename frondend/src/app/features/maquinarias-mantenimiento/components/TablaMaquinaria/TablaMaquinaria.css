@@ -1,3 +1,4 @@
+/* --- Tabla base --- */
 .table-container .table {
   border-radius: 0.5rem;
   overflow: hidden;
@@ -16,7 +17,17 @@
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-/* Imágenes uniformes */
+/* --- Contenedor responsive --- */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto; /* 🔥 permite scroll horizontal */
+}
+.table-responsive {
+  overflow: visible !important; /* dropdowns visibles */
+  min-width: 700px; /* evita que se deforme en pantallas pequeñas */
+}
+
+/* --- Imágenes uniformes --- */
 .imagen-wrapper {
   width: 70px;
   height: 70px;
@@ -34,11 +45,11 @@
   cursor: pointer;
   transition: transform 0.2s ease;
 }
-.imagen-maquinaria:hover { transform: scale(1.06); }
+.imagen-maquinaria:hover {
+  transform: scale(1.06);
+}
 
-/* Menú dropdown mejorado */
-.table-container, .table-responsive { overflow: visible !important; }
-
+/* --- Dropdowns --- */
 .dropdown-menu-custom {
   position: absolute !important;
   top: calc(100% + 6px);
@@ -50,11 +61,9 @@
   border-radius: 0.5rem;
   box-shadow: 0 6px 18px rgba(0,0,0,0.12);
   padding: 0.4rem 0;
-  transform-origin: top left;
 }
 
-/* Menú persistente (no desaparece al quitar el cursor) */
-.show-sticky:hover,
+/* 🔒 Menú estable: no se cierra al quitar el cursor */
 [ngbDropdown].show .dropdown-menu-custom {
   display: block !important;
   opacity: 1 !important;
@@ -80,7 +89,7 @@
   white-space: nowrap;
 }
 
-/* Modal imagen */
+/* --- Modal imagen --- */
 .custom-modal {
   position: fixed;
   inset: 0;
@@ -113,4 +122,15 @@
 }
 .table tbody td {
   vertical-align: middle;
+}
+
+/* --- Responsive --- */
+@media (max-width: 768px) {
+  .table thead {
+    font-size: 0.8rem;
+  }
+  .btn-acciones-custom {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.85rem;
+  }
 }
