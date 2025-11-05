@@ -3,28 +3,38 @@
   border-radius: 0.5rem;
   overflow: hidden;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.2s ease; /* 🔧 pequeña suavización general */
 }
 
 .table thead th {
   text-transform: uppercase;
   font-size: 0.85rem;
   font-weight: 600;
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* --- Filas con efecto suave --- */
+.table tbody tr {
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .table tbody tr:hover {
   background-color: #f8f9fa;
-  transform: scale(1.003);
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  position: relative;
+  z-index: 5;
 }
 
-/* --- Contenedor responsive --- */
+/* --- Contenedor responsivo --- */
 .table-wrapper {
   width: 100%;
-  overflow-x: auto; /* 🔥 permite scroll horizontal */
+  overflow-x: auto;
 }
+
 .table-responsive {
-  overflow: visible !important; /* dropdowns visibles */
-  min-width: 700px; /* evita que se deforme en pantallas pequeñas */
+  overflow: visible !important; /* para dropdowns */
+  min-width: 700px;
 }
 
 /* --- Imágenes uniformes --- */
@@ -38,6 +48,7 @@
   border-radius: 0.5rem;
   background: #f8f9fa;
 }
+
 .imagen-maquinaria {
   width: 100%;
   height: 100%;
@@ -45,6 +56,7 @@
   cursor: pointer;
   transition: transform 0.2s ease;
 }
+
 .imagen-maquinaria:hover {
   transform: scale(1.06);
 }
@@ -57,13 +69,14 @@
   z-index: 2050 !important;
   min-width: 200px;
   background: #fff;
-  border: 1px solid rgba(0,0,0,0.08);
+  border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 0.5rem;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
   padding: 0.4rem 0;
+  transform-origin: top left;
 }
 
-/* 🔒 Menú estable: no se cierra al quitar el cursor */
+/* 🔒 Mantiene visible mientras está activo */
 [ngbDropdown].show .dropdown-menu-custom {
   display: block !important;
   opacity: 1 !important;
@@ -75,21 +88,29 @@
   padding: 0.55rem 1rem;
   font-size: 0.92rem;
   color: #212529;
+  transition: background-color 0.15s ease;
 }
+
 .dropdown-item-custom:hover {
   background-color: #f8f9fa;
   color: #000;
 }
 
-/* Botón acciones */
+/* Botón de acciones */
 .btn-acciones-custom {
   border-radius: 1rem;
   font-weight: 500;
   padding: 0.3rem 0.8rem;
   white-space: nowrap;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* --- Modal imagen --- */
+.btn-acciones-custom:hover {
+  background-color: #e9ecef;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* --- Modal de imagen --- */
 .custom-modal {
   position: fixed;
   inset: 0;
@@ -99,6 +120,7 @@
   align-items: center;
   z-index: 1055;
 }
+
 .custom-modal-content {
   background: white;
   padding: 1rem;
@@ -106,6 +128,7 @@
   max-width: 90%;
   max-height: 90%;
 }
+
 .imagen-preview {
   max-width: 100%;
   max-height: 75vh;
@@ -114,21 +137,34 @@
   margin: 0 auto;
 }
 
-/* Centrado */
-.table thead th,
-.table tbody td.text-center {
-  text-align: center;
-  vertical-align: middle;
-}
+/* --- Celdas centradas --- */
 .table tbody td {
+  vertical-align: middle;
+  text-align: center;
+}
+
+/* --- Columna de descripción responsiva --- */
+.descripcion-columna {
+  max-width: clamp(150px, 25vw, 400px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   vertical-align: middle;
 }
 
-/* --- Responsive --- */
+/* En pantallas pequeñas permitimos salto de línea */
 @media (max-width: 768px) {
+  .descripcion-columna {
+    white-space: normal;
+    text-overflow: unset;
+    overflow: visible;
+    max-width: 100%;
+  }
+
   .table thead {
     font-size: 0.8rem;
   }
+
   .btn-acciones-custom {
     padding: 0.25rem 0.6rem;
     font-size: 0.85rem;

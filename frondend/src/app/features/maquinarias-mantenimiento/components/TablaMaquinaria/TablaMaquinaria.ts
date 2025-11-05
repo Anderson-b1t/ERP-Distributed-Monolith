@@ -74,7 +74,8 @@
     //   )   .pipe(take(1)) // Asegurar que se complete la suscripción
     //     .subscribe();//realizamo la suscripcion y desglozamos el observable mediante el pipe
     // }
-      
+    
+
 cargarDatos(): void {
   // sincroniza parámetros en el servicio (opcional pero útil si otras partes leen esos campos)
   this._servicioMaquinaria.NumPagina = this.numPagina;
@@ -96,23 +97,59 @@ cargarDatos(): void {
     });
 }
 
-    // Método para buscar
-    onSearch(event: Event) {
-      const term = (event.target as HTMLInputElement).value;
-      this.busquedaPor = term; // actualizas propiedad local
-      this._servicioMaquinaria.BusquedaPor = term; // sincronizas con el servicio
-      this._servicioMaquinaria.NumPagina = 1;
-      this.cargarDatos();
-    }
+onSearch(event: Event): void {
+  const term = (event.target as HTMLInputElement).value?.trim() ?? '';
+  if (term === this.busquedaPor) return; // evita recargas innecesarias
+  this.busquedaPor = term;
+  this.numPagina = 1;                      // ir a la página 1 al buscar
+  this._servicioMaquinaria.NumPagina = 1;
+  this.cargarDatos();
+}
+
+clearSearch(): void {
+  if (!this.busquedaPor) return;
+  this.busquedaPor = '';
+  this.numPagina = 1;
+  this._servicioMaquinaria.BusquedaPor = '';
+  this._servicioMaquinaria.NumPagina = 1;
+  this.cargarDatos();
+}
+
+// Cuando el usuario cambia el tamaño de página desde el select (ngModelChange)
+// en tu template llamas (ngModelChange)="onPageSizeChange()" o usas (ngModelChange)="cargarDatos()"
+// pero aquí te dejo una función explícita:
+onPageSizeChange(): void {
+  this.numPagina = 1;
+  this._servicioMaquinaria.TamPaginado = this.tamPaginado;
+  this._servicioMaquinaria.NumPagina = 1;
+  this.cargarDatos();
+}
+
+// Numeración segura: usa la página y tamaño del componente (source of truth del listado)
+getNumeroItemSeguro(index: number): number {
+  const pagina = this.numPagina || 1;          // usa componente (no servicio) para evitar races
+  const porPagina = this.tamPaginado || 5;
+  return ((pagina - 1) * porPagina) + index + 1;
+}
+
+
+    // // Método para buscar
+    // onSearch(event: Event) {
+    //   const term = (event.target as HTMLInputElement).value;
+    //   this.busquedaPor = term; // actualizas propiedad local
+    //   this._servicioMaquinaria.BusquedaPor = term; // sincronizas con el servicio
+    //   this._servicioMaquinaria.NumPagina = 1;
+    //   this.cargarDatos();
+    // }
 
     
-    // Método para limpiar búsqueda
-    clearSearch() {
-      this.busquedaPor = '';
-      this._servicioMaquinaria.BusquedaPor = '';
-      this._servicioMaquinaria.NumPagina = 1;
-      this.cargarDatos();
-    }
+    // // Método para limpiar búsqueda
+    // clearSearch() {
+    //   this.busquedaPor = '';
+    //   this._servicioMaquinaria.BusquedaPor = '';
+    //   this._servicioMaquinaria.NumPagina = 1;
+    //   this.cargarDatos();
+    // }
 
     // Método para recargar datos
     recargarDatos() {
@@ -231,12 +268,12 @@ cargarDatos(): void {
     // 🔢 UTILIDADES
     // ==========================================================
 
-    getNumeroItemSeguro(index: number): number {
-      const pagina = this._servicioMaquinaria.NumPagina || 1;
-      const porPagina = this._servicioMaquinaria.TamPaginado || 5;
+    // getNumeroItemSeguro(index: number): number {
+    //   const pagina = this._servicioMaquinaria.NumPagina || 1;
+    //   const porPagina = this._servicioMaquinaria.TamPaginado || 5;
       
-      return ((pagina - 1) * porPagina) + index + 1;
-    }
+    //   return ((pagina - 1) * porPagina) + index + 1;
+    // }
 
     abrirDropdown(dropdown: any) {
       dropdown.open();
