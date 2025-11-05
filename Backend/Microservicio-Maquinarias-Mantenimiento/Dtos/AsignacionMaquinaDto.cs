@@ -32,7 +32,6 @@
         public int Id_Bienes { get; set; }
         public int Id_Empleado { get; set; }
         public int Id_Almacen { get; set; }
-        public int Cantidad_Entregada { get; set; }
         public DateTime Fecha_Asignacion { get; set; }
         public DateTime? Fecha_Devolucion { get; set; }
         public string? Observacion { get; set; }

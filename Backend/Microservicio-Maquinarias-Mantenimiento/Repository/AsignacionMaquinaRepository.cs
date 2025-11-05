@@ -3,6 +3,8 @@ using Microservicio_Maquinarias_Mantenimiento.Dtos;
 using Microservicio_Maquinarias_Mantenimiento.Repository.IRepository;
 using MicroservicioMaquinariasMantenimiento.Data;
 using System.Data;
+using System.Resources;
+using System.Security.Cryptography;
 
 namespace Microservicio_Maquinarias_Mantenimiento.Repository
 {
@@ -266,6 +268,19 @@ ORDER BY h.id_historial DESC;
         {
             //falta insertar el usuario en algun historial de bienes
 
+            var ahora = DateTime.Now;
+            dto.Fecha_Asignacion = new DateTime(dto.Fecha_Asignacion.Year, dto.Fecha_Asignacion.Month, dto.Fecha_Asignacion.Day,
+                                     ahora.Hour, ahora.Minute, ahora.Second);
+
+            if (dto.Fecha_Devolucion.HasValue)
+            {
+                // Ajusta la fecha de devolución al final del día (23:59:59)
+                dto.Fecha_Devolucion = dto.Fecha_Devolucion.Value.Date
+                    .AddHours(23)
+                    .AddMinutes(59)
+                    .AddSeconds(59);
+            }
+
             const string sql = @"
         INSERT INTO asignar_bien (
             id_bienes,
@@ -280,7 +295,7 @@ ORDER BY h.id_historial DESC;
             @Id_Bienes,
             @Id_Empleado,
             @Id_Almacen,
-            @Cantidad_Entregada,
+            1,
             @Fecha_Asignacion,
             @Fecha_Devolucion,
             @Observacion
@@ -294,7 +309,6 @@ ORDER BY h.id_historial DESC;
                 dto.Id_Bienes,
                 dto.Id_Empleado,
                 dto.Id_Almacen,
-                dto.Cantidad_Entregada,
                 dto.Fecha_Asignacion,
                 dto.Fecha_Devolucion,
                 dto.Observacion

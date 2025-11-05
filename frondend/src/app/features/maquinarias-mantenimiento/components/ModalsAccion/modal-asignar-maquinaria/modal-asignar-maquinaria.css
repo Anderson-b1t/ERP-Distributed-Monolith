@@ -1,0 +1,142 @@
+/* 🎨 Etiquetas con íconos mejor alineadas */
+label.form-label i {
+  vertical-align: middle;
+  font-size: 1rem;
+}
+
+/* ✨ Estilo para inputs de solo lectura */
+input[readonly].form-control {
+  background-color: #f8f9fa !important;
+  border: 1px solid #dee2e6;
+  color: #495057;
+  cursor: not-allowed;
+}
+
+/* 🩸 Mejora visual de los campos inválidos */
+input.is-invalid,
+select.is-invalid,
+textarea.is-invalid {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 0.1rem rgba(220, 53, 69, 0.25);
+}
+
+/* 💬 Mensajes informativos y subtítulos */
+.form-text {
+  font-size: 0.85rem;
+  color: #6c757d;
+}
+
+/* 🧩 Grupos de entrada con mejor contraste */
+.input-group-text {
+  border-left: 0;
+  background-color: #fff;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.input-group-text:hover {
+  background-color: #f1f3f5;
+  color: #0d6efd;
+}
+
+/* 📆 Iconos de calendario más centrados */
+.input-group-text i {
+  font-size: 1.1rem;
+}
+
+/* 🧱 Campos con foco */
+.form-control:focus,
+.form-select:focus {
+  box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.25);
+}
+
+/* 🪶 Apariencia del área de texto (observación) */
+textarea.form-control {
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.2s ease;
+}
+
+textarea.form-control:disabled {
+  background-color: #f1f3f5;
+  cursor: not-allowed;
+}
+
+/* 🧭 Encabezado del modal */
+.modal-header {
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+  padding: 0.75rem 1rem;
+}
+
+.modal-title i {
+  font-size: 1.2rem;
+}
+
+/* 🪟 Cuerpo del modal (scroll elegante) */
+.modal-body {
+  max-height: 80vh;
+  overflow-y: auto;
+  padding-right: 0.75rem;
+}
+
+/* 🧠 Espaciado interno del formulario */
+.modal-body form {
+  padding-top: 0.25rem;
+}
+
+/* 🧮 Controles del interruptor (switch) */
+.form-check-input {
+  cursor: pointer;
+  width: 2.5em;
+  height: 1.4em;
+}
+
+.form-check-label {
+  cursor: pointer;
+}
+
+/* 🖲️ Botones */
+.btn-outline-secondary {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-outline-secondary:hover {
+  background-color: #e9ecef;
+  color: #212529;
+}
+
+.btn-primary {
+  box-shadow: 0 2px 6px rgba(13, 110, 253, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(13, 110, 253, 0.35);
+}
+
+/* 🪄 Animación ligera de entrada del modal */
+.modal.fade .modal-dialog {
+  transform: scale(0.95);
+  transition: transform 0.25s ease-out;
+}
+
+.modal.show .modal-dialog {
+  transform: scale(1);
+}
+
+/* 📱 Adaptación móvil */
+@media (max-width: 576px) {
+  .modal-body {
+    max-height: 75vh;
+  }
+  
+  .modal-footer {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .btn {
+    width: 100%;
+  }
+}

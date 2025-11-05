@@ -21,7 +21,7 @@ export interface AsignarMaquinaDto {
   id_bienes: number;
   id_empleado: number;
   id_almacen: number;
-  cantidad_entregada: number;
+  // cantidad_entregada: number;
   fecha_asignacion: string;         // formato ISO (ej. '2025-10-19T00:00:00Z')
   fecha_devolucion?: string | null; // puede ser null o no estar presente
   observacion?: string | null;

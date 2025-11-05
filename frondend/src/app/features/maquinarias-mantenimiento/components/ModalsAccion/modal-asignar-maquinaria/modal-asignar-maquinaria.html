@@ -1,104 +1,152 @@
-
 <div class="modal-header">
-  <h4 class="modal-title">Asignar Maquina</h4>
+  <h4 class="modal-title d-flex align-items-center gap-2">
+    <i class="bi bi-tools text-primary"></i>
+    Asignar maquinaria
+  </h4>
   <button type="button" class="btn-close" (click)="activeModal.dismiss('cerrar')"></button>
 </div>
 
 <div class="modal-body">
-  <form [formGroup]="formulario" (ngSubmit)="registrarAsignacionMaquina()">
-    <!-- Nombre máquina (no editable) -->
-    <div class="mb-3">
-      <label>Máquina:</label>
-      <input type="text" formControlName="maquina" class="form-control" readonly />
-    </div>
-
-<!-- Empleado -->
-<div class="mb-3">
-  <label>Empleado:</label>
-  <select formControlName="empleadoSeleccionado" class="form-select">
-    <option value="">Seleccione un empleado</option>
-    @for (e of empleados; track e.id_empleado) {
-      <option [value]="e.id_empleado">
-        {{ e.nombres }} {{ e.apellidos }}
-      </option>
-    }
-  </select>
-</div>
-
-<!-- Almacén -->
-<div class="mb-3">
-  <label>Almacén:</label>
-  <select formControlName="almacenSeleccionado" class="form-select">
-    <option value="">Seleccione un almacén</option>
-    @for (a of almacenes; track a.idAlmacen) {
-      <option [value]="a.idAlmacen">
-        {{ a.nombre }} - {{ a.nombreSede }}
-      </option>
-    }
-  </select>
-</div>
+  <form [formGroup]="formulario" (ngSubmit)="registrarAsignacionMaquina()" novalidate>
     
-    <!-- Cantidad -->
+    <!-- Máquina (solo lectura) -->
     <div class="mb-3">
-      <label>Cantidad entregada:</label>
-      <input type="number" formControlName="cantidad" class="form-control" min="1" />
+      <label class="form-label fw-semibold">
+        <i class="bi bi-gear-wide-connected me-1 text-primary"></i> Máquina
+      </label>
+      <input
+        type="text"
+        formControlName="maquina"
+        class="form-control bg-light"
+        readonly
+      />
     </div>
 
-
-
-    <!-- Fechas -->
+    <!-- Empleado -->
     <div class="mb-3">
-      <label>Fecha de asignación:</label>
+      <label class="form-label fw-semibold">
+        <i class="bi bi-person-badge me-1 text-primary"></i> Empleado <span class="text-danger">*</span>
+      </label>
+      <select
+        formControlName="empleadoSeleccionado"
+        class="form-select"
+        [class.is-invalid]="formulario.get('empleadoSeleccionado')?.invalid && formulario.touched"
+      >
+        <option value="">Seleccione un empleado</option>
+        @for (e of empleados; track e.id_empleado) {
+          <option [value]="e.id_empleado">{{ e.nombres }} {{ e.apellidos }}</option>
+        }
+      </select>
+      @if (formulario.get('empleadoSeleccionado')?.invalid && formulario.touched) {
+        <div class="invalid-feedback">Debe seleccionar un empleado.</div>
+      }
+    </div>
+
+    <!-- Almacén -->
+    <div class="mb-3">
+      <label class="form-label fw-semibold">
+        <i class="bi bi-building me-1 text-primary"></i> Almacén <span class="text-danger">*</span>
+      </label>
+      <select
+        formControlName="almacenSeleccionado"
+        class="form-select"
+        [class.is-invalid]="formulario.get('almacenSeleccionado')?.invalid && formulario.touched"
+      >
+        <option value="">Seleccione un almacén</option>
+        @for (a of almacenes; track a.idAlmacen) {
+          <option [value]="a.idAlmacen">{{ a.nombre }} - {{ a.nombreSede }}</option>
+        }
+      </select>
+      @if (formulario.get('almacenSeleccionado')?.invalid && formulario.touched) {
+        <div class="invalid-feedback">Debe seleccionar un almacén.</div>
+      }
+    </div>
+
+    <!-- Fecha de asignación -->
+    <div class="mb-3">
+      <label class="form-label fw-semibold">
+        <i class="bi bi-calendar-check me-1 text-success"></i> Fecha de asignación <span class="text-danger">*</span>
+      </label>
       <div class="input-group">
-        <input type="text" formControlName="fecha_asignacion" #fechaInput class="form-control" />
-        <span class="input-group-text" style="cursor: pointer" (click)="abrirCalendario(0)">
-          <i class="fas fa-calendar"></i>
+        <input
+          type="text"
+          formControlName="fecha_asignacion"
+          #fechaInput
+          class="form-control"
+          placeholder="Seleccione una fecha"
+          [class.is-invalid]="formulario.get('fecha_asignacion')?.invalid && formulario.touched"
+        />
+        <span class="input-group-text bg-white" style="cursor: pointer" (click)="abrirCalendario(0)">
+          <i class="bi bi-calendar-event"></i>
+        </span>
+      </div>
+      @if (formulario.get('fecha_asignacion')?.invalid && formulario.touched) {
+        <div class="invalid-feedback">Debe ingresar una fecha válida.</div>
+      }
+    </div>
+
+    <!-- Fecha de devolución -->
+    <div class="mb-3">
+      <label class="form-label fw-semibold">
+        <i class="bi bi-calendar-x me-1 text-danger"></i> Fecha de devolución (opcional)
+      </label>
+      <div class="input-group">
+        <input
+          type="text"
+          formControlName="fecha_devolucion"
+          #fechaInput
+          class="form-control"
+          placeholder="Seleccione una fecha"
+        />
+        <span class="input-group-text bg-white" style="cursor: pointer" (click)="abrirCalendario(1)">
+          <i class="bi bi-calendar-week"></i>
         </span>
       </div>
     </div>
 
-    <div class="mb-3">
-      <label>Fecha de devolución (opcional):</label>
-      <div class="input-group">
-        <input type="text" formControlName="fecha_devolucion" #fechaInput class="form-control" />
-        <span class="input-group-text" style="cursor: pointer" (click)="abrirCalendario(1)">
-          <i class="fas fa-calendar"></i>
-        </span>
-      </div>
+    <!-- Observación -->
+    <div class="form-check form-switch mb-3">
+      <input
+        type="checkbox"
+        class="form-check-input"
+        id="activarObservacion"
+        (change)="toggleObservacion($event)"
+      />
+      <label class="form-check-label fw-semibold" for="activarObservacion">
+        <i class="bi bi-chat-left-text me-1 text-secondary"></i> Agregar observación
+      </label>
     </div>
-<!-- 
-    <input type="hidden" formControlName="tipoMovimiento" /> -->
+
+    <div class="mb-3">
+      <textarea
+        formControlName="observacion"
+        class="form-control"
+        rows="3"
+        placeholder="Ingrese una observación (opcional)..."
+        [disabled]="formulario.get('observacion')?.disabled ?? true"
+      ></textarea>
+    </div>
+
+        <!-- ⚠️ Mensaje global de advertencia -->
+    @if (formularioIntentado && formulario.invalid) {
+      <div class="alert alert-warning text-center py-2 mt-3">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Por favor complete los campos obligatorios antes de continuar.
+      </div>
+    }
 
 
-        <!-- Checkbox para activar Observacion -->
-        <div class="mb-2 form-check">
-          <input
-            type="checkbox"
-            class="form-check-input"
-            id="activarObservacion"
-            (change)="toggleObservacion($event)"
-          />
-          <label class="form-check-label" for="activarObservacion">Agregar observación</label>
-        </div>
-
-        <!-- Textarea de observacion -->
-        <div class="mb-2">
-          <label>Observación:</label>
-          <textarea
-            formControlName="observacion"
-            class="form-control"
-            [disabled]="formulario.get('observacion')?.disabled ?? true"
-          ></textarea>
-        </div>
-
-
-    <div class="modal-footer">
-      <button type="submit" class="btn btn-primary" [disabled]="formulario.invalid">
-        Registrar
+    <!-- Botones -->
+    <div class="modal-footer d-flex justify-content-between border-0 mt-3">
+      <button type="button" class="btn btn-outline-secondary" (click)="activeModal.dismiss('cancelar')">
+        <i class="bi bi-x-circle"></i> Cancelar
       </button>
-      <button type="button" class="btn btn-secondary" (click)="activeModal.dismiss('cancelar')">
-        Cancelar
-      </button>
+      <button type="button"
+        class="btn btn-primary"
+        (click)="registrarAsignacionMaquina()">
+      <i class="bi bi-check-circle"></i> Registrar asignación
+    </button>
+
     </div>
   </form>
 </div>
