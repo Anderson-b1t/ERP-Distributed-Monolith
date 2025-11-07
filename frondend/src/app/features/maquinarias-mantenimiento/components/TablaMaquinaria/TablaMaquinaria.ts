@@ -27,7 +27,7 @@
 
   // 🔧 Configuración general
   private readonly endpoint: string = environment.apiURL;
-  private readonly DEFAULT_IMG = `${this.endpoint}/uploadsBien/ImagenBien/c46cd71a-4ade-43bd-b1c1-6b01fab928a6.png`;
+  private readonly DEFAULT_IMG = `${this.endpoint}/uploadsBien/ImagenBien/desco.jpg`;
 
 
     // 🔢 Control de datos y paginación

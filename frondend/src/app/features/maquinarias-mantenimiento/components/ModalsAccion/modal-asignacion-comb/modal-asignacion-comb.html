@@ -1,123 +1,94 @@
 <div class="modal-header bg-primary text-white">
-  <h4 class="modal-title mb-0 flex-grow-1">Registrar Consumo de Combustible</h4>
-  <button
-    type="button"
-    class="btn-close btn-close-white"
-    aria-label="Cerrar"
-    (click)="activeModal.dismiss('cerrar')"
-  ></button>
+  <h4 class="modal-title d-flex align-items-center gap-2 mb-0">
+    <i class="bi bi-fuel-pump"></i> Registrar Consumo de Combustible
+  </h4>
+  <button type="button" class="btn-close btn-close-white" (click)="activeModal.dismiss('cerrar')"></button>
 </div>
 
 <div class="modal-body">
-  <form
-    [formGroup]="formularioRegConComb"
-    (ngSubmit)="registrarConsumoCombustible()"
-    class="needs-validation"
-  >
+  <form [formGroup]="formularioRegConComb" class="needs-validation">
+
     <!-- Máquina -->
     <div class="mb-3">
-      <label class="form-label">Máquina seleccionada</label>
-      <input type="text" formControlName="maquinaSelec" class="form-control" readonly />
+      <label class="form-label fw-semibold">
+        <i class="bi bi-truck-front me-1 text-primary"></i> Máquina seleccionada
+      </label>
+      <input type="text" formControlName="maquinaSelec" class="form-control bg-light" readonly>
     </div>
 
     <!-- Combustible -->
     <div class="mb-3">
-      <label for="combustible" class="form-label">Tipo de combustible</label>
-      <select class="form-select" id="combustible" formControlName="combustibleSeleccionado">
-        <option value="" disabled selected>-- Seleccione --</option>
+      <label class="form-label fw-semibold">
+        <i class="bi bi-droplet-half me-1 text-danger"></i> Tipo de combustible <span class="text-danger">*</span>
+      </label>
+      <select class="form-select" formControlName="combustibleSeleccionado">
+        <option value="">-- Seleccione --</option>
         @for (c of combustibles; track c.idCombustible) {
           <option [value]="c.idCombustible">{{ c.nombre }}</option>
         }
       </select>
     </div>
 
-    <!-- Búsqueda de Empleado 
-    <div class="mb-3">
-      <label for="buscarEmpleado">Ingrese DNI de Maquinista</label>
-      <input
-        type="text"
-        id="buscarEmpleado"
-        class="form-control"
-        [formControl]="textoEmpleadoCtrl"
-        placeholder="Escribe DNI o nombre"
-        autocomplete="off"
-      />
-      <ul class="list-group position-absolute" *ngIf="empleadosFiltrados.length > 0">
-        <li
-          *ngFor="let emp of empleadosFiltrados"
-          class="list-group-item list-group-item-action"
-          (click)="seleccionarEmpleado(emp)"
-        >
-          {{ emp.nombres }} {{ emp.apellidos }} ({{ emp.dni }})
-        </li>
-      </ul>
-    </div>
--->
     <!-- Cantidad -->
     <div class="mb-3">
-      <label class="form-label">Cantidad</label>
-      <input type="number" min="0" step="any" formControlName="cantidad" class="form-control" />
+      <label class="form-label fw-semibold">
+        <i class="bi bi-123 me-1 text-primary"></i> Cantidad <span class="text-danger">*</span>
+      </label>
+      <input type="number" min="0" step="any" formControlName="cantidad" class="form-control">
     </div>
 
     <!-- Unidad -->
     <div class="mb-3">
-      <label class="form-label">Unidad</label>
-      <input type="text" formControlName="unidad" class="form-control" readonly />
+      <label class="form-label fw-semibold">
+        <i class="bi bi-bounding-box me-1 text-secondary"></i> Unidad
+      </label>
+      <input type="text" formControlName="unidad" class="form-control bg-light" readonly>
     </div>
 
     <!-- Fecha -->
     <div class="mb-3">
-      <label class="form-label">Fecha</label>
+      <label class="form-label fw-semibold">
+        <i class="bi bi-calendar-date me-1 text-success"></i> Fecha <span class="text-danger">*</span>
+      </label>
       <div class="input-group">
-        <input
-          type="text"
-          formControlName="fecha"
-          #fechaInput
-          class="form-control"
-          placeholder="dd/mm/yyyy"
-          autocomplete="off"
-        />
+        <input type="text" formControlName="fecha" #fechaInput autocomplete="off" class="form-control" placeholder="dd/mm/yyyy">
         <button type="button" class="btn btn-outline-secondary" (click)="abrirCalendario(0)">
-          <i class="fas fa-calendar"></i>
+          <i class="bi bi-calendar-event"></i>
         </button>
       </div>
     </div>
 
-    <!-- Checkbox Observación -->
-    <div class="form-check mb-2">
-      <input
-        type="checkbox"
-        class="form-check-input"
-        id="activarDescripcion"
-        (change)="toggleOBSERVACION($event)"
-      />
-      <label class="form-check-label" for="activarDescripcion">Agregar observación</label>
+    <!-- Checkbox -->
+    <div class="form-check form-switch mb-3">
+      <input type="checkbox" class="form-check-input" id="activarDescripcion" (change)="toggleOBSERVACION($event)">
+      <label class="form-check-label fw-semibold" for="activarDescripcion">
+        <i class="bi bi-chat-left-text me-1"></i> Agregar observación
+      </label>
     </div>
 
     <!-- Observación -->
     <div class="mb-3">
-      <label class="form-label">Observación</label>
-      <textarea
-        formControlName="observacion"
-        class="form-control"
-        rows="3"
-        placeholder="Escriba su observación"
-        [disabled]="formularioRegConComb.get('observacion')?.disabled ?? true"
-      ></textarea>
+      <textarea class="form-control" rows="3" placeholder="Escriba su observación" formControlName="observacion"></textarea>
     </div>
 
-    <!-- Footer -->
-    <div class="modal-footer">
-      <button type="submit" class="btn btn-primary" [disabled]="formularioRegConComb.invalid">
-        <i class="fas fa-save me-1"></i> Registrar
+    <!-- Advertencia global -->
+    @if (formularioIntentado && formularioRegConComb.invalid) {
+      <div class="alert alert-warning text-center py-2">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Complete los campos obligatorios antes de continuar.
+      </div>
+    }
+
+    <!-- Botones -->
+    <div class="modal-footer d-flex justify-content-between border-0 mt-3">
+      <button type="button" class="btn btn-outline-secondary" (click)="activeModal.dismiss('cancelar')">
+        <i class="bi bi-x-circle"></i> Cancelar
       </button>
-      <button
-        type="button"
-        class="btn btn-outline-secondary"
-        (click)="activeModal.dismiss('cancelar')"
-      >
-        Cancelar
+      <button type="button" class="btn btn-primary" (click)="registrarConsumoCombustible()">
+        <i class="bi bi-check-circle"></i> Registrar consumo
       </button>
     </div>
+    
+
   </form>
 </div>

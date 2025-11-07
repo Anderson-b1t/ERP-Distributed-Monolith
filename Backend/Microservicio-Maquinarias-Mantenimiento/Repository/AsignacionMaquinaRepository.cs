@@ -283,7 +283,7 @@ ORDER BY h.id_historial DESC;
 
             const string sql = @"
         INSERT INTO asignar_bien (
-            id_bienes,
+            id_bienes, 
             id_empleado,
             id_almacen,
             cantidad_entregada,

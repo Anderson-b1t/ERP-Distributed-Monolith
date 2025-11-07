@@ -1,0 +1,41 @@
+/* Estilo moderno y consistente */
+
+label.form-label i {
+  vertical-align: middle;
+}
+
+input.is-invalid,
+select.is-invalid,
+textarea.is-invalid {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 0.1rem rgba(220, 53, 69, 0.25);
+}
+
+.modal-body {
+  max-height: 80vh;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.form-switch .form-check-input {
+  cursor: pointer;
+}
+
+.input-group button {
+  border-left: 0;
+}
+
+.alert {
+  font-size: 0.9rem;
+}
+
+/* Mejora general */
+.form-control[readonly],
+input[readonly] {
+  background-color: #f5f5f5;
+  opacity: 1;
+}

@@ -38,23 +38,24 @@ import { MaquinariaDto } from '../../../Dto/MaquinariaDto';
   encapsulation: ViewEncapsulation.None,
 })
 export class ModalAsignacionComb implements OnInit {
-@ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
-@ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef<HTMLInputElement>; 
-@ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef<HTMLInputElement>>;
-@Input() maquina!: MaquinariaDto;
+// @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef<HTMLInputElement>; 
+  @ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef<HTMLInputElement>>;
+  @Input() maquina!: MaquinariaDto;
 
-  // fpInstance: any;
-  textoEmpleadoCtrl = new FormControl('');
+  formularioIntentado = false; // ⚠️ Controla el mensaje global
+
+
   empleadosFiltrados: any[] = [];
+  fpInstances: flatpickr.Instance[] = [];
+  formularioRegConComb: FormGroup;
+  combustibles: CombustibleDto[] = [];
+  fechaActual: Date = new Date();
 
   private _servicioCombustible = inject(CombustibleService);
   private _registroConsumoCombus = inject(ConCombustibleService);
   private _mensaje = inject(MensajeService);
 
-  fpInstances: flatpickr.Instance[] = [];
-  formularioRegConComb: FormGroup;
-  combustibles: CombustibleDto[] = [];
-  fechaActual: Date = new Date();
 
   constructor(
     private fb: FormBuilder,
@@ -66,13 +67,14 @@ export class ModalAsignacionComb implements OnInit {
       combustibleSeleccionado: ['', Validators.required],
       cantidad: [null, [Validators.required, Validators.min(0.01)]],
       unidad: [{ value: '', disabled: true }],
-      fecha: [this.formatDDMMYYYY(new Date()), Validators.required],
+      fecha: [null],
       observacion: [{ value: null, disabled: true }]
     });
   }
 
   ngOnInit(): void {
-    if (this.maquina.id_bienes) {
+
+    if (this.maquina) {
       this.formularioRegConComb.patchValue({ maquinaSelec: this.maquina?.nombre });
     }
     this.cargarCombustibles();
@@ -85,18 +87,35 @@ export class ModalAsignacionComb implements OnInit {
   });
   }
 
+  /* ✅ Carga de combustibles */
   cargarCombustibles(): void {
     this._servicioCombustible
       .getSololistadoCombustible()
-      .pipe(take(1)) // toma solo la primera respuesta y se cierra el stream
+      .pipe(take(1)) 
       .subscribe((data) => {
         this.combustibles = data;
-        this.cdr.detectChanges(); // fuerza actualización del select
+        this.cdr.detectChanges(); 
       });
   }
 
+  /* ✅ Registrar */
   registrarConsumoCombustible(): void {
-    if (this.formularioRegConComb.invalid) return;
+    this.formularioIntentado = true; 
+
+    // 🟡 Si no hay fecha de asignación, usar la actual
+    if (!this.formularioRegConComb.value.fecha) {
+      this.formularioRegConComb.patchValue({
+        fecha_asignacion: this.formatDDMMYYYY(new Date()),
+      });
+    }
+
+    // 🧩 Si el formulario es inválido, mostrar advertencia y salir
+    if (this.formularioRegConComb.invalid) {
+      this.formularioRegConComb.markAllAsTouched();
+      this.cdr.detectChanges();
+      return;
+    }
+
 
     const fechaStr = this.formularioRegConComb.value.fecha;
     const [dd, mm, yyyy] = fechaStr.split('/').map(Number);
@@ -112,7 +131,7 @@ export class ModalAsignacionComb implements OnInit {
 
     this._registroConsumoCombus.createRegistoConsumoCombustible(request).subscribe({
       next: () => this.activeModal.close('guardar'),
-      error: () => this._mensaje.error('Error al registrar consumo'),
+    
     });
   }
 
