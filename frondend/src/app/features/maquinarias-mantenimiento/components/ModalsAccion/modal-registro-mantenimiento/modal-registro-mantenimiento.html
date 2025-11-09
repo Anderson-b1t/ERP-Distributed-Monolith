@@ -152,14 +152,24 @@
       ></textarea>
     </div>
 
-    <!-- Footer -->
-    <div class="modal-footer">
-      <button type="submit" class="btn btn-primary" [disabled]="formularioRegMantenimiento.invalid">
-        <i class="fas fa-save me-1"></i> Registrar
-      </button>
+    <!-- ⚠️ Mensaje global de advertencia -->
+    @if (formularioIntentado && formularioRegMantenimiento.invalid) {
+      <div class="alert alert-warning text-center py-2 mt-3">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Por favor complete los campos obligatorios antes de continuar.
+      </div>
+    }
+
+        <!-- Botones -->
+    <div class="modal-footer d-flex justify-content-between border-0 mt-3">
       <button type="button" class="btn btn-outline-secondary" (click)="activeModal.dismiss('cancelar')">
-        Cancelar
+        <i class="bi bi-x-circle"></i> Cancelar
       </button>
+      <button type="button"
+        class="btn btn-primary"
+        (click)="registrarMantenimientos()">
+      <i class="bi bi-check-circle"></i> Registrar mantenimiento
+    </button>
     </div>
   </form>
 </div>

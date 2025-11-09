@@ -50,8 +50,22 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
 
         public async Task<int> CreateNewRegConCombustible(RegConCombustibleDto dto, string user)
         {
+            var ahora = DateTime.Now;
 
-            using var connection = _context.CreateConnection();
+            if (dto.fecha.HasValue)
+            {
+               
+                dto.fecha = dto.fecha.Value.Date
+                    .AddHours(ahora.Hour)
+                    .AddMinutes(ahora.Minute)
+                    .AddSeconds(ahora.Second);
+            }
+            else { 
+            dto.fecha = DateTime.Now;
+            }
+
+
+                using var connection = _context.CreateConnection();
 
             var parameters = new
             {

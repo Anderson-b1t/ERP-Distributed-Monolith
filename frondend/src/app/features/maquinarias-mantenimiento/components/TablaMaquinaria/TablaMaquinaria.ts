@@ -26,8 +26,8 @@
   export class TablaMaquinaria {
 
   // 🔧 Configuración general
-  private readonly endpoint: string = environment.apiURL;
-  private readonly DEFAULT_IMG = `${this.endpoint}/uploadsBien/ImagenBien/desco.jpg`;
+  private readonly raiz_img=environment.Raiz_img;
+  private readonly DEFAULT_IMG = environment.DEFAULT_IMG;
 
 
     // 🔢 Control de datos y paginación
@@ -258,7 +258,7 @@ getNumeroItemSeguro(index: number): number {
     }
 
     getImagenUrl(path: string | null | undefined): string {
-      return (!path || path.trim() === '') ? this.DEFAULT_IMG : `https://localhost:7264${path}`;
+      return (!path || path.trim() === '') ? this.DEFAULT_IMG : `${this.raiz_img}${path}`;
     }
 
     onImageError(event: Event) {

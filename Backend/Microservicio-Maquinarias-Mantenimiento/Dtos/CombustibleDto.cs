@@ -22,7 +22,7 @@
         public int id_maquina { get; set; }//id maquina
         public int id_combustible { get; set; }//id combustible
         public double cantidadAsignada { get; set; }
-        public string? fecha { get; set; }
+        public DateTime? fecha { get; set; }
         public string? ruta { get; set; }
         public string? observaciones { get; set; }
 
@@ -36,7 +36,7 @@
         public int id_asignacion_bien { get; set; }
         public int id_combustible { get; set; }
         public double cantidadAsignada { get; set; }
-        public string? fecha { get; set; }
+        public DateTime? fecha { get; set; }
         public string? ruta { get; set; }
         public string? observaciones { get; set; }
 

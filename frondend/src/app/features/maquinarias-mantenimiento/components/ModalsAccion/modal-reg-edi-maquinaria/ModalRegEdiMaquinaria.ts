@@ -249,17 +249,7 @@ campoInvalido(campo: string): boolean {
     }
   }
 
-  // toggleDescripcion(event: Event) {
-  //   const checked = (event.target as HTMLInputElement).checked;
-  //   const control = this.formularioRegistroMaq.get('descripcion');
-  //   if (checked) {
-  //     control?.enable();
-  //     if (!control?.value) control?.setValue('');
-  //   } else {
-  //     control?.setValue(null);
-  //     control?.disable();
-  //   }
-  // }
+
 toggleCampo(event: Event, controlName: string) {
   const checked = (event.target as HTMLInputElement).checked;
   const control = this.formularioRegistroMaq.get(controlName);

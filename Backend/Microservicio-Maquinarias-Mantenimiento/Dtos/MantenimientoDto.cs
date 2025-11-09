@@ -35,7 +35,7 @@
     public class RegistroMantenimientoDto
     {
         public int Id_maquina{ get; set; }
-        public DateTime Fecha{ get; set; }
+        public DateTime? Fecha{ get; set; }
         public string Tipo{ get; set; } = string.Empty;
         public string? Descripcion{ get; set; }
         public double? Costo{ get; set; }

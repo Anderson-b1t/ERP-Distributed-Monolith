@@ -26,7 +26,7 @@ export class ModalRegistroMantenimiento implements OnInit{
 @ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef<HTMLInputElement>; 
 @ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef<HTMLInputElement>>;
 @Input() maquina!: MaquinariaDto;
-
+formularioIntentado = false;
   // 🔹 Lista temporal de repuestos seleccionados
   listaRepSelecionados: {
     id_bien_repuesto: number;
@@ -59,11 +59,9 @@ export class ModalRegistroMantenimiento implements OnInit{
       maquinaSelec: [{ value: '', disabled: true }], // nunca editable
       tipoSeleccionado: ['', Validators.required],//cbox
       empleadoSeleccionado: ['', Validators.required],//cbox
-      fecha: [this.formatDDMMYYYY(new Date()), Validators.required],
+      fecha: [this.formatDDMMYYYY(new Date())],
       repuestoSeleccionado: [''],
       cantidadSeleccionada: [null],
-      //       repuestoSeleccionado: ['', Validators.required],
-      // cantidadSeleccionada: [null, [Validators.required, Validators.min(1)]],
       observacion: [{ value: null, disabled: true }],//poner un limite de caracteres
       costo: [{ value: '', disabled: true }],
     });
@@ -76,12 +74,6 @@ export class ModalRegistroMantenimiento implements OnInit{
     this.cargarEmpleados();
     this.cargarRepuestos();
     
-    // Escuchar cambios en el select
-  //   this.formularioRegMantenimiento.get('empleadoSeleccionado')?.valueChanges.subscribe(id => {
-  //   const seleccionado = this.empleados.find(c => c.id_empleado=== +id);
-  //   //this.formularioRegMantenimiento.get('unidad')?.setValue(seleccionado?.unidad ?? '');
-
-  // });
   }
 
   cargarEmpleados(): void {
@@ -104,7 +96,21 @@ export class ModalRegistroMantenimiento implements OnInit{
   }
 
   registrarMantenimientos(): void {
-    if (this.formularioRegMantenimiento.invalid) return;
+    this.formularioIntentado = true; // muestra mensaje de advertencia si hay errores
+
+    // 🟡 Si no hay fecha de asignación, usar la actual
+    if (!this.formularioRegMantenimiento.value.fecha) {
+      this.formularioRegMantenimiento.patchValue({
+        fecha: this.formatDDMMYYYY(new Date()),
+      });
+    }
+
+    // 🧩 Si el formulario es inválido, mostrar advertencia y salir
+    if (this.formularioRegMantenimiento.invalid) {
+      this.formularioRegMantenimiento.markAllAsTouched();
+      this.cdr.detectChanges();
+      return;
+    }
 
     const fechaStr = this.formularioRegMantenimiento.value.fecha;
     const [dd, mm, yyyy] = fechaStr.split('/').map(Number);
@@ -190,14 +196,6 @@ export class ModalRegistroMantenimiento implements OnInit{
   }
 }
 
-  //   seleccionarEmpleado(emp: any) {
-  //   // 🔹 Patch al formulario usando la propiedad correcta del DTO de AsignarBien
-  //   this.formularioRegMantenimiento.patchValue({
-  //     idEmpleado: emp.idEmpleado, // <-- ya no id_Empleado
-  //   });
-  // }
-
-    // 🔹 Método para agregar un repuesto a la lista
   agregarRepuesto(): void {
     const repuestoId = this.formularioRegMantenimiento.value.repuestoSeleccionado;
     const cantidad = this.formularioRegMantenimiento.value.cantidadSeleccionada;

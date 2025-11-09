@@ -65,6 +65,22 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
 
         public async Task<int> CreateRegMantenimientoREPO(RegistroMantenimientoDto dto, string user)
         {
+            var ahora = DateTime.Now;
+
+            if (dto.Fecha.HasValue)
+            {
+
+                dto.Fecha = dto.Fecha.Value.Date
+                    .AddHours(ahora.Hour)
+                    .AddMinutes(ahora.Minute)
+                    .AddSeconds(ahora.Second);
+            }
+            else
+            {
+                dto.Fecha = DateTime.Now;
+            }
+
+
             using var connection = _context.CreateConnection();
 
             // Construir DataTable para pasar como TVP
