@@ -6,6 +6,7 @@ import { environment } from '@/src/environments/environment';
 import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ModalRegEdiRepuesto } from '../ModalsAccion/modal-reg-edi-repuesto/ModalRegEdiRepuesto';
 
 @Component({
   selector: 'app-TablaRepuestoInsumo',
@@ -15,99 +16,147 @@ import { FormsModule } from '@angular/forms';
 })
 export class TablaRepuestoInsumo {
 
+  // 🔧 Configuración general
+  private readonly raiz_img=environment.Raiz_img;
+  private readonly DEFAULT_IMG = environment.DEFAULT_IMG;
 
-//varaibles
-private endpoint: string = environment.apiURL;
-imagenSeleccionada: string | null = null;
-bienSeleccionado: any = null; 
-private readonly DEFAULT_IMG = `${this.endpoint}/uploadsBien/ImagenBien/c46cd71a-4ade-43bd-b1c1-6b01fab928a6.png`;
+  // 🔢 Control de datos y paginación
+  busquedaPor = '';
+  numPagina = 1;
+  tamPaginado = 5;
 
-busquedaPor = '';
-numPagina = 1;
-tamPaginado = 5;
-
-
-////-------Servicios inyectados----////
-private _servicioRepuestoInsumo= inject(RepuestoInsumoService);
-private _servicioMensaje = inject(MensajeService);
-
-// Observables expuestos
-repuestoInsumo$ = this._servicioRepuestoInsumo.listPagRepuestoInsumo$;
-total$ = this._servicioRepuestoInsumo.total$;
-loading$ = this._servicioRepuestoInsumo.loading$;
-
-constructor(private modalService: NgbModal) { 
+  // 🧩 Estado del componente
+  imagenSeleccionada: string | null = null;
 
 
-}
 
-ngOnInit() {
-// Inicializas valores desde el servicio
-// this.busquedaPor = this._servicioRepuestoInsumo.BusquedaPor;
-// this.numPagina = this._servicioRepuestoInsumo.NumPagina;
-// this.tamPaginado = this._servicioRepuestoInsumo.TamPaginado;
+  // 🧠 Servicios inyectados
+  private _servicioRepuestoInsumo= inject(RepuestoInsumoService);
+  private _servicioMensaje = inject(MensajeService);
 
-this.cargarDatos();
-}
+  // 🔄 Observables
+  repuestoInsumo$ = this._servicioRepuestoInsumo.listPagRepuestoInsumo$;
+  total$ = this._servicioRepuestoInsumo.total$;
+  loading$ = this._servicioRepuestoInsumo.loading$;
 
-// -------- Métodos cargar datos -------- //
-cargarDatos() {
+  constructor(private modalService: NgbModal) { }
 
-  // ✅ sincronizas el estado del componente con el servicio
-  this._servicioRepuestoInsumo.NumPagina = this.numPagina;
-  this._servicioRepuestoInsumo.TamPaginado = this.tamPaginado;
-  this._servicioRepuestoInsumo.BusquedaPor = this.busquedaPor;
-
-  this._servicioRepuestoInsumo.getRegistrosPaginadosRepuestoInsumo(
-    this._servicioRepuestoInsumo.NumPagina,
-    this._servicioRepuestoInsumo.TamPaginado,
-    this._servicioRepuestoInsumo.BusquedaPor
-
-  )   .pipe(take(1)) // Asegurar que se complete la suscripción
-    .subscribe();//realizamo la suscripcion y desglozamos el observable mediante el pipe(ose que compila la solicitud recien)
+  ngOnInit() {
+  this.cargarDatos();
   }
 
-  // Método para buscar
-  onSearch(event: Event) {
-    const term = (event.target as HTMLInputElement).value;
-    this.busquedaPor = term; // actualizas propiedad local
-    this._servicioRepuestoInsumo.BusquedaPor = term; // sincronizas con el servicio
+  // ==========================================================
+  // 🔍 CARGA Y BÚSQUEDA DE DATOS
+  // ==========================================================
+
+  cargarDatos() {
+
+    // ✅ sincronizas el estado del componente con el servicio
+    this._servicioRepuestoInsumo.NumPagina = this.numPagina;
+    this._servicioRepuestoInsumo.TamPaginado = this.tamPaginado;
+    this._servicioRepuestoInsumo.BusquedaPor = this.busquedaPor;
+
+    this._servicioRepuestoInsumo.getRegistrosPaginadosRepuestoInsumo(
+      this.numPagina,
+      this.tamPaginado,
+      this.busquedaPor
+
+    )   .pipe(take(1)) 
+      .subscribe({next: () => {
+        // Nada que asignar aquí: el servicio ya actualiza ListPagMaquina y total$
+        // Pero dejamos la suscripción para capturar errores si los hay.
+      },
+      error: (err) => {
+        console.error('Error al cargar maquinarias:', err);
+      }
+    });
+  }
+
+
+  onSearch(event: Event): void {
+    const term = (event.target as HTMLInputElement).value?.trim() ?? '';
+    if (term === this.busquedaPor) return; // evita recargas innecesarias
+    this.busquedaPor = term;
+    this.numPagina = 1;                      // ir a la página 1 al buscar
     this._servicioRepuestoInsumo.NumPagina = 1;
     this.cargarDatos();
   }
 
-  // Método para limpiar búsqueda
-  clearSearch() {
+  clearSearch(): void {
+    if (!this.busquedaPor) return;
     this.busquedaPor = '';
+    this.numPagina = 1;
     this._servicioRepuestoInsumo.BusquedaPor = '';
     this._servicioRepuestoInsumo.NumPagina = 1;
     this.cargarDatos();
   }
+    onPageSizeChange(): void {
+    this.numPagina = 1;
+    this._servicioRepuestoInsumo.TamPaginado = this.tamPaginado;
+    this._servicioRepuestoInsumo.NumPagina = 1;
+    this.cargarDatos();
+  }
+
+  // ==========================================================
+  // 🧰 ACCIONES PRINCIPALES
+  // ==========================================================
 
 
-getNumeroItemSeguro(index: number): number {
-const pagina = this._servicioRepuestoInsumo.NumPagina || 1;
-const porPagina = this._servicioRepuestoInsumo.TamPaginado || 5;
+  RegistrarEditarRepuesto(id?: number){
+    const modalRef = this.modalService.open(ModalRegEdiRepuesto, {
+      size: 'lg',
+      backdrop: 'static',
+    });
 
-return ((pagina - 1) * porPagina) + index + 1;
-}
+    // Si tiene id → editar; si no → registrar
+    modalRef.componentInstance.id = id ?? null;
 
-getImagenUrl(path: string | null | undefined): string {
-  return (!path || path.trim() === '') ? this.DEFAULT_IMG : `https://localhost:7264${path}`;
-}
+    modalRef.result.then(
+      (resultado) => {
+        if (resultado === 'guardar') {
+          this.cargarDatos(); // 🔁 Refresca tabla
+        }
+      },
+      () => {} // Si cancela, no hace nada
+    );
 
-onImageError(event: Event) {
-  (event.target as HTMLImageElement).src = this.DEFAULT_IMG;
-}
-abrirPreview(imagen: string) {
-  this.imagenSeleccionada = imagen;
-}
+  }
 
-cerrarPreview() {
-  this.imagenSeleccionada = null;
-}
+  AgregarStock(id?: number){
 
-RegistrarRepuestoInsumo(){
+  }
 
-}
+  Eliminar(id?: number){
+
+  }
+
+
+  // ==========================================================
+  // 🖼️ IMÁGENES
+  // ==========================================================
+
+  abrirPreview(imagen: string) {
+    this.imagenSeleccionada = imagen;
+  }
+
+  cerrarPreview() {
+    this.imagenSeleccionada = null;
+  }
+
+  getImagenUrl(path: string | null | undefined): string {
+    return (!path || path.trim() === '') ? this.DEFAULT_IMG : `${this.raiz_img}${path}`;
+  }
+
+  onImageError(event: Event) {
+    (event.target as HTMLImageElement).src = this.DEFAULT_IMG;
+  }
+
+  // ==========================================================
+  // 🔢 UTILIDADES
+  // ==========================================================
+  getNumeroItemSeguro(index: number): number {
+    const pagina = this.numPagina || 1;          
+    const porPagina = this.tamPaginado || 5;
+    return ((pagina - 1) * porPagina) + index + 1;
+  }
 }

@@ -70,43 +70,32 @@
 
           <!-- Botones de acción (derecha) -->
           <div class="d-flex gap-2">
-            <!-- <button type="button" class="btn btn-warning" (click)="RegistrarNuvaMaquina()"> -->
-                <button type="button" class="btn btn-warning" >
-              + Agregar Maquina
-            </button>
+            <button type="button" class="btn btn-primary" (click)="limpiarFecha()">
+              <i class="bi bi-arrow-clockwise"></i> Limpiar fecha
+            </button> 
 
 
             <div ngbDropdown (click)="$event.stopPropagation()" class="position-static">
               <button type="button" class="btn btn-primary" ngbDropdownToggle>
-                <i class="bi bi-arrow-clockwise"></i> Filtros / búsqueda avanzada
+                <i class="bi bi-arrow-clockwise"></i> Filtros 
               </button>
               <div ngbDropdownMenu class="dropdown-menu-custom">
                 <button ngbDropdownItem class="dropdown-item-custom">
-                  <i class="bi bi-check-circle-fill text-success me-2"></i> Estado activo
+                  <i class="bi bi-check-circle-fill text-success me-2"></i> almacenes
                 </button>
                 <div class="dropdown-divider"></div>
 
                 <button ngbDropdownItem class="dropdown-item-custom">
-                  <i class="bi bi-x-circle-fill text-danger me-2"></i> Estado inactivo
+                  <i class="bi bi-x-circle-fill text-danger me-2"></i> responsables
                 </button>
                 <div class="dropdown-divider"></div>
 
                 <button ngbDropdownItem class="dropdown-item-custom">
-                  <i class="bi bi-tools text-warning me-2"></i> Requieren mantenimiento
-                </button>
-                <div class="dropdown-divider"></div>
-
-                <button ngbDropdownItem class="dropdown-item-custom">
-                  <i class="bi bi-wrench-adjustable-circle text-primary me-2"></i> En mantenimiento
-                </button>
-                <div class="dropdown-divider"></div>
-
-                <button ngbDropdownItem class="dropdown-item-custom">
-                  <i class="bi bi-gear-wide-connected text-info me-2"></i> Trabajando
+                  <i class="bi bi-tools text-warning me-2"></i> todos
                 </button>
               </div>
 
-             </div>
+            </div>
 
 
           </div>
@@ -118,7 +107,7 @@
           <div class="spinner-border text-primary" role="status">
             <span class="visually-hidden">Cargando...</span>
           </div>
-          <p class="mt-2">Cargando maquinarias...</p>
+          <p class="mt-2">Cargando historial...</p>
         </div>
       }
 

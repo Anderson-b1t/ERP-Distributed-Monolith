@@ -71,8 +71,18 @@ constructor(){}
     this._consCombustibleService.NumPagina = 1;
     this.cargarDatos();
   }
+  Eliminar(id:number){
 
-  
+  }
+  Detalles(id:number){
+
+  }
+    onPageSizeChange(): void {
+    this.numPagina = 1;
+    this._consCombustibleService.TamPaginado = this.tamPaginado;
+    this._consCombustibleService.NumPagina = 1;
+    this.cargarDatos();
+  }
   // Método para limpiar búsqueda
   clearSearch() {
     this.busquedaPor = '';

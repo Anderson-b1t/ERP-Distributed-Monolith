@@ -70,12 +70,31 @@
 
           <!-- Botones de acción (derecha) -->
           <div class="d-flex gap-2">
-            <!-- <button type="button" class="btn btn-warning" (click)="RegistrarRepuestoInsumo()">
-              + Agregar Repuesto Insumo
-            </button> -->
             <button type="button" class="btn btn-primary" (click)="limpiarFecha()">
               <i class="bi bi-arrow-clockwise"></i> Limpiar fecha
             </button>
+
+                        <div ngbDropdown (click)="$event.stopPropagation()" class="position-static">
+              <button type="button" class="btn btn-primary" ngbDropdownToggle>
+                <i class="bi bi-arrow-clockwise"></i> Filtros 
+              </button>
+              <div ngbDropdownMenu class="dropdown-menu-custom">
+                <button ngbDropdownItem class="dropdown-item-custom">
+                  <i class="bi bi-check-circle-fill text-success me-2"></i> almacenes
+                </button>
+                <div class="dropdown-divider"></div>
+
+                <button ngbDropdownItem class="dropdown-item-custom">
+                  <i class="bi bi-x-circle-fill text-danger me-2"></i> responsables
+                </button>
+                <div class="dropdown-divider"></div>
+
+                <button ngbDropdownItem class="dropdown-item-custom">
+                  <i class="bi bi-tools text-warning me-2"></i> todos
+                </button>
+              </div>
+
+            </div>
           </div>
         </div>
 

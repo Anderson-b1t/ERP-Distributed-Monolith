@@ -6,6 +6,7 @@ import { Subject, take } from 'rxjs';
 import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { environment } from '@/src/environments/environment';
+import { ModalRegEdiCombustible } from '../ModalsAccion/modal-reg-edi-combustible/ModalRegEdiCombustible';
 
 @Component({
   selector: 'app-TablaCombustible',
@@ -15,90 +16,139 @@ import { environment } from '@/src/environments/environment';
 })
 export class TablaCombustible {
 
-//varaibles
-private endpoint: string = environment.apiURL;
-imagenSeleccionada: string | null = null;
-bienSeleccionado: any = null; 
-private readonly DEFAULT_IMG = `${this.endpoint}/uploadsBien/ImagenBien/c46cd71a-4ade-43bd-b1c1-6b01fab928a6.png`;
+  // 🔧 Configuración general
+  private readonly raiz_img=environment.Raiz_img;
+  private readonly DEFAULT_IMG = environment.DEFAULT_IMG;
 
-busquedaPor = '';
-numPagina = 1;
-tamPaginado = 5;
+  // 🧩 Estado del componente
+  imagenSeleccionada: string | null = null;
 
-////-------Servicios inyectados----////
-public _servicioCombustible= inject(CombustibleService);
-private _servicioMensaje = inject(MensajeService);
+  // 🔢 Control de datos y paginación
+  busquedaPor = '';
+  numPagina = 1;
+  tamPaginado = 5;
 
-// Observables expuestos
-combustibles$ = this._servicioCombustible.listPagCombustible$;
-total$ = this._servicioCombustible.total$;
-loading$ = this._servicioCombustible.loading$;
+  // 🧠 Servicios inyectados
+  public _servicioCombustible= inject(CombustibleService);
+  private _servicioMensaje = inject(MensajeService);
 
-constructor(private modalService: NgbModal) { }
+  // 🔄 Observables
+  combustibles$ = this._servicioCombustible.listPagCombustible$;
+  total$ = this._servicioCombustible.total$;
+  loading$ = this._servicioCombustible.loading$;
 
-ngOnInit() {
-// Inicializas valores desde el servicio
-// this.busquedaPor = this._servicioCombustible.BusquedaPor;
-// this.numPagina = this._servicioCombustible.NumPagina;
-// this.tamPaginado = this._servicioCombustible.TamPaginado;
+  constructor(private modalService: NgbModal) { }
 
-  this.cargarDatos();
-}
-
-// -------- Métodos cargar datos -------- //
-cargarDatos() {
-  // ✅ sincronizas el estado del componente con el servicio
-  this._servicioCombustible.NumPagina = this.numPagina;
-  this._servicioCombustible.TamPaginado = this.tamPaginado;
-  this._servicioCombustible.BusquedaPor = this.busquedaPor;
-  this._servicioCombustible.getRegistrosPaginadosCombustible(
-    this._servicioCombustible.NumPagina,
-    this._servicioCombustible.TamPaginado,
-    this._servicioCombustible.BusquedaPor
-
-  )   .pipe(take(1)) // Asegurar que se complete la suscripción
-    .subscribe();
+  ngOnInit() {
+    this.cargarDatos();
   }
 
-  // Método para buscar
-  onSearch(event: Event) {
-    const term = (event.target as HTMLInputElement).value;
-    this.busquedaPor = term; // actualizas propiedad local
-    this._servicioCombustible.BusquedaPor = term; // sincronizas con el servicio
+  // ==========================================================
+  // 🔍 CARGA Y BÚSQUEDA DE DATOS
+  // ==========================================================
+
+  cargarDatos() {
+    // ✅ sincronizas el estado del componente con el servicio
+    this._servicioCombustible.NumPagina = this.numPagina;
+    this._servicioCombustible.TamPaginado = this.tamPaginado;
+    this._servicioCombustible.BusquedaPor = this.busquedaPor;
+
+    this._servicioCombustible.getRegistrosPaginadosCombustible(
+      this.numPagina,
+      this.tamPaginado,
+      this.busquedaPor)   
+      .pipe(take(1)) 
+      .subscribe({next: () => {
+        // Nada que asignar aquí: el servicio ya actualiza ListPagMaquina y total$
+        // Pero dejamos la suscripción para capturar errores si los hay.
+      },
+      error: (err) => {
+        console.error('Error al cargar maquinarias:', err);
+      }});
+  }
+
+  onSearch(event: Event): void {
+    const term = (event.target as HTMLInputElement).value?.trim() ?? '';
+    if (term === this.busquedaPor) return; // evita recargas innecesarias
+    this.busquedaPor = term;
+    this.numPagina = 1;                      // ir a la página 1 al buscar
     this._servicioCombustible.NumPagina = 1;
     this.cargarDatos();
   }
 
-  // Método para limpiar búsqueda
-  clearSearch() {
+  clearSearch(): void {
+    if (!this.busquedaPor) return;
     this.busquedaPor = '';
+    this.numPagina = 1;
     this._servicioCombustible.BusquedaPor = '';
     this._servicioCombustible.NumPagina = 1;
     this.cargarDatos();
   }
 
+  onPageSizeChange(): void {
+    this.numPagina = 1;
+    this._servicioCombustible.TamPaginado = this.tamPaginado;
+    this._servicioCombustible.NumPagina = 1;
+    this.cargarDatos();
+  }
+  // ==========================================================
+  // 🧰 ACCIONES PRINCIPALES
+  // ==========================================================
+  RegistrarEditarRepuesto(id?: number){
+    const modalRef = this.modalService.open(ModalRegEdiCombustible, {
+      size: 'lg',
+      backdrop: 'static',
+    });
 
-getNumeroItemSeguro(index: number): number {
-const pagina = this._servicioCombustible.NumPagina || 1;
-const porPagina = this._servicioCombustible.TamPaginado || 5;
+    // Si tiene id → editar; si no → registrar
+    modalRef.componentInstance.id = id ?? null;
 
-return ((pagina - 1) * porPagina) + index + 1;
-}
+    modalRef.result.then(
+      (resultado) => {
+        if (resultado === 'guardar') {
+          this.cargarDatos(); // 🔁 Refresca tabla
+        }
+      },
+      () => {} // Si cancela, no hace nada
+    );
 
-getImagenUrl(path: string | null | undefined): string {
-  return (!path || path.trim() === '') ? this.DEFAULT_IMG : `https://localhost:7264${path}`;
-}
+  }
 
-onImageError(event: Event) {
-  (event.target as HTMLImageElement).src = this.DEFAULT_IMG;
-}
-abrirPreview(imagen: string) {
-  this.imagenSeleccionada = imagen;
-}
+  AgregarStock(id?: number){
 
-cerrarPreview() {
-  this.imagenSeleccionada = null;
-}
+  }
 
-RegistrarCombustible(){}
+  Eliminar(id?: number){
+
+  }
+
+
+  // ==========================================================
+  // 🖼️ IMÁGENES
+  // ==========================================================
+
+  getImagenUrl(path: string | null | undefined): string {
+    return (!path || path.trim() === '') ? this.DEFAULT_IMG : `${this.raiz_img}${path}`;
+  }
+
+  onImageError(event: Event) {
+    (event.target as HTMLImageElement).src = this.DEFAULT_IMG;
+  }
+  abrirPreview(imagen: string) {
+    this.imagenSeleccionada = imagen;
+  }
+
+  cerrarPreview() {
+    this.imagenSeleccionada = null;
+  }
+
+
+  // ==========================================================
+  // 🔢 UTILIDADES
+  // ==========================================================
+  getNumeroItemSeguro(index: number): number {
+    const pagina = this.numPagina || 1;          
+    const porPagina = this.tamPaginado || 5;
+    return ((pagina - 1) * porPagina) + index + 1;
+  }
 }

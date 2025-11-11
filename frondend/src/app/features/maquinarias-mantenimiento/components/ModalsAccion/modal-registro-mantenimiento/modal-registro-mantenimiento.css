@@ -1,0 +1,38 @@
+.modal-header {
+  border-bottom: 1px solid #dee2e6;
+}
+
+.modal-title i {
+  font-size: 1.3rem;
+}
+
+.card-header {
+  font-weight: 600;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+}
+
+.form-label {
+  font-weight: 600;
+}
+
+input[readonly] {
+  background-color: #f8f9fa;
+}
+
+textarea:disabled {
+  background-color: #f0f0f0 !important;
+}
+.form-control,
+.form-select {
+  height: 40px !important;
+  padding: 0.45rem 0.75rem;
+  line-height: 1.4;
+}
+
+.btn-nowrap {
+  white-space: nowrap;
+}

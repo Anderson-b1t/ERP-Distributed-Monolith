@@ -23,10 +23,12 @@ import { RepuestoInsumoDto } from '../../../Dto/RepuestoInsumoDto';
 })
 export class ModalRegistroMantenimiento implements OnInit{
 @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
-@ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef<HTMLInputElement>; 
+// @ViewChild('fechaInput', { static: true }) fechaInput!: ElementRef<HTMLInputElement>; 
 @ViewChildren('fechaInput') fechaInputs!: QueryList<ElementRef<HTMLInputElement>>;
+
 @Input() maquina!: MaquinariaDto;
 formularioIntentado = false;
+
   // 🔹 Lista temporal de repuestos seleccionados
   listaRepSelecionados: {
     id_bien_repuesto: number;
@@ -34,21 +36,22 @@ formularioIntentado = false;
     cantidad: number;
   }[] = [];
 
-
+  // servicios inyectados
   private _servicioRepuestos = inject(RepuestoInsumoService);
   private _servicioempleados = inject(EmpleadosService);
   private _servicioMantenimiento= inject(MantenimientoService);
   private _mensaje = inject(MensajeService);
 
+  // datos
   tiposMantenimiento = ["Preventivo", "Correctivo"] as const;
-
-
-
-  fpInstances: flatpickr.Instance[] = [];
-  formularioRegMantenimiento: FormGroup;
   empleados: EmpleadoDto[] = [];
   repuestos: RepuestoInsumoDto[] = [];
+
+  fpInstances: flatpickr.Instance[] = [];
   fechaActual: Date = new Date();
+  formularioRegMantenimiento: FormGroup;
+
+
 
   constructor(
     private fb: FormBuilder,
@@ -56,11 +59,11 @@ formularioIntentado = false;
     private cdr: ChangeDetectorRef
   ) {
     this.formularioRegMantenimiento= this.fb.group({
-      maquinaSelec: [{ value: '', disabled: true }], // nunca editable
-      tipoSeleccionado: ['', Validators.required],//cbox
-      empleadoSeleccionado: ['', Validators.required],//cbox
-      fecha: [this.formatDDMMYYYY(new Date())],
-      repuestoSeleccionado: [''],
+      maquinaSelec: [{ value: '', disabled: true }],
+      tipoSeleccionado: [null, Validators.required],
+      empleadoSeleccionado: [null, Validators.required],
+      fecha: [null],
+      repuestoSeleccionado: [null],
       cantidadSeleccionada: [null],
       observacion: [{ value: null, disabled: true }],//poner un limite de caracteres
       costo: [{ value: '', disabled: true }],
@@ -68,8 +71,8 @@ formularioIntentado = false;
   }
 
   ngOnInit(): void {
-    if (this.maquina.id_bienes) {
-      this.formularioRegMantenimiento.patchValue({ maquinaSelec: this.maquina?.nombre });
+    if (this.maquina?.id_bienes) {//
+      this.formularioRegMantenimiento.patchValue({ maquinaSelec: this.maquina.nombre });//maquina?
     }
     this.cargarEmpleados();
     this.cargarRepuestos();
@@ -79,10 +82,10 @@ formularioIntentado = false;
   cargarEmpleados(): void {
     this._servicioempleados
       .getSololistadoEmpleados()
-      .pipe(take(1)) // toma solo la primera respuesta y se cierra el stream
+      .pipe(take(1)) 
       .subscribe((data) => {
         this.empleados = data;
-        this.cdr.detectChanges(); // fuerza actualización del select
+        this.cdr.detectChanges(); 
       });
   }
   cargarRepuestos(): void {
@@ -94,9 +97,9 @@ formularioIntentado = false;
         this.cdr.detectChanges();
       });
   }
-
+  // --- registro ---
   registrarMantenimientos(): void {
-    this.formularioIntentado = true; // muestra mensaje de advertencia si hay errores
+    this.formularioIntentado = true; 
 
     // 🟡 Si no hay fecha de asignación, usar la actual
     if (!this.formularioRegMantenimiento.value.fecha) {
@@ -104,6 +107,8 @@ formularioIntentado = false;
         fecha: this.formatDDMMYYYY(new Date()),
       });
     }
+    // // marcar controles para mostrar errores
+    // this.formularioRegMantenimiento.markAllAsTouched();
 
     // 🧩 Si el formulario es inválido, mostrar advertencia y salir
     if (this.formularioRegMantenimiento.invalid) {
@@ -112,8 +117,22 @@ formularioIntentado = false;
       return;
     }
 
+    // const fechaStr = this.formularioRegMantenimiento.value.fecha;
+    // const [dd, mm, yyyy] = fechaStr.split('/').map(Number);
+    // const fechaISO = new Date(yyyy, mm - 1, dd).toISOString();
+    
+        // protección contra fecha mal formada
     const fechaStr = this.formularioRegMantenimiento.value.fecha;
-    const [dd, mm, yyyy] = fechaStr.split('/').map(Number);
+    if (!fechaStr || typeof fechaStr !== 'string' || fechaStr.indexOf('/') === -1) {
+      this._mensaje.error('Fecha inválida');
+      return;
+    }
+    const parts = fechaStr.split('/').map(Number);
+    if (parts.length !== 3 || parts.some(p => Number.isNaN(p))) {
+      this._mensaje.error('Fecha inválida');
+      return;
+    }
+    const [dd, mm, yyyy] = parts;
     const fechaISO = new Date(yyyy, mm - 1, dd).toISOString();
 
     const request: RegistroMantenimientoDto = {
@@ -121,7 +140,7 @@ formularioIntentado = false;
       id_responsable: this.formularioRegMantenimiento.value.empleadoSeleccionado,
       tipo: this.formularioRegMantenimiento.value.tipoSeleccionado,
       fecha: fechaISO,
-      descripcion: this.formularioRegMantenimiento.value.observacion,
+      descripcion: this.formularioRegMantenimiento.value.observacion?? null,
       costo: 0, // luego puedes calcularlo si aplica
 
       detalles: this.listaRepSelecionados.map(r => ({
@@ -132,8 +151,8 @@ formularioIntentado = false;
     };
 
     this._servicioMantenimiento.createRegistoMantenimiento(request).subscribe({
-      next: () => this.activeModal.close('guardar'),
-      error: () => this._mensaje.error('Error al registrar mantenimiento'),
+      next: () => this.activeModal.close('guardar')
+      // error: () => this._mensaje.error('Error al registrar mantenimiento'),
     });
   }
     // 🔹 Eliminar repuesto
@@ -228,21 +247,13 @@ formularioIntentado = false;
   }
 
   private actualizarInputParcial(fp: any): void {
-    // Tomamos el día actual, si no hay fecha usamos 1
+
     const day = this.fechaActual ? this.fechaActual.getDate() : 1;
-
-    // Creamos nueva fecha con mes/año seleccionados y día actual
     const fechaParcial = new Date(fp.currentYear, fp.currentMonth, day);
-
-    // Actualizamos this.fechaActual
     this.fechaActual = fechaParcial;
-
-    // Actualizamos el formulario en dd/mm/yyyy
     this.formularioRegMantenimiento.patchValue({ fecha: this.formatDDMMYYYY(fechaParcial) });
-
-    // Opcional: actualizar visualmente Flatpickr sin triggerChange infinito
     if (!fp.selectedDates.length) {
-      fp.setDate(fechaParcial, false); // false = no dispara onChange de nuevo
+      fp.setDate(fechaParcial, false); 
     }
 
     this.cdr.detectChanges();
