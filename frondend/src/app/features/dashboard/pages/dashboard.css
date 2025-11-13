@@ -1,2 +1,40 @@
+/* ===========================================================
+   NAVBAR PRINCIPAL - DASHBOARD
+   =========================================================== */
+.custom-navbar-dashboard {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1060;
+  background-color: #0d47a1; /* azul corporativo oscuro */
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Links */
+.custom-navbar-dashboard .nav-link {
+  color: #fff !important;
+  font-weight: 500;
+  transition: opacity 0.2s ease;
+}
+
+.custom-navbar-dashboard .nav-link:hover {
+  opacity: 0.8;
+}
+
+/* Dropdown */
+.custom-navbar-dashboard .dropdown-menu {
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+  .custom-navbar-dashboard {
+    position: fixed;
+  }
+}
 
 

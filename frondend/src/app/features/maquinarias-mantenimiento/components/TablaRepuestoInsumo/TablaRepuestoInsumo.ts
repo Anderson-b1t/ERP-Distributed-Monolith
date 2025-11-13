@@ -67,7 +67,7 @@ export class TablaRepuestoInsumo {
         // Pero dejamos la suscripción para capturar errores si los hay.
       },
       error: (err) => {
-        console.error('Error al cargar maquinarias:', err);
+        console.error('Error al cargar los repuestos:', err);
       }
     });
   }

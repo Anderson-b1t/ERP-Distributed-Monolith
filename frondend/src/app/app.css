@@ -1,0 +1,48 @@
+/* ===========================================================
+   ESTILOS GENERALES DE LA APP
+   =========================================================== */
+
+/* Fuente base y fondo */
+body {
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  background-color: #f5f6f8;
+  margin: 0;
+  padding: 0;
+}
+
+/* Contenedor principal (donde se muestra el router-outlet) */
+.main-content {
+  margin-top: 112px; /* espacio para navbars fijas */
+  padding: 1rem;
+}
+
+/* Asegura que modales y dropdowns estén siempre sobre navbars */
+.modal,
+.dropdown-menu {
+  z-index: 2000 !important;
+}
+
+/* Transiciones suaves */
+button,
+a,
+input,
+select {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Scrollbar discreto */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+/* Responsividad general */
+@media (max-width: 768px) {
+  .main-content {
+    margin-top: 120px;
+    padding: 0.8rem;
+  }
+}
