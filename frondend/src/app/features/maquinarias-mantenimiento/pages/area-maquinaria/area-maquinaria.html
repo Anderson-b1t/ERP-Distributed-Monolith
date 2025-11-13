@@ -7,7 +7,7 @@
       <span>Área Maquinaria</span>
     </a>
 
-    <!-- Botón responsive -->
+    <!-- Botón Responsive -->
     <button
       class="navbar-toggler bg-light"
       type="button"
@@ -15,38 +15,41 @@
       data-bs-target="#navbarContent"
       aria-controls="navbarContent"
       aria-expanded="false"
-      aria-label="Toggle navigation"
+      aria-label="Alternar navegación"
     >
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <!-- Contenido colapsable -->
-    <div class="collapse navbar-collapse" id="navbarContent">
-      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-                <li class="nav-item">
+    <div class="collapse navbar-collapse justify-content-end" id="navbarContent">
+      <ul class="navbar-nav mb-2 mb-lg-0">
+
+        <!-- Listado -->
+        <li class="nav-item">
           <a
             class="nav-link nav-hover text-white"
             routerLink="/area-maquinaria/tablaMaquinaria"
             role="button"
-            aria-expanded="false"
           >
-            <i class="fa-solid fa-clipboard-list me-2 text-primary"></i> Listado
+            <i class="fa-solid fa-clipboard-list me-2 text-primary"></i>
+            Listado
           </a>
         </li>
-        
-        <!-- Dropdown Reportes Maquinista -->
-        <li class="nav-item dropdown me-3">
+
+        <!-- Reportes Maquinista -->
+        <li class="nav-item dropdown">
           <a
             class="nav-link dropdown-toggle nav-hover text-white"
             href="#"
-            id="CampamentosDropdown"
+            id="reportesMaquinistaDropdown"
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
           >
-            <i class="fa-solid fa-hard-hat me-2 text-info"></i> Reportes Maquinista
+            <i class="fa-solid fa-hard-hat me-2 text-info"></i>
+            Reportes Maquinista
           </a>
-          <ul class="dropdown-menu shadow-sm rounded">
+          <ul class="dropdown-menu shadow-sm rounded" aria-labelledby="reportesMaquinistaDropdown">
             <li>
               <a class="dropdown-item" routerLink="ConsumoCombustible">
                 <i class="fa-solid fa-user-cog me-2 text-success"></i> Persona / Máquina
@@ -60,19 +63,20 @@
           </ul>
         </li>
 
-        <!-- Dropdown Reportes Maquinaria -->
-        <li class="nav-item dropdown me-3">
+        <!-- Reportes Maquinaria -->
+        <li class="nav-item dropdown">
           <a
             class="nav-link dropdown-toggle nav-hover text-white"
             href="#"
-            id="mecanicaDropdown"
+            id="reportesMaquinariaDropdown"
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
           >
-            <i class="fa-solid fa-tools me-2 text-warning"></i> Reportes Maquinaria
+            <i class="fa-solid fa-tools me-2 text-warning"></i>
+            Reportes Maquinaria
           </a>
-          <ul class="dropdown-menu shadow-sm rounded">
+          <ul class="dropdown-menu shadow-sm rounded" aria-labelledby="reportesMaquinariaDropdown">
             <li>
               <a class="dropdown-item" routerLink="reporteConsCombustible">
                 <i class="fa-solid fa-gas-pump me-2 text-primary"></i> Consumo / Combustible
@@ -80,55 +84,55 @@
             </li>
             <li>
               <a class="dropdown-item" routerLink="tablaMantenimiento">
-                <i class="fa-solid fa-cogs me-2 text-secondary"></i>Mantenimiento
+                <i class="fa-solid fa-cogs me-2 text-secondary"></i> Mantenimiento
               </a>
             </li>
             <li>
               <a class="dropdown-item" routerLink="reporteAsignacionMaquina">
-                <i class="fa-solid fa-cogs me-2 text-secondary"></i>Historial ASIGNACION
+                <i class="fa-solid fa-cogs me-2 text-secondary"></i> Historial Asignación
               </a>
             </li>
           </ul>
         </li>
 
-        <!-- Dropdown Áreas -->
+        <!-- Gestión -->
         <li class="nav-item dropdown">
           <a
             class="nav-link dropdown-toggle nav-hover text-white"
             href="#"
-            id="reportesDropdown"
+            id="gestionDropdown"
             role="button"
             data-bs-toggle="dropdown"
             aria-expanded="false"
           >
-            <i class="fa-solid fa-layer-group me-2 text-info"></i> GESTION
+            <i class="fa-solid fa-layer-group me-2 text-info"></i>
+            Gestión
           </a>
-          <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded">
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded" aria-labelledby="gestionDropdown">
             <li>
               <a class="dropdown-item" routerLink="tablaMaquinaria">
-                <i class="fa-solid fa-industry me-2 text-warning"></i>Maquinaria
+                <i class="fa-solid fa-industry me-2 text-warning"></i> Maquinaria
               </a>
             </li>
             <li>
               <a class="dropdown-item" routerLink="tablaCombustible">
-                <i class="fa-solid fa-boxes-stacked me-2 text-success"></i>Combustible
+                <i class="fa-solid fa-boxes-stacked me-2 text-success"></i> Combustible
               </a>
             </li>
             <li>
               <a class="dropdown-item" routerLink="tablaRepuestoInsumo">
-                <i class="fa-solid fa-cogs me-2 text-secondary"></i>Repuestos e Insumos
+                <i class="fa-solid fa-cogs me-2 text-secondary"></i> Repuestos e Insumos
               </a>
             </li>
-
           </ul>
         </li>
+
       </ul>
     </div>
   </div>
 </nav>
 
-<!-- Contenido de tablas -->
+<!-- Contenido -->
 <div class="container mt-4">
- 
   <router-outlet></router-outlet>
 </div>

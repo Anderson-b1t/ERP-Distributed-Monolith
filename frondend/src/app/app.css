@@ -1,48 +1,57 @@
 /* ===========================================================
-   ESTILOS GENERALES DE LA APP
+   ESTILOS GENERALES DE LA APP (styles.css)
    =========================================================== */
 
-/* Fuente base y fondo */
-body {
-  font-family: "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  background-color: #f5f6f8;
-  margin: 0;
-  padding: 0;
+/* ======== NAVBAR GENERAL (LOGIN / MENÚ SUPERIOR) ======== */
+.navbar-general {
+  position: sticky;
+  top: 0;
+  z-index: 1050;
+  background: linear-gradient(90deg, #1a237e, #0d47a1);
+  padding: 0.5rem 1rem;
 }
 
-/* Contenedor principal (donde se muestra el router-outlet) */
-.main-content {
-  margin-top: 112px; /* espacio para navbars fijas */
-  padding: 1rem;
+.navbar-general .navbar-brand i {
+  font-size: 1.3rem;
 }
 
-/* Asegura que modales y dropdowns estén siempre sobre navbars */
-.modal,
+.navbar-general .nav-link {
+  transition: color 0.2s ease;
+}
+
+.navbar-general .nav-link:hover {
+  color: #90caf9 !important;
+}
+
+/* Dropdowns globales */
 .dropdown-menu {
-  z-index: 2000 !important;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  border: none;
 }
 
-/* Transiciones suaves */
-button,
-a,
-input,
-select {
-  transition: all 0.2s ease-in-out;
+/* Animación general */
+.animate-fade {
+  animation: fadeIn 0.25s ease-in-out;
 }
 
-/* Scrollbar discreto */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.2);
-  border-radius: 4px;
-}
-
-/* Responsividad general */
-@media (max-width: 768px) {
-  .main-content {
-    margin-top: 120px;
-    padding: 0.8rem;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ======== BASE GENERAL ======== */
+body {
+  background-color: #f4f6f8;
+  font-family: "Inter", sans-serif;
+}
+
+.container {
+  padding-top: 1rem;
 }
