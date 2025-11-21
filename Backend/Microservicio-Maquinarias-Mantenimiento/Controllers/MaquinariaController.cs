@@ -130,7 +130,18 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
             }
         }
 
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteMaquinariaCTRL(int id)
+        {
+            var usuario = User.Identity?.Name ?? "Desconocido";
 
+            var deleted = await _service.DeleteMaquinariaSER(id, usuario);
+
+            if (deleted)
+                return Ok();
+
+            return NotFound(new { message = "No se pudo eliminar el bien, no existe o hubo un error." });
+        }
 
 
 

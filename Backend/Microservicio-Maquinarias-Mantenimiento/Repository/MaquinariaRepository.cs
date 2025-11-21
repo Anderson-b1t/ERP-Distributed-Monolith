@@ -4,6 +4,7 @@ using Microservicio_Maquinarias_Mantenimiento.Models;
 using Microservicio_Maquinarias_Mantenimiento.Repository.IRepository;
 using MicroservicioMaquinariasMantenimiento.Data;
 using Microsoft.Data.SqlClient;
+using System;
 using System.Data;
 
 
@@ -240,12 +241,31 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
         
 
 
+        }
+        public async Task<bool> DeleteMaquinariaREPO(int id,string usuario)
+        { 
+            using var conn = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+            parameters.Add("Ids", id.ToString()); // enviamos un solo ID como string
+            parameters.Add("Usuario", usuario);
+            parameters.Add("ReturnVal", dbType: DbType.Int32, direction: ParameterDirection.ReturnValue);
+
+            await conn.ExecuteAsync(
+                "sp_EliminarBienesConHistorial",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+            //FALTA ELIMINAMOS TAMBIEN EL ARCHIVO DE LA LISTA DE IMAGENES
+            var result = parameters.Get<int>("ReturnVal");
+            return result == 1;
+        }
+
+   
+      
+
+
+
+
     }
-
-
-
-
-
-
-}
 }

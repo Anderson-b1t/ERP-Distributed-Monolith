@@ -3,7 +3,7 @@
   border-radius: 0.5rem;
   overflow: hidden;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-  transition: box-shadow 0.2s ease; /* 🔧 pequeña suavización general */
+  transition: box-shadow 0.2s ease;
 }
 
 .table thead th {
@@ -33,32 +33,8 @@
 }
 
 .table-responsive {
-  overflow: visible !important; /* para dropdowns */
+  overflow: visible !important;
   min-width: 700px;
-}
-
-/* --- Imágenes uniformes --- */
-.imagen-wrapper {
-  width: 70px;
-  height: 70px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  border-radius: 0.5rem;
-  background: #f8f9fa;
-}
-
-.imagen-maquinaria {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  cursor: pointer;
-  transition: transform 0.2s ease;
-}
-
-.imagen-maquinaria:hover {
-  transform: scale(1.06);
 }
 
 /* --- Dropdowns --- */
@@ -76,14 +52,12 @@
   transform-origin: top left;
 }
 
-/* 🔒 Mantiene visible mientras está activo */
 [ngbDropdown].show .dropdown-menu-custom {
   display: block !important;
   opacity: 1 !important;
   visibility: visible !important;
 }
 
-/* Items */
 .dropdown-item-custom {
   padding: 0.55rem 1rem;
   font-size: 0.92rem;
@@ -110,57 +84,20 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* --- Modal de imagen --- */
-.custom-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1055;
-}
-
-.custom-modal-content {
-  background: white;
-  padding: 1rem;
-  border-radius: 0.75rem;
-  max-width: 90%;
-  max-height: 90%;
-}
-
-.imagen-preview {
-  max-width: 100%;
-  max-height: 75vh;
-  object-fit: contain;
-  display: block;
-  margin: 0 auto;
-}
-
 /* --- Celdas centradas --- */
 .table tbody td {
   vertical-align: middle;
   text-align: center;
 }
 
-/* --- Columna de descripción responsiva --- */
-.descripcion-columna {
-  max-width: clamp(150px, 25vw, 400px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  vertical-align: middle;
+/* Para el calendario */
+.calendar-wrapper {
+  position: relative;
+  z-index: 1050;
 }
 
-/* En pantallas pequeñas permitimos salto de línea */
+/* Responsive */
 @media (max-width: 768px) {
-  .descripcion-columna {
-    white-space: normal;
-    text-overflow: unset;
-    overflow: visible;
-    max-width: 100%;
-  }
-
   .table thead {
     font-size: 0.8rem;
   }
@@ -168,5 +105,14 @@
   .btn-acciones-custom {
     padding: 0.25rem 0.6rem;
     font-size: 0.85rem;
+  }
+  
+  .calendar-container {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .calendar-container .input-group {
+    width: 100% !important;
   }
 }

@@ -50,28 +50,28 @@ export class ReporteConsCombustible {
   // ==========================================================
 
   cargarDatos() {
-  this._consCombustibleService.NumPagina = this.numPagina;
-  this._consCombustibleService.TamPaginado = this.tamPaginado;
-  this._consCombustibleService.BusquedaPor = this.busquedaPor;
-  this._consCombustibleService.fechaInicio=this.fechaInicio;
-  this._consCombustibleService.fechaFin=this.fechaFin;
+    this._consCombustibleService.NumPagina = this.numPagina;
+    this._consCombustibleService.TamPaginado = this.tamPaginado;
+    this._consCombustibleService.BusquedaPor = this.busquedaPor;
+    this._consCombustibleService.fechaInicio=this.fechaInicio;
+    this._consCombustibleService.fechaFin=this.fechaFin;
 
-    this._consCombustibleService.getRegistrosPaginadosConCombustible(
-      this.numPagina,
-      this.tamPaginado,
-      this.busquedaPor,
-      this.fechaInicio,
-      this.fechaFin
+      this._consCombustibleService.getRegistrosPaginadosConCombustible(
+        this.numPagina,
+        this.tamPaginado,
+        this.busquedaPor,
+        this.fechaInicio,
+        this.fechaFin
 
-    )   .pipe(take(1)) 
-      .subscribe({next: () => {
-        // Nada que asignar aquí: el servicio ya actualiza ListPagMaquina y total$
-        // Pero dejamos la suscripción para capturar errores si los hay.
-      },
-      error: (err) => {
-        console.error('Error al registro de consumo combustible:', err);
-      }
-    });
+      )   .pipe(take(1)) 
+        .subscribe({next: () => {
+          // Nada que asignar aquí: el servicio ya actualiza ListPagMaquina y total$
+          // Pero dejamos la suscripción para capturar errores si los hay.
+        },
+        error: (err) => {
+          console.error('Error al registro de consumo combustible:', err);
+        }
+      });
     }
   
   onSearch(event: Event): void {

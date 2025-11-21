@@ -24,89 +24,103 @@ import { saveAs } from 'file-saver';
 export class ReporteAsigMaquina {
   @ViewChild('dpInicio', { static: false }) dpInicio!: any;
   @ViewChild('dpFin', { static: false }) dpFin!: any;
-busquedaPor = '';
-numPagina = 1;
-tamPaginado = 5;
-fechaInicio: NgbDateStruct | null = null;
-fechaFin: NgbDateStruct | null = null;
 
-////-------Servicios inyectados----////
-public _historialAsignacionMaquinaService= inject(AsignacionMaquinaService);
-private _mensajeService = inject(MensajeService);
+  fechaInicio: NgbDateStruct | null = null;
+  fechaFin: NgbDateStruct | null = null;
 
-// Observables expuestos
-reportesAsignacionMaquina$ = this._historialAsignacionMaquinaService.regMaquina$;
-total$ = this._historialAsignacionMaquinaService.total$;
-loading$ = this._historialAsignacionMaquinaService.loading$;
+  // 🔢 Control de datos y paginación  
+  busquedaPor = '';
+  numPagina = 1;
+  tamPaginado = 5;
 
-constructor(){}
-   ngOnInit() {   
-      this.cargarDatos();
 
-    }
+  // 🧠 Servicios inyectados
+  public _historialAsignacionMaquinaService= inject(AsignacionMaquinaService);
+  private _mensajeService = inject(MensajeService);
 
-  // -------- Métodos cargar datos -------- //
+  // 🔄 Observables
+  reportesAsignacionMaquina$ = this._historialAsignacionMaquinaService.regMaquina$;
+  total$ = this._historialAsignacionMaquinaService.total$;
+  loading$ = this._historialAsignacionMaquinaService.loading$;
+
+  constructor(){}
+  ngOnInit() {   
+    this.cargarDatos();
+
+  }
+
+  // ==========================================================
+  // 🔍 CARGA Y BÚSQUEDA DE DATOS
+  // ==========================================================
+
   cargarDatos() {
-  this._historialAsignacionMaquinaService.NumPagina = this.numPagina;
-  this._historialAsignacionMaquinaService.TamPaginado = this.tamPaginado;
-  this._historialAsignacionMaquinaService.BusquedaPor = this.busquedaPor;
-  this._historialAsignacionMaquinaService.fechaInicio=this.fechaInicio;
-  this._historialAsignacionMaquinaService.fechaFin=this.fechaFin;
+    this._historialAsignacionMaquinaService.NumPagina = this.numPagina;
+    this._historialAsignacionMaquinaService.TamPaginado = this.tamPaginado;
+    this._historialAsignacionMaquinaService.BusquedaPor = this.busquedaPor;
+    this._historialAsignacionMaquinaService.fechaInicio=this.fechaInicio;
+    this._historialAsignacionMaquinaService.fechaFin=this.fechaFin;
 
-    this._historialAsignacionMaquinaService.getRegistrosPaginadosRegistroAsignacionMaquina(
-      this._historialAsignacionMaquinaService.NumPagina,
-      this._historialAsignacionMaquinaService.TamPaginado,
-      this._historialAsignacionMaquinaService.BusquedaPor,
-      this._historialAsignacionMaquinaService.fechaInicio,
-      this._historialAsignacionMaquinaService.fechaFin
+      this._historialAsignacionMaquinaService.getRegistrosPaginadosRegistroAsignacionMaquina(
+        this.numPagina,
+        this.tamPaginado,
+        this.busquedaPor,
+        this.fechaInicio,
+        this.fechaFin
 
-    )   .pipe(take(1)) 
-      .subscribe();
+      )   .pipe(take(1)) 
+        .subscribe({next: () => {
+          // Nada que asignar aquí: el servicio ya actualiza ListPagMaquina y total$
+          // Pero dejamos la suscripción para capturar errores si los hay.
+        },
+        error: (err) => {
+          console.error('Error al registro de consumo combustible:', err);
+        }
+      });
     }
   
-      // Método para buscar
-  onSearch(event: Event) {
-    const term = (event.target as HTMLInputElement).value;
-    this.busquedaPor = term; // actualizas propiedad local
-    this._historialAsignacionMaquinaService.BusquedaPor = term; // sincronizas con el servicio
+  onSearch(event: Event): void {
+    const term = (event.target as HTMLInputElement).value?.trim() ?? '';
+    if (term === this.busquedaPor) return; // evita recargas innecesarias
+    this.busquedaPor = term;
+    this.numPagina = 1;                      // ir a la página 1 al buscar
     this._historialAsignacionMaquinaService.NumPagina = 1;
     this.cargarDatos();
   }
-
   
-  // Método para limpiar búsqueda
-  clearSearch() {
+  clearSearch(): void {
+    if (!this.busquedaPor) return;
     this.busquedaPor = '';
+    this.numPagina = 1;
     this._historialAsignacionMaquinaService.BusquedaPor = '';
     this._historialAsignacionMaquinaService.NumPagina = 1;
     this.cargarDatos();
   }
+  onPageSizeChange(): void {
+    this.numPagina = 1;
+    this._historialAsignacionMaquinaService.TamPaginado = this.tamPaginado;
+    this._historialAsignacionMaquinaService.NumPagina = 1;
+    this.cargarDatos();
+  }
 
+  // ==========================================================
+  // 🔢 UTILIDADES
+  // ==========================================================
   getNumeroItemSeguro(index: number): number {
-  const pagina = this._historialAsignacionMaquinaService.NumPagina || 1;
-  const porPagina = this._historialAsignacionMaquinaService.TamPaginado || 5;
-  
-  return ((pagina - 1) * porPagina) + index + 1;
-}
+    const pagina = this.numPagina || 1;          
+    const porPagina = this.tamPaginado || 5;
+    return ((pagina - 1) * porPagina) + index + 1;
+  }
 
 
-// formatDDMMYYYY(fecha: string | Date): string {
-//   const date = new Date(fecha); // convertir string a Date
-//   const dd = String(date.getDate()).padStart(2, '0');
-//   const mm = String(date.getMonth() + 1).padStart(2, '0');
-//   const yyyy = date.getFullYear();
-//   return `${dd}/${mm}/${yyyy}`;
-// }
-
-formatDDMMYYYY(fecha: string | Date | null): string {
-  if (!fecha) return 'Pendiente';
-  const date = new Date(fecha);
-  if (isNaN(date.getTime())) return 'Pendiente';
-  const dd = String(date.getDate()).padStart(2, '0');
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const yyyy = date.getFullYear();
-  return `${dd}/${mm}/${yyyy}`;
-}
+  formatDDMMYYYY(fecha: string | Date | null): string {
+    if (!fecha) return 'Pendiente';
+    const date = new Date(fecha);
+    if (isNaN(date.getTime())) return 'Pendiente';
+    const dd = String(date.getDate()).padStart(2, '0');
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const yyyy = date.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
 
 
   // Método para actualizar las fechas seleccionadas

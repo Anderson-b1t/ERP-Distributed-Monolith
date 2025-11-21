@@ -1,4 +1,4 @@
-import { Component, inject, QueryList, ViewChildren } from '@angular/core';
+import { Component, inject, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
@@ -24,7 +24,7 @@ import { ModalAsignarMaquina } from '../ModalsAccion/modal-asignar-maquinaria/mo
   styleUrl: './TablaMaquinaria.css'
 })
 export class TablaMaquinaria {
-
+  @ViewChild('modalConfirmacion') modalConfirmacion: any;
   // 🔧 Configuración general
   private readonly raiz_img=environment.Raiz_img;
   private readonly DEFAULT_IMG = environment.DEFAULT_IMG;
@@ -191,11 +191,28 @@ export class TablaMaquinaria {
       );
     }
 
-    DarDeBaja(id_repuesto?:number){
+  DarDeBaja(id_repuesto: number) {
 
-      // 🔸 Pendiente de implementar si aplica lógica de confirmación o eliminación
-      this._mensajeService.info('⚠️ Funcionalidad pendiente de implementación.');
-    }
+    const modalRef = this.modalService.open(this.modalConfirmacion, {
+      backdrop: 'static',
+      centered: true
+    });
+
+    modalRef.result.then(
+      (resultado) => {
+        if (resultado === 'confirmado') {
+          this._servicioMaquinaria
+            .deleteMaquinariaById(id_repuesto)
+            .pipe(take(1))
+            .subscribe(() => {
+              this.cargarDatos();
+              this._mensajeService.exito("Se dio de baja correctamente");
+            });
+        }
+      },
+      () => {} // cancelado → no hacer nada
+    );
+  }
 
   // ==========================================================
   // 🖼️ IMÁGENES

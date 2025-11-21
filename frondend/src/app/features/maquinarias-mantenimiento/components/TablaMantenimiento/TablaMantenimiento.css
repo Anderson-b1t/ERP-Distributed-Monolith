@@ -1,0 +1,118 @@
+/* --- Tabla base --- */
+.table-container .table {
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.2s ease;
+}
+
+.table thead th {
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* --- Filas con efecto suave --- */
+.table tbody tr {
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background-color: #f8f9fa;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  position: relative;
+  z-index: 5;
+}
+
+/* --- Contenedor responsivo --- */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table-responsive {
+  overflow: visible !important;
+  min-width: 700px;
+}
+
+/* --- Dropdowns --- */
+.dropdown-menu-custom {
+  position: absolute !important;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 2050 !important;
+  min-width: 200px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 0.5rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  padding: 0.4rem 0;
+  transform-origin: top left;
+}
+
+[ngbDropdown].show .dropdown-menu-custom {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.dropdown-item-custom {
+  padding: 0.55rem 1rem;
+  font-size: 0.92rem;
+  color: #212529;
+  transition: background-color 0.15s ease;
+}
+
+.dropdown-item-custom:hover {
+  background-color: #f8f9fa;
+  color: #000;
+}
+
+/* Botón de acciones */
+.btn-acciones-custom {
+  border-radius: 1rem;
+  font-weight: 500;
+  padding: 0.3rem 0.8rem;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-acciones-custom:hover {
+  background-color: #e9ecef;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* --- Celdas centradas --- */
+.table tbody td {
+  vertical-align: middle;
+  text-align: center;
+}
+
+/* Para el calendario */
+.calendar-wrapper {
+  position: relative;
+  z-index: 1050;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .table thead {
+    font-size: 0.8rem;
+  }
+
+  .btn-acciones-custom {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.85rem;
+  }
+  
+  .calendar-container {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .calendar-container .input-group {
+    width: 100% !important;
+  }
+}
