@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ViewChild } from '@angular/core';
 import { MensajeService } from '../../services/eventos.service';
 import { NgbModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { CombustibleService } from '../../services/Combustible.service';
@@ -15,6 +15,7 @@ import { ModalRegEdiCombustible } from '../ModalsAccion/modal-reg-edi-combustibl
   styleUrl: './TablaCombustible.css'
 })
 export class TablaCombustible {
+  @ViewChild('modalConfirmacion') modalConfirmacion: any;
 
   // 🔧 Configuración general
   private readonly raiz_img=environment.Raiz_img;
@@ -94,7 +95,7 @@ export class TablaCombustible {
   // ==========================================================
   // 🧰 ACCIONES PRINCIPALES
   // ==========================================================
-  RegistrarEditarRepuesto(id?: number){
+  RegistrarEditarCombustible(id?: number){
     const modalRef = this.modalService.open(ModalRegEdiCombustible, {
       size: 'lg',
       backdrop: 'static',
@@ -118,8 +119,26 @@ export class TablaCombustible {
 
   }
 
-  Eliminar(id?: number){
+  Eliminar(id: number){
+    const modalRef = this.modalService.open(this.modalConfirmacion, {
+      backdrop: 'static',
+      centered: true
+    });
 
+    modalRef.result.then(
+      (resultado) => {
+        if (resultado === 'confirmado') {
+          this._servicioCombustible
+            .deleteCombustibleById(id)
+            .pipe(take(1))
+            .subscribe(() => {
+              this.cargarDatos();
+              this._servicioMensaje.exito("Se Elimino correctamente");
+            });
+        }
+      },
+      () => {} // cancelado → no hacer nada
+    );
   }
 
 

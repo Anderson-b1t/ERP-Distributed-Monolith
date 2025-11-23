@@ -35,4 +35,37 @@ export class MensajeService {
       showConfirmButton: false
     });
   }
+    advertencia(mensaje: string) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Advertencia',
+      text: mensaje,
+      timer: 3000,
+      showConfirmButton: false
+    });
+  }
+  advertenciaConfirmacion(mensaje: string) {
+  return Swal.fire({
+    icon: 'warning',
+    title: 'Advertencia',
+    text: mensaje,
+    showCancelButton: true,
+    confirmButtonText: 'Sí, continuar',
+    cancelButtonText: 'Cancelar',
+    reverseButtons: true
+  });
+}
+
+// this.mensaje.advertenciaConfirmacion('¿Está seguro de eliminar este registro?')
+//   .then((resultado) => {
+//     if (resultado.isConfirmed) {
+//       // ✅ Usuario confirmó
+//       this.eliminar(id);
+//     } else {
+//       // ❌ Usuario canceló
+//       this.mensaje.info('Operación cancelada');
+//     }
+//   });
+
+
 }

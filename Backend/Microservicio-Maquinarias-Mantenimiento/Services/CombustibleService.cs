@@ -60,26 +60,31 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
             return await _repository.ListadoCombustibleREPO();
 
         }
+        //aea
 
-        public async Task<int> CreateRegConCombustibleSER(RegConCombustibleDto dto, string user)
+        public async Task<int> CreateCombustibleSER(RegistroCombustibleDto dto, string user)
         {
             // Aquí podrías agregar validaciones adicionales
-            return await _repository.CreateNewRegConCombustible(dto, user);
+            return await _repository.CreateNuevoCombustible(dto, user);
         }
 
-        public async Task<PagRespuestaDto<ConCombustibleDto>> PagConCombustibleSER(int page,
-       int pageSize,
-       string searchTerm, DateTime? fechaInicio , DateTime? fechaFin )
+        public async Task<RegistroCombustibleDto?> GetCombustibleByIdSER(int id)
         {
-            return await _repository.ListPagConCombustible(page,pageSize,searchTerm,fechaInicio , fechaFin );
+            return await _repository.GetCombustibleByIdREPO(id);
         }
 
-        public async Task<IEnumerable<ConCombustibleDto>> GetConCombustibleFiltradosParaExportarSER(
-     string searchTerm, DateTime? fechaInicio, DateTime? fechaFin)
+        public async Task<bool> UpdateCombustibleSER(int id, RegistroCombustibleDto dto, string user)
         {
-            var registros = await _repository.GetConCombustibleFiltradosParaExportarREPO(searchTerm, fechaInicio, fechaFin);
-            return registros;
+            return await _repository.UpdateCombustibleREPO(id, dto, user);
         }
+        public async Task<bool> DeleteCombustibleSER(int id, string usuario)
+        {
+            return await _repository.DeleteCombustibleREPO(id, usuario);
+
+
+        }
+
+
 
     }
 }

@@ -10,3 +10,16 @@ export interface CombustibleDto{
   idAlmacen?:string;
     
 }
+export interface RegistroCombustibleDto {
+  nombre: string;
+  marca?: string;
+  codigo?: string;
+  descripcion?: string;
+  imagen?: string | null;
+  idAlmacen: number;
+  cantidad:number;
+  unidad:string;
+  precioUnitario?: number;  
+  observacion?: string;
+  fecha?:string;  
+}

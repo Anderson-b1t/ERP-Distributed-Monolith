@@ -3,6 +3,7 @@ using Microservicio_Maquinarias_Mantenimiento.Dtos;
 using Microservicio_Maquinarias_Mantenimiento.Models;
 using Microservicio_Maquinarias_Mantenimiento.Repository.IRepository;
 using MicroservicioMaquinariasMantenimiento.Data;
+using Microsoft.Data.SqlClient;
 using System.Data;
 
 namespace Microservicio_Maquinarias_Mantenimiento.Repository
@@ -48,180 +49,154 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
             }
         }
 
-        public async Task<int> CreateNewRegConCombustible(RegConCombustibleDto dto, string user)
+
+        public async Task<int> CreateNuevoCombustible(RegistroCombustibleDto dto, string user)
         {
-            var ahora = DateTime.Now;
-
-            if (dto.fecha.HasValue)
+            try
             {
-               
-                dto.fecha = dto.fecha.Value.Date
-                    .AddHours(ahora.Hour)
-                    .AddMinutes(ahora.Minute)
-                    .AddSeconds(ahora.Second);
-            }
-            else { 
-            dto.fecha = DateTime.Now;
-            }
-
-
                 using var connection = _context.CreateConnection();
+            // 🕒 Si la fecha no tiene hora (00:00:00), la ajustamos a la hora actual del servidor
+
+            var ahora = DateTime.Now;
+            dto.Fecha = new DateTime(dto.Fecha.Year, dto.Fecha.Month, dto.Fecha.Day,
+                                     ahora.Hour, ahora.Minute, ahora.Second);
+           
+
 
             var parameters = new
             {
-                id_maquina = dto.id_maquina,
-                id_combustible = dto.id_combustible,
-                CantidadAsignada = dto.cantidadAsignada,
-                Fecha = dto.fecha,
-                Ruta = dto.ruta,
-                Observaciones = dto.observaciones
+                dto.Nombre,
+                dto.Marca,
+                dto.Codigo,
+                dto.Descripcion,
+                dto.Imagen,
+                dto.IdAlmacen,
+                dto.Cantidad,
+                dto.Unidad,
+                dto.PrecioUnitario,
+                dto.Observacion,
+                dto.Fecha, 
+                Usuario = user,               
+                IdCategoria=41
             };
 
-            int nuevoId = await connection.ExecuteScalarAsync<int>(
-                "sp_InsertarConsumoCombustible",
+            return await connection.ExecuteScalarAsync<int>(
+                "sp_RegistrarBienV2",//aqui tambien
                 parameters,
                 commandType: CommandType.StoredProcedure
             );
-
-            return nuevoId;
-
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error al registrar combustible: {ex.Message}", ex);
+            }
         }
-        public async Task<PagRespuestaDto<ConCombustibleDto>> ListPagConCombustible(
-    int page,
-    int pageSize,
-    string searchTerm,
-    DateTime? fechaInicio,
-    DateTime? fechaFin)
+
+        public async Task<RegistroCombustibleDto?> GetCombustibleByIdREPO(int id)
         {
-            using var conexion = _context.CreateConnection();
-
-            var query = @"
-    -- 1️⃣ Consulta principal con LEFT JOIN a empleado actual
-    SELECT 
-        c.IdConCombustible,
-        c.id_maquina AS Id_Maquina,
-        c.NombreMaquina,
-        ISNULL(c.id_asignacion_bien, 0) AS Id_Asignacion_Bien,
-        c.id_combustible AS Id_Combustible,
-        c.NombreCombustible,
-        c.Unidad,
-        c.CantidadAsignada,
-        c.Fecha,
-        c.Ruta,
-        c.Observaciones,
-        -- 👇 nuevo campo derivado
-        ISNULL(e.nombres + ' ' + e.apellidos, '') AS NombreEmpleadoActual
-    FROM dbo.ConsumoCombustible c
-    LEFT JOIN dbo.asignar_bien ab ON ab.id_asignacion_bien = c.id_asignacion_bien
-    LEFT JOIN dbo.empleados e ON e.id_empleado = ab.id_empleado
-    WHERE
-        (
-            @searchTerm IS NULL 
-            OR c.NombreMaquina LIKE '%' + @searchTerm + '%'
-            OR c.NombreCombustible LIKE '%' + @searchTerm + '%'
-            OR e.nombres LIKE '%' + @searchTerm + '%'
-            OR e.apellidos LIKE '%' + @searchTerm + '%'
-        )
-        AND (
-            (@fechaInicio IS NULL AND @fechaFin IS NULL)
-            OR (@fechaInicio IS NOT NULL AND @fechaFin IS NULL AND c.Fecha >= @fechaInicio)
-            OR (@fechaInicio IS NULL AND @fechaFin IS NOT NULL AND c.Fecha <= @fechaFin)
-            OR (@fechaInicio IS NOT NULL AND @fechaFin IS NOT NULL AND c.Fecha BETWEEN @fechaInicio AND @fechaFin)
-        )
-    ORDER BY c.IdConCombustible DESC
-    OFFSET (@offset) ROWS FETCH NEXT (@pageSize) ROWS ONLY;
-
-    -- 2️⃣ Contar total de registros (sin paginar)
-    SELECT COUNT(*)
-    FROM dbo.ConsumoCombustible c
-    LEFT JOIN dbo.asignar_bien ab ON ab.id_asignacion_bien = c.id_asignacion_bien
-    LEFT JOIN dbo.empleados e ON e.id_empleado = ab.id_empleado
-    WHERE
-        (
-            @searchTerm IS NULL 
-            OR c.NombreMaquina LIKE '%' + @searchTerm + '%'
-            OR c.NombreCombustible LIKE '%' + @searchTerm + '%'
-            OR e.nombres LIKE '%' + @searchTerm + '%'
-            OR e.apellidos LIKE '%' + @searchTerm + '%'
-        )
-        AND (
-            (@fechaInicio IS NULL AND @fechaFin IS NULL)
-            OR (@fechaInicio IS NOT NULL AND @fechaFin IS NULL AND c.Fecha >= @fechaInicio)
-            OR (@fechaInicio IS NULL AND @fechaFin IS NOT NULL AND c.Fecha <= @fechaFin)
-            OR (@fechaInicio IS NOT NULL AND @fechaFin IS NOT NULL AND c.Fecha BETWEEN @fechaInicio AND @fechaFin)
-        );
+            const string query = @"
+        SELECT 
+            b.id_bienes,
+            b.nombre AS Nombre,
+            b.marca AS Marca,
+            b.codigo AS Codigo,
+            b.unidad AS Unidad,
+            b.descripcion AS Descripcion,
+            b.imagen AS Imagen,
+            s.id_almacen AS IdAlmacen,
+            s.cantidad AS Cantidad,
+            s.precio_unitario AS PrecioUnitario,
+            s.observacion AS Observacion,
+            s.fecha AS Fecha
+        FROM bienes b
+        INNER JOIN stock s ON b.id_bienes = s.id_bienes
+        WHERE b.id_bienes = @Id AND b.id_categoria = @CategoriaId;
     ";
 
-            var multi = await conexion.QueryMultipleAsync(query, new
-            {
-                searchTerm = string.IsNullOrWhiteSpace(searchTerm) ? null : searchTerm,
-                fechaInicio,
-                fechaFin,
-                offset = (page - 1) * pageSize,
-                pageSize
-            });
+            using var connection = _context.CreateConnection();
 
-            var registros = (await multi.ReadAsync<ConCombustibleDto>()).ToList();
-            var total = await multi.ReadSingleAsync<int>();
+            var parametros = new { Id = id, CategoriaId = 41 };
 
-            return new PagRespuestaDto<ConCombustibleDto>
-            {
-                Registros = registros,
-                Total = total
-            };
+            var result = await connection.QueryFirstOrDefaultAsync<RegistroCombustibleDto>(query, parametros);
+
+            if (result == null)
+                return null;
+
+            result.Fecha = result.Fecha == default ? DateTime.Now : result.Fecha;
+
+            return result;
         }
 
 
 
-        public async Task<IEnumerable<ConCombustibleDto>> GetConCombustibleFiltradosParaExportarREPO(
-            string searchTerm,
-            DateTime? fechaInicio,
-            DateTime? fechaFin)
+
+        public async Task<bool> UpdateCombustibleREPO(int id, RegistroCombustibleDto dto, string user)
         {
-            using var conexion = _context.CreateConnection();
+            using var connection = _context.CreateConnection();
 
-            var query = @"
-    SELECT 
-        c.IdConCombustible,
-        c.id_maquina AS Id_Maquina,
-        c.NombreMaquina,
-        ISNULL(c.id_asignacion_bien, 0) AS Id_Asignacion_Bien,
-        c.id_combustible AS Id_Combustible,
-        c.NombreCombustible,
-        c.Unidad,
-        c.CantidadAsignada,
-        c.Fecha,
-        c.Ruta,
-        c.Observaciones,
-        ISNULL(e.nombres + ' ' + e.apellidos, '') AS NombreEmpleadoActual
-    FROM dbo.ConsumoCombustible c
-    LEFT JOIN dbo.asignar_bien ab ON ab.id_asignacion_bien = c.id_asignacion_bien
-    LEFT JOIN dbo.empleados e ON e.id_empleado = ab.id_empleado
-    WHERE
-        (
-            @searchTerm IS NULL 
-            OR c.NombreMaquina LIKE '%' + @searchTerm + '%'
-            OR c.NombreCombustible LIKE '%' + @searchTerm + '%'
-            OR e.nombres LIKE '%' + @searchTerm + '%'
-            OR e.apellidos LIKE '%' + @searchTerm + '%'
-        )
-        AND (
-            (@fechaInicio IS NULL AND @fechaFin IS NULL)
-            OR (@fechaInicio IS NOT NULL AND @fechaFin IS NULL AND c.Fecha >= @fechaInicio)
-            OR (@fechaInicio IS NULL AND @fechaFin IS NOT NULL AND c.Fecha <= @fechaFin)
-            OR (@fechaInicio IS NOT NULL AND @fechaFin IS NOT NULL AND c.Fecha BETWEEN @fechaInicio AND @fechaFin)
-        )
-    ORDER BY c.IdConCombustible DESC;";
+            // 🕒 Si la fecha no tiene hora (00:00:00), la ajustamos a la hora actual del servidor
 
-            var registros = await conexion.QueryAsync<ConCombustibleDto>(query, new
+            var ahora = DateTime.Now;
+            dto.Fecha = new DateTime(dto.Fecha.Year, dto.Fecha.Month, dto.Fecha.Day,
+                                     ahora.Hour, ahora.Minute, ahora.Second);
+
+            var parametros = new DynamicParameters();
+            parametros.Add("@IdBien", id);
+            parametros.Add("@Nombre", dto.Nombre);
+            parametros.Add("@Marca", dto.Marca);
+            parametros.Add("@Codigo", dto.Codigo);
+            parametros.Add("@Descripcion", dto.Descripcion);
+            parametros.Add("@Imagen", dto.Imagen);
+            parametros.Add("@IdAlmacen", dto.IdAlmacen);
+            parametros.Add("@Cantidad", dto.Cantidad);//agregado
+            parametros.Add("@Unidad", dto.Unidad);//agregado
+            parametros.Add("@PrecioUnitario", dto.PrecioUnitario);
+            parametros.Add("@Observacion", dto.Observacion);
+            parametros.Add("@Fecha", dto.Fecha);
+            parametros.Add("@Usuario", user);
+
+            try
             {
-                searchTerm = string.IsNullOrWhiteSpace(searchTerm) ? null : searchTerm,
-                fechaInicio,
-                fechaFin
-            });
+                var resultado = await connection.QueryFirstOrDefaultAsync<string>(
+                    "sp_ActualizarBien",
+                    parametros,
+                    commandType: CommandType.StoredProcedure
+                );
 
-            return registros;
+                // Si el SP devuelve un mensaje de éxito, confirmamos
+                return resultado != null && resultado.Contains("completada", StringComparison.OrdinalIgnoreCase);
+            }
+            catch (SqlException ex)
+            {
+                // Aquí puedes registrar el error en logs si tienes ILogger
+                throw new Exception($"Error al actualizar maquinaria: {ex.Message}", ex);
+            }
+
         }
+
+        public async Task<bool> DeleteCombustibleREPO(int id, string usuario)
+        {
+            using var conn = _context.CreateConnection();
+
+            var parameters = new DynamicParameters();
+            parameters.Add("Ids", id.ToString()); // enviamos un solo ID como string
+            parameters.Add("Usuario", usuario);
+            parameters.Add("ReturnVal", dbType: DbType.Int32, direction: ParameterDirection.ReturnValue);
+
+            await conn.ExecuteAsync(
+                "sp_EliminarBienesConHistorial",
+                parameters,
+                commandType: CommandType.StoredProcedure
+            );
+            //FALTA ELIMINAMOS TAMBIEN EL ARCHIVO DE LA LISTA DE IMAGENES
+            var result = parameters.Get<int>("ReturnVal");
+            return result == 1;
+        }
+
+
+
+
+
 
 
     }

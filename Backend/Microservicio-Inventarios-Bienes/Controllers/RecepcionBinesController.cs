@@ -226,11 +226,13 @@ namespace Microservicio_Inventarios_Bienes.Controllers
 
         //    return Ok(new { message = "Foto subida correctamente", url = fotoUrl });
         //}
+
+        //NO ELIMINAR, FUNDAMENTAL(funciona como el original, ademas tiene utilidades agregadas)
         [HttpPost("upload-photo/{id}")]
         public async Task<IActionResult> SubirFoto(
-    int id,
-    IFormFile? foto,
-    [FromForm] string? accion = null)
+            int id,
+            IFormFile? foto,
+            [FromForm] string? accion = null)
         {
             var uploadPath = Path.Combine("wwwroot", "uploadsBien", "ImagenBien");
             Directory.CreateDirectory(uploadPath);

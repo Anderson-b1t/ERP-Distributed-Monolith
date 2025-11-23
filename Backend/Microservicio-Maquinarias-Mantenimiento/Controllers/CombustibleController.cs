@@ -50,46 +50,70 @@ namespace Microservicio_Maquinarias_Mantenimiento.Controllers
             return Ok(registros ?? new List<CombustibleDto>());
         }
 
-
         [HttpPost]
-        public async Task<ActionResult<int>> CreateRegistroConCombustibleCTRL([FromBody] RegConCombustibleDto dto)
+        public async Task<ActionResult<int>> CreateCombustibleCTRL([FromBody] RegistroCombustibleDto dto)
         {
             var user = User.Identity?.Name ?? "Desconocido";
-            var newId = await _service.CreateRegConCombustibleSER(dto, user);
+            var newId = await _service.CreateCombustibleSER(dto, user);
             return newId;
         }
 
-
-
-        [HttpGet]
-        public async Task<ActionResult<PagRespuestaDto<ConCombustibleDto>>> GetPagConCombustibleCTRL(
-        int page = 1, int pageSize = 5, string searchTerm = "", DateTime? fechaInicio = null, DateTime? fechaFin = null)
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<RegistroCombustibleDto>> GetCombustibleByIdCTRL(int id)
         {
-            var respuesta = await _service.PagConCombustibleSER(page, pageSize, searchTerm, fechaInicio, fechaFin);
+            // ✅ 400 - ID inválido
+            if (id <= 0)
+                return BadRequest("El ID debe ser mayor que cero.");
 
+            var combustible = await _service.GetCombustibleByIdSER(id);
 
-            if (respuesta.Registros == null || !respuesta.Registros.Any())
-            {
-                // devolver objeto válido vacío
-                return Ok(new PagRespuestaDto<ConCombustibleDto>
-                {
-                    Registros = new List<ConCombustibleDto>(),
-                    Total = 0
-                });
-            }
+            // ✅ 404 - No existe el registro
+            if (combustible == null)
+                return NotFound($"No se encontró combustible con ID {id}");
 
-            return Ok(respuesta);
+            // ✅ 200 - OK con datos
+            return Ok(combustible);
         }
 
-        [HttpGet("exportar")]
-        public async Task<ActionResult<IEnumerable<ConCombustibleDto>>> GetConCombustibleFiltradosParaExportarCTRL(
-        string searchTerm = "",
-        DateTime? fechaInicio = null,
-        DateTime? fechaFin = null)
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> UpdateCombustibleCTRL(int id, [FromBody] RegistroCombustibleDto dto)
         {
-            var registros = await _service.GetConCombustibleFiltradosParaExportarSER(searchTerm, fechaInicio, fechaFin);
-            return Ok(registros);
+            if (id <= 0)
+                return BadRequest();
+
+            if (dto == null)
+                return BadRequest();
+
+            var user = User.Identity?.Name ?? "Desconocido";
+          
+            var actualizado = await _service.UpdateCombustibleSER(id, dto, user);
+
+            if (!actualizado)
+                return NotFound();
+
+
+            return Ok();
+            
+  
         }
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteCombsutibleCTRL(int id)
+        {
+            var usuario = User.Identity?.Name ?? "Desconocido";
+
+            var deleted = await _service.DeleteCombustibleSER(id, usuario);
+
+            if (deleted)
+                return Ok();
+
+            return NotFound();
+        }
+
+
+
+
 
     }
 }

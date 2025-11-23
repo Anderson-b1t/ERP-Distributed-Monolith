@@ -1,0 +1,24 @@
+/* Destaca los labels con íconos */
+label.form-label i {
+  vertical-align: middle;
+}
+
+/* Mejora visual de los campos inválidos */
+input.is-invalid,
+select.is-invalid,
+textarea.is-invalid {
+  border-color: #dc3545 !important;
+  box-shadow: 0 0 0 0.1rem rgba(220, 53, 69, 0.25);
+}
+
+/* Mensaje sutil bajo los inputs */
+.form-text {
+  font-size: 0.85rem;
+}
+
+/* Ajusta el modal al estilo moderno */
+.modal-body {
+  max-height: 80vh;
+  overflow-y: auto;
+  padding-right: 0.75rem;
+}

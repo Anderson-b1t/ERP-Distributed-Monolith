@@ -25,12 +25,26 @@
 
       <!-- Botones de acción (derecha) -->
       <div class="d-flex gap-2">
-            <button type="button" class="btn btn-warning" (click)=" RegistrarEditarRepuesto()">
-              + Agregar Repuesto Insumo
+        <button type="button" class="btn btn-warning" (click)=" RegistrarEditarCombustible()">
+          + Agregar Combustible
+        </button>
+        <!-- Menú de filtros -->
+        <div ngbDropdown container="body" class="position-relative">
+          <button type="button" class="btn btn-primary" ngbDropdownToggle>
+            <i class="bi bi-funnel"></i> Filtros
+          </button>
+          <div ngbDropdownMenu class="dropdown-menu-custom show-sticky">
+            <button ngbDropdownItem class="dropdown-item-custom">
+              <i class="bi bi-check-circle-fill text-success me-2"></i> Alto stock
             </button>
-            <button type="button" class="btn btn-primary" >
-              <i class="bi bi-arrow-clockwise"></i> nosequeponer :V
+            <button ngbDropdownItem class="dropdown-item-custom">
+              <i class="bi bi-x-circle-fill text-danger me-2"></i> Bajo stock
             </button>
+            <button ngbDropdownItem class="dropdown-item-custom">
+              <i class="bi bi-cpu text-primary me-2"></i> Todos
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </form>
@@ -84,7 +98,7 @@
                       <button ngbDropdownItem (click)="AgregarStock(Comb.idCombustible)">
                         <i class="bi bi-wrench text-primary me-2"></i> Agregar stock
                       </button>
-                      <button ngbDropdownItem (click)=" RegistrarEditarRepuesto(Comb.idCombustible)">
+                      <button ngbDropdownItem (click)=" RegistrarEditarCombustible(Comb.idCombustible)">
                         <i class="bi bi-pencil text-success me-2"></i> Editar
                       </button>
                       <button ngbDropdownItem (click)="Eliminar(Comb.idCombustible)">
@@ -153,6 +167,27 @@
     }       
 </div>
 
+
+<!-- MODAL: Confirmar eliminación -->
+<ng-template #modalConfirmacion let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title text-danger">
+      <i class="bi bi-exclamation-triangle me-2"></i> Confirmar eliminación
+    </h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+
+  <div class="modal-body">
+    <p>¿Estás seguro que desea eliminar este combustible?</p>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="modal.dismiss()">Cancelar</button>
+    <button type="button" class="btn btn-danger" (click)="modal.close('confirmado')">
+      Sí, eliminar
+    </button>
+  </div>
+</ng-template>
 
 
 

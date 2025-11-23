@@ -9,3 +9,14 @@ export interface RepuestoInsumoDto{
   imagen?: string | null;
   idAlmacen?:string;
 }
+export interface RegistroRepuestoDto {
+  nombre: string;
+  marca?: string;
+  codigo?: string;
+  descripcion?: string;
+  imagen?: string | null;
+  idAlmacen: number;
+  precioUnitario?: number;  
+  observacion?: string;
+  fecha?:string;  
+}
