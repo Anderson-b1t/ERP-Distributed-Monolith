@@ -169,7 +169,7 @@ namespace Microservicio_Maquinarias_Mantenimiento.Repository
             catch (SqlException ex)
             {
                 // Aquí puedes registrar el error en logs si tienes ILogger
-                throw new Exception($"Error al actualizar maquinaria: {ex.Message}", ex);
+                throw new Exception($"Error al actualizar combustible: {ex.Message}", ex);
             }
 
         }

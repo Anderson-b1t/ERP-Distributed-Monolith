@@ -25,6 +25,28 @@ namespace Microservicio_Maquinarias_Mantenimiento.Services
 
         }
 
+        public async Task<int> CreateRepuestoSER(RegistroRepuestoDto dto, string user)
+        {
+            // Aquí podrías agregar validaciones adicionales
+            return await _repository.CreateNuevoRepuesto(dto, user);
+        }
+
+        public async Task<RegistroRepuestoDto?> GetRepuestoByIdSER(int id)
+        {
+            return await _repository.GetRepuestoByIdREPO(id);
+        }
+
+        public async Task<bool> UpdateRepuestoSER(int id, RegistroRepuestoDto dto, string user)
+        {
+            return await _repository.UpdateRepuestoREPO(id, dto, user);
+        }
+        public async Task<bool> DeleteRepuestoSER(int id, string usuario)
+        {
+            return await _repository.DeleteRepuestoREPO(id, usuario);
+
+
+        }
+
 
     }
 }

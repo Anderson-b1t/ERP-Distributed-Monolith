@@ -16,6 +16,8 @@ export interface RegistroRepuestoDto {
   descripcion?: string;
   imagen?: string | null;
   idAlmacen: number;
+  cantidad:number;
+  unidad:string;
   precioUnitario?: number;  
   observacion?: string;
   fecha?:string;  
